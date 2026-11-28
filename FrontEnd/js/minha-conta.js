@@ -14,14 +14,15 @@ function criarDialogExclusaoConta() {
     const dialog = document.createElement("dialog");
     dialog.id = "dialog-excluir-conta";
     dialog.className = "danger-dialog";
+    // formnovalidate: sem ele, os campos obrigatórios impedem "Cancelar" e "×" de fechar o diálogo.
     dialog.innerHTML = `<form method="dialog" class="price-dialog__box danger-dialog__box">
-        <button value="cancel" class="dialog-close" aria-label="Fechar">×</button>
+        <button value="cancel" class="dialog-close" aria-label="Fechar" formnovalidate>×</button>
         <span class="eyebrow"><span></span>Exclusão definitiva</span>
         <h2>Excluir sua conta?</h2>
         <p>Seus churrascos privados, sessões e dados pessoais vinculados à conta serão removidos. Esta ação não pode ser desfeita.</p>
         <label class="campo"><span>Confirme sua senha</span><input id="exclusao-senha" type="password" autocomplete="current-password" required minlength="8"></label>
         <label class="campo"><span>Digite EXCLUIR</span><input id="exclusao-confirmacao" type="text" autocomplete="off" required></label>
-        <div class="dialog-actions"><button value="cancel" class="botao botao--secundario">Cancelar</button><button value="confirm" class="botao botao--perigo">Excluir definitivamente</button></div>
+        <div class="dialog-actions"><button value="cancel" class="botao botao--secundario" formnovalidate>Cancelar</button><button value="confirm" class="botao botao--perigo">Excluir definitivamente</button></div>
     </form>`;
     document.body.appendChild(dialog);
 }
@@ -62,9 +63,7 @@ async function configurarPrivacidadeConta(usuario) {
         try {
             const dados = await ChurrasPlanAPI.exportarMeusDados();
             const blob = new Blob([JSON.stringify(dados, null, 2)], { type: "application/json;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a"); a.href = url; a.download = `churrasplan-dados-${new Date().toISOString().slice(0,10)}.json`; a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            baixarArquivo(blob, `churrasplan-dados-${new Date().toISOString().slice(0,10)}.json`);
         } catch (erro) { mostrarMensagem(document.getElementById("conta-mensagem"), erro.message, "erro"); }
         finally { botao.disabled = false; }
     });

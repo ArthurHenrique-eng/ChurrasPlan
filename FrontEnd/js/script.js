@@ -51,6 +51,18 @@ function mostrarMensagem(elemento, texto, tipo = "erro") {
     elemento.textContent = texto;
 }
 
+/** Oferece um Blob para download com o nome informado. */
+function baixarArquivo(blob, nomeArquivo) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = nomeArquivo;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function irPara(pagina) {
     window.location.href = pagina;
 }

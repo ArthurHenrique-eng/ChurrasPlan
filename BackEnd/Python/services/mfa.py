@@ -13,11 +13,20 @@ from services.auth import agora, hash_token
 from services.criptografia import decifrar
 
 
-def exigir_mfa(db: Session, sessao: SessaoUsuario) -> None:
+def mfa_pendente(db: Session, sessao: SessaoUsuario) -> bool:
+    """Indica se esta sessão ainda precisa confirmar o segundo fator.
+
+    É a mesma regra que bloqueia as rotas protegidas, exposta também em
+    /api/auth/mfa/status para a página de Segurança explicar o bloqueio.
+    """
     credencial = db.get(CredencialMFA, sessao.usuario_id)
     requerido = (sessao.usuario.papel == "admin" and settings.MFA_REQUIRED_ADMIN) or bool(credencial and credencial.ativo)
-    if requerido and (not credencial or not credencial.ativo or not sessao.mfa_verificado_em
-                      or sessao.mfa_verificado_em < agora() - timedelta(hours=settings.MFA_SESSION_HOURS)):
+    return requerido and (not credencial or not credencial.ativo or not sessao.mfa_verificado_em
+                          or sessao.mfa_verificado_em < agora() - timedelta(hours=settings.MFA_SESSION_HOURS))
+
+
+def exigir_mfa(db: Session, sessao: SessaoUsuario) -> None:
+    if mfa_pendente(db, sessao):
         raise HTTPException(403, detail={"codigo": "MFA_NECESSARIO", "mensagem": "Confirme o segundo fator em Segurança da conta."})
 
 

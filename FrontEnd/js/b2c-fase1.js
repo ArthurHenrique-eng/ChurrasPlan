@@ -86,12 +86,14 @@ document.addEventListener("DOMContentLoaded", async () => {
                     r.observacao,
                 ]);
             }));
-            controles.appendChild(acao("Exportar PDF", () => {
-                window.location.assign("/api/churrascos/" + selecionado() + "/exportar?formato=pdf");
-            }));
-            controles.appendChild(acao("Exportar CSV", () => {
-                window.location.assign("/api/churrascos/" + selecionado() + "/exportar?formato=csv");
-            }));
+            // Baixa pela API configurada (API_BASE_URL) e mostra o erro na página,
+            // em vez de navegar para a rota da API e exibir JSON cru.
+            const exportar = async (formato) => {
+                const id = selecionado();
+                baixarArquivo(await ChurrasPlanAPI.exportarPlanejamento(id, formato), "churrasplan-" + id + "." + formato);
+            };
+            controles.appendChild(acao("Exportar PDF", () => exportar("pdf")));
+            controles.appendChild(acao("Exportar CSV", () => exportar("csv")));
             controles.appendChild(acao("Salvar como modelo", async () => {
                 const nomeOriginal = seletor.selectedOptions[0].textContent;
                 const nome = window.prompt("Nome para o modelo reutilizável:", nomeOriginal);

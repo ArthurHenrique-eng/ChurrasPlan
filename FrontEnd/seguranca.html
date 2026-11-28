@@ -47,7 +47,8 @@
   <div class="security-layout">
     <section class="account-section mfa-card" aria-labelledby="mfa-titulo">
       <div class="cartao__titulo"><span class="section-icon" data-icon="shield"></span><h2 id="mfa-titulo">Autenticação em duas etapas</h2></div>
-      <p id="mfa-status" class="mfa-status">Carregando...</p>
+      <p id="mfa-status" class="mfa-status" role="status">Carregando...</p>
+      <p id="mfa-contexto" class="mensagem mensagem--aviso mfa-contexto" hidden></p>
 
       <form id="mfa-configurar" class="mfa-step">
         <h3>Cadastrar um autenticador</h3>
@@ -99,7 +100,7 @@
         <li><strong>Digite o código gerado</strong>A proteção é ativada assim que o código é confirmado.</li>
         <li><strong>Guarde os códigos de recuperação</strong>Eles substituem o aplicativo se você perder o acesso a ele.</li>
       </ol>
-      <div class="legal-links"><a href="minha-conta.html">Voltar para minha conta</a><a href="privacidade.html">Privacidade</a></div>
+      <div class="legal-links"><a href="minha-conta.html" id="seguranca-voltar">Voltar para minha conta</a><a href="privacidade.html">Privacidade</a></div>
     </aside>
   </div>
 </main>
