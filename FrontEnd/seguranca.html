@@ -38,7 +38,7 @@
 <main id="main" class="app-main account-shell security-shell">
   <header class="page-header">
     <div>
-      <h1>Confirme que é você.</h1>
+      <h1>Proteja sua conta.</h1>
       <p>Use um autenticador TOTP e mantenha seus códigos de recuperação em um lugar seguro.</p>
     </div>
   </header>
@@ -62,10 +62,10 @@
         <code id="mfa-chave"></code>
       </div>
 
-      <form id="mfa-confirmar" class="mfa-step">
+      <form id="mfa-confirmar" class="mfa-step" hidden>
         <h3>Código de verificação</h3>
         <div class="mfa-form-row">
-          <div class="campo"><label for="mfa-codigo">Código do autenticador ou de recuperação</label><input id="mfa-codigo" autocomplete="one-time-code" maxlength="32" required></div>
+          <div class="campo"><label for="mfa-codigo">Código do aplicativo autenticador</label><input id="mfa-codigo" autocomplete="one-time-code" maxlength="32" required></div>
           <button class="btn btn--secondary" type="submit">Confirmar código</button>
         </div>
       </form>

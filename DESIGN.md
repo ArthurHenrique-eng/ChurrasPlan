@@ -194,6 +194,14 @@ components:
     textColor: "{colors.texto-principal}"
     rounded: "{rounded.card}"
     padding: "12px 16px 12px 44px"
+  dialog:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    rounded: "{rounded.container}"
+    padding: "32px 24px 24px"
+    width: "520px"
+  dialog-obrigatorio:
+    width: "440px"
   site-header:
     backgroundColor: "{colors.superficie}"
     textColor: "{colors.texto-secundario}"
@@ -289,7 +297,7 @@ Híbrido e contido. Superfícies de trabalho (cartões do app, seções de conta
 ### Shadow Vocabulary
 - **Leve** (`box-shadow: 0 1px 2px rgba(36,33,30,0.06), 0 2px 8px rgba(36,33,30,0.04)`): cabeçalho do site rolado.
 - **Média** (`box-shadow: 0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)`): nota de resumo, folha de contas e prévias da home.
-- **Forte** (`box-shadow: 0 8px 24px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.08)`): diálogos, sobre um véu de rgba(23,22,20,0.48).
+- **Forte** (`box-shadow: 0 8px 24px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.08)`): diálogos, sobre um véu de rgba(23,22,20,0.48); o card obrigatório usa um véu de 0.64.
 
 ### Named Rules
 **A Regra do Painel Plano.** Cartão de trabalho não tem sombra: superfície elevada, contorno de 1 px e raio de 10. Sombra é para a nota que se leva ao mercado e para o que flutua.
@@ -336,6 +344,10 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 
 ### Alertas
 Véu e contorno da cor do estado, ícone de traço de 18 px à esquerda na cor do estado, texto principal 0.9375rem, raio 10; entram com deslocamento de 4 px em 320 ms.
+
+### Diálogos
+Superfície elevada com contorno de 1 px, raio 16 e sombra forte sobre o véu; até 520 px de largura, com 32 px de respiro em cima e 24 px nos lados e embaixo; título em Newsreader 600 1.5rem. Entram em 240 ms com subida de 8 px e escala de 0.98. No celular (até 480 px) viram painel inferior, e as ações se empilham com a principal por cima. Fechar é um X de traço num alvo de 44 px no canto.
+- **Card obrigatório:** para quando a página não pode seguir sem uma resposta, como o código da verificação em duas etapas. 440 px, no centro da tela também no celular, véu mais denso e sem o X: Esc e clique fora não fecham, e a outra saída é sempre uma ação escrita ("Sair da conta"). Ícone de traço de 22 px ao lado do título, um texto que diz o que fica bloqueado até a resposta e o erro no próprio card, logo abaixo do campo.
 
 ### Volume isométrico
 A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê. Na home ele aparece em miniatura (alvos de 32 × 52 px no celular, 40 × 52 px no tablet e 56 × 60 px no desktop, sem rótulos, porque o nome e o total estão na linha), um por linha da folha e todos na mesma escala: fixa até 20 kg/L, encolhe acima e, em turmas pequenas, cresce até o menor bloco ter 3 px, sem passar da altura do alvo; em qualquer turma a altura segue proporcional ao valor.
