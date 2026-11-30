@@ -2540,6 +2540,7 @@ dialog::backdrop {
   white-space: nowrap;
 }
 
+/* As duas escolhas têm o mesmo peso: o acento fica com a ação da página */
 .analytics-choice button {
   flex: 1 1 auto;
   min-height: 44px;
@@ -2557,19 +2558,6 @@ dialog::backdrop {
   .analytics-choice button:hover {
     background: var(--superficie-recuada);
     border-color: var(--texto-secundario);
-  }
-}
-
-.analytics-choice button:first-of-type {
-  border-color: var(--marca-acento);
-  background: var(--marca-acento);
-  color: var(--texto-sobre-acento);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .analytics-choice button:first-of-type:hover {
-    border-color: var(--marca-acento-forte);
-    background: var(--marca-acento-forte);
   }
 }
 
