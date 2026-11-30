@@ -1,6 +1,6 @@
 /* Páginas de conteúdo e apoio ===============================================
    convite.html (resposta do convidado), privacidade.html, termos.html,
-   cookies.html, offline.html e guias/*.html (gerados por
+   cookies.html, offline.html, 404.html e guias/*.html (gerados por
    scripts/build_seo.py). Depende de css/ds.css. */
 
 .content-main {
@@ -528,6 +528,48 @@
   align-items: center;
   gap: var(--s-3) var(--s-5);
   margin-top: var(--s-2);
+}
+
+/* 5. Página não encontrada (404.html) ===================================== */
+
+/* Respiro de seção antes do rodapé: com uma frase só, o rodapé subiria até
+   o meio da tela e a página pareceria quebrada. */
+.nao-encontrada {
+  padding-bottom: clamp(var(--s-16), 10vw, var(--s-24));
+}
+
+.nao-encontrada__texto {
+  max-width: 54ch;
+  margin-top: var(--s-5);
+  color: var(--text-2);
+  font-size: var(--fs-18);
+  line-height: 1.6;
+}
+
+/* A ação principal e os dois atalhos quebram juntos: no celular os atalhos
+   ficam numa linha própria abaixo do botão, nunca um deles sozinho. */
+.nao-encontrada__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-8);
+  margin-top: var(--s-8);
+}
+
+.nao-encontrada__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
+  /* O texto do link alinha com a borda do botão (o text-button tem 4 px de
+     respiro lateral para o foco). */
+  margin-inline-start: -4px;
+}
+
+@media (max-width: 599px) {
+  .nao-encontrada__acoes {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 @media print {
