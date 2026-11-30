@@ -10,7 +10,7 @@ from pathlib import Path
 from main import app
 
 RAIZ_FRONTEND = Path(__file__).resolve().parents[3] / "FrontEnd"
-LITERAL_API = re.compile(r"""["'`](/api/[A-Za-z0-9_/.-]*)""")
+LITERAL_API = re.compile(r"""["'`](/api/[A-Za-z0-9_/.-]*)(\$\{)?""")
 METODOS = {"get", "post", "put", "patch", "delete"}
 
 
@@ -58,14 +58,22 @@ def test_endpoints_essenciais_existem_com_o_metodo_esperado():
     assert not faltando, faltando
 
 
-def _rota_existe(literal, caminhos):
+def _rota_existe(literal, caminhos, interpolado=False):
+    """Aceita só a rota exata ou um prefixo seguido de parâmetro.
+
+    "/api/x/" + id precisa de "/api/x/{id}"; uma rota irmã fixa como
+    "/api/x/meus" não conta como prova de que a rota de detalhe existe.
+    Em template string (`/api/x/${nome}`) o trecho dinâmico pode escolher
+    entre rotas fixas, então basta existir alguma rota filha.
+    """
+    if interpolado and literal.endswith("/"):
+        return any(c.startswith(literal) for c in caminhos)
+    com_barra = literal.endswith("/")
     literal = literal.rstrip("/")
     for caminho in caminhos:
-        if caminho == literal or caminho.startswith(literal + "/"):
+        if not com_barra and caminho == literal:
             return True
-        # O frontend concatena ids depois do prefixo: "/api/x/" + id.
-        modelo = re.sub(r"\{[^}]+\}", "[^/]+", caminho)
-        if re.fullmatch(modelo, literal):
+        if com_barra and re.fullmatch(re.escape(literal) + r"/\{[^}]+\}.*", caminho):
             return True
     return False
 
@@ -76,5 +84,5 @@ def test_rotas_chamadas_pelo_frontend_existem_no_backend():
     for arquivo in list(RAIZ_FRONTEND.glob("js/**/*.js")) + list(RAIZ_FRONTEND.glob("*.html")):
         literais.update(LITERAL_API.findall(arquivo.read_text(encoding="utf-8")))
     assert literais, "nenhuma chamada /api/ encontrada no frontend"
-    ausentes = sorted(l for l in literais if not _rota_existe(l, caminhos))
+    ausentes = sorted(l for l, interp in literais if not _rota_existe(l, caminhos, bool(interp)))
     assert not ausentes, f"o frontend chama rotas inexistentes: {ausentes}"
