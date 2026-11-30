@@ -54,8 +54,7 @@
 .auth-copy h1 {
   max-width: 14ch;
   font-size: clamp(2.375rem, 1.3rem + 3.6vw, 4rem);
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.02em;
 }
@@ -79,7 +78,7 @@
   font-size: var(--fs-16);
 }
 
-/* Comanda com o que a conta guarda: o único destaque da tela */
+/* Nota com o que a conta guarda: o único destaque da tela */
 .auth-ticket {
   width: min(100%, 360px);
   margin-top: var(--s-10);
@@ -87,8 +86,6 @@
 
 .auth-ticket .ticket {
   padding-top: var(--s-5);
-  border-top: 4px solid transparent;
-  border-image: var(--grill) 1;
 }
 
 .auth-benefits {
@@ -103,9 +100,9 @@
   gap: var(--s-3);
   margin: 0;
   padding: var(--s-3) 0;
-  border-bottom: 1px dashed var(--border);
+  border-bottom: 1px solid var(--border);
   font-size: var(--fs-15);
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.45;
 }
 
@@ -114,30 +111,17 @@
   border-bottom: 0;
 }
 
+/* Marca de confirmação na cor de sucesso, desenhada por máscara para
+   acompanhar o tema claro e o escuro */
 .auth-benefits li::before {
   content: "";
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-top: 0;
-  border-radius: 50%;
-  background: var(--erva-50) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232b6a47' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8'/%3E%3C/svg%3E") center / 12px no-repeat;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .auth-ticket .ticket {
-    animation: ticket-print 640ms var(--ease) 120ms both;
-  }
-}
-
-@keyframes ticket-print {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-
-  to {
-    clip-path: inset(0 0 0 0);
-  }
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  background: var(--sucesso);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .auth-card {
@@ -150,7 +134,7 @@
 
 .auth-card h2 {
   font-size: var(--fs-24);
-  font-weight: 750;
+  font-weight: 600;
 }
 
 .auth-card__lead {
@@ -339,14 +323,14 @@
 
 .history-card h3 {
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .history-card > strong {
   min-width: 0;
   font-size: var(--fs-16);
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -404,7 +388,7 @@
 
 .account-profile > strong {
   font-size: var(--fs-18);
-  font-weight: 700;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
@@ -422,40 +406,26 @@
   margin: 0 0 var(--s-2);
 }
 
-/* Plano pessoal como etiqueta kraft de açougue, com furo */
+/* Plano pessoal: bloco recuado com o nome do plano em destaque */
 .plan-card {
-  position: relative;
   display: grid;
   gap: var(--s-1);
-  padding: var(--s-4) var(--s-4) var(--s-4) 40px;
-  border: 1px solid var(--kraft-100);
+  padding: var(--s-4);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kraft-50);
-}
-
-.plan-card::before {
-  content: "";
-  position: absolute;
-  top: 22px;
-  left: 15px;
-  width: 10px;
-  height: 10px;
-  border: 1px solid var(--kraft);
-  border-radius: 50%;
-  background: var(--surface);
+  background: var(--superficie);
 }
 
 .plan-card__label {
-  color: var(--vinho);
+  color: var(--texto-secundario);
   font-size: var(--fs-13);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .plan-card__name {
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-size: var(--fs-30);
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
 }
@@ -488,7 +458,7 @@
 }
 
 .plan-card .skeleton {
-  background-color: var(--kraft-100);
+  background-color: var(--superficie-recuada);
 }
 
 .account-menu {
@@ -512,7 +482,7 @@
   background: transparent;
   color: var(--text);
   font-size: var(--fs-15);
-  font-weight: 550;
+  font-weight: 500;
   text-align: left;
   text-decoration: none;
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
@@ -524,22 +494,23 @@
   flex: none;
   width: 16px;
   height: 16px;
-  background: var(--cinza-400);
+  background: var(--borda-controle);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
 }
 
-.account-menu > a:hover,
-.account-menu > button:hover {
-  background: var(--cinza-100);
-  color: var(--text);
-}
+@media (hover: hover) and (pointer: fine) {
+  .account-menu > a:hover,
+  .account-menu > button:hover {
+    background: var(--superficie-recuada);
+    color: var(--text);
+  }
 
-.account-menu > a:hover::after,
-.account-menu > button:hover::after {
-  background: var(--brasa-600);
-  transform: translateX(2px);
+  .account-menu > a:hover::after,
+  .account-menu > button:hover::after {
+    background: var(--texto-secundario);
+  }
 }
 
 @media (min-width: 600px) and (max-width: 959px) {
@@ -565,7 +536,7 @@
   padding: var(--s-4) var(--s-5);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--cinza-50);
+  background: var(--superficie);
   color: var(--text-2);
   font-size: var(--fs-14);
 }
@@ -577,7 +548,7 @@
 .billing-block h3 {
   color: var(--text);
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .billing-block h3 + p {
@@ -604,7 +575,7 @@
 .billing-block > p + h3 {
   margin-top: var(--s-5);
   padding-top: var(--s-4);
-  border-top: 1px dashed var(--border-strong);
+  border-top: 1px solid var(--border);
   font-size: var(--fs-15);
 }
 
@@ -642,7 +613,7 @@
 
 .invoice-total {
   color: var(--text);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 /* Benefícios e ferramentas Premium (js/b2c-fase1.js) */
@@ -663,7 +634,7 @@
   padding: var(--s-4);
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--cinza-50);
+  background: var(--superficie);
 }
 
 #conta-beneficios-secao > .history-actions select {
@@ -692,9 +663,9 @@
 .premium-result {
   margin-top: var(--s-4);
   padding: var(--s-4) var(--s-5);
-  border-left: 3px solid var(--brasa-600);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  background: var(--brasa-50);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--superficie);
   color: var(--text);
 }
 
@@ -717,7 +688,7 @@
   padding-top: var(--s-6);
   border-top: 1px solid var(--border);
   font-size: var(--fs-18);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .account-subtitle + .texto-suave {
@@ -784,7 +755,7 @@
 
 .retention-block h3 {
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .retention-block > .btn {
@@ -835,7 +806,7 @@
   gap: var(--s-2) var(--s-4);
   margin: 0;
   padding: var(--s-2) 0;
-  border-top: 1px dashed var(--border);
+  border-top: 1px solid var(--border);
   color: var(--text-2);
   font-size: var(--fs-14);
   font-variant-numeric: tabular-nums;
@@ -849,11 +820,13 @@
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-13);
-  font-weight: 650;
+  font-weight: 600;
 }
 
-#lembretes-lista button:hover {
-  background: var(--cinza-100);
+@media (hover: hover) and (pointer: fine) {
+  #lembretes-lista button:hover {
+    background: var(--superficie-recuada);
+  }
 }
 
 @media (max-width: 600px) {
@@ -896,10 +869,10 @@
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
   border-radius: var(--r-sm);
-  background: var(--cinza-100);
+  background: var(--superficie-recuada);
   color: var(--text);
   font-size: var(--fs-15);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .mfa-status::before {
@@ -909,17 +882,17 @@
   height: 10px;
   margin-top: 7px;
   border-radius: 50%;
-  background: var(--cinza-400);
+  background: var(--borda-controle);
 }
 
 .mfa-card:has(#mfa-configurar[hidden]) .mfa-status {
-  background: var(--erva-50);
-  color: var(--erva-700);
+  background: var(--sucesso-veu);
+  color: var(--sucesso);
 }
 
 .mfa-card:has(#mfa-configurar[hidden]) .mfa-status::before {
-  background: var(--erva-600);
-  box-shadow: 0 0 0 3px var(--erva-100);
+  background: var(--sucesso);
+  box-shadow: 0 0 0 3px var(--sucesso-veu);
 }
 
 .mfa-step {
@@ -932,7 +905,7 @@
 
 .mfa-step h3 {
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .mfa-step > p {
@@ -964,9 +937,9 @@
   gap: var(--s-3);
   margin-top: var(--s-5);
   padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--kraft-100);
+  border: 1px solid var(--superficie-recuada);
   border-radius: var(--r-md);
-  background: var(--kraft-50);
+  background: var(--superficie);
 }
 
 .mfa-secret p {
@@ -977,10 +950,10 @@
 #mfa-chave {
   display: block;
   padding: var(--s-3) var(--s-4);
-  border: 1px dashed var(--kraft);
+  border: 1px solid var(--borda-controle);
   border-radius: var(--r-sm);
   background: var(--surface);
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-size: var(--fs-18);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -993,28 +966,28 @@
   gap: var(--s-3);
   margin-top: var(--s-6);
   padding: var(--s-5);
-  border: 1px solid var(--brilho-100);
+  border: 1px solid var(--atencao-veu);
   border-radius: var(--r-md);
-  background: var(--brilho-50);
+  background: var(--atencao-veu);
 }
 
 .mfa-backup h3 {
   font-size: var(--fs-18);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mfa-backup p {
-  color: var(--brilho-700);
+  color: var(--atencao);
   font-size: var(--fs-14);
 }
 
 #mfa-codigos {
   margin: 0;
   padding: var(--s-4);
-  border: 1px dashed var(--border-strong);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
   background: var(--surface);
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: var(--fs-15);
   line-height: 1.9;
@@ -1081,10 +1054,10 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--carvao-900);
-  color: var(--branco);
+  background: var(--texto-principal);
+  color: var(--fundo-principal);
   font-size: var(--fs-13);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1111,7 +1084,7 @@
   padding: var(--s-3) var(--s-4);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  background: var(--cinza-50);
+  background: var(--superficie);
   color: var(--text);
   font-size: var(--fs-15);
   animation: message-in var(--t-slow) var(--ease);

@@ -209,13 +209,19 @@ def _calcular_custos(itens: list[ItemResultado]) -> tuple[float | None, bool]:
     return (round(sum(subtotais), 2), algum_sem_preco) if subtotais else (None, algum_sem_preco)
 
 
+def _contar(quantidade: int, singular: str, plural: str) -> str:
+    """"1 item", "0 itens", "3 itens": o texto concorda com o número, em vez
+    do plural entre parênteses ("item(ns)") que a interface mostrava."""
+    return f"{quantidade} {singular if quantidade == 1 else plural}"
+
+
 def _avisos_restricoes(churrasco: Churrasco) -> list[str]:
     avisos = []
-    if churrasco.vegetarianos: avisos.append(f"{churrasco.vegetarianos} convidado(s) vegetariano(s): revise opções sem carne na lista.")
-    if churrasco.veganos: avisos.append(f"{churrasco.veganos} convidado(s) vegano(s): revise opções sem ingredientes de origem animal.")
-    if churrasco.sem_carne_bovina: avisos.append(f"{churrasco.sem_carne_bovina} convidado(s) não consomem carne bovina.")
-    if churrasco.sem_carne_suina: avisos.append(f"{churrasco.sem_carne_suina} convidado(s) não consomem carne suína.")
-    if churrasco.intolerantes_lactose: avisos.append(f"{churrasco.intolerantes_lactose} convidado(s) têm intolerância à lactose.")
+    if churrasco.vegetarianos: avisos.append(f"{_contar(churrasco.vegetarianos, 'convidado vegetariano', 'convidados vegetarianos')}: revise opções sem carne na lista.")
+    if churrasco.veganos: avisos.append(f"{_contar(churrasco.veganos, 'convidado vegano', 'convidados veganos')}: revise opções sem ingredientes de origem animal.")
+    if churrasco.sem_carne_bovina: avisos.append(f"{_contar(churrasco.sem_carne_bovina, 'convidado não consome', 'convidados não consomem')} carne bovina.")
+    if churrasco.sem_carne_suina: avisos.append(f"{_contar(churrasco.sem_carne_suina, 'convidado não consome', 'convidados não consomem')} carne suína.")
+    if churrasco.intolerantes_lactose: avisos.append(f"{_contar(churrasco.intolerantes_lactose, 'convidado tem', 'convidados têm')} intolerância à lactose.")
     if churrasco.alergias: avisos.append("Há alergias informadas. Confira ingredientes e contaminação cruzada antes da compra.")
     return avisos
 
@@ -264,14 +270,15 @@ def _montar_out(churrasco: Churrasco, itens: list[ItemResultado]) -> ChurrascoOu
         aviso = "Ainda não há oferta real nem preço de referência para os itens deste churrasco."
     elif not estimativa_completa:
         aviso = (
-            f"Estimativa parcial: {itens_com_preco} de {len(itens)} item(ns) têm valor; "
-            f"{itens_sem_preco} item(ns) ainda não entraram no total. "
-            f"{referencias} usam referência nacional estimada."
+            f"Estimativa parcial: {itens_com_preco} de {_contar(len(itens), 'item', 'itens')} "
+            f"{'tem' if itens_com_preco == 1 else 'têm'} valor; "
+            f"{_contar(itens_sem_preco, 'item ainda não entrou', 'itens ainda não entraram')} no total. "
+            f"{referencias} {'usa' if referencias == 1 else 'usam'} referência nacional estimada."
         )
     elif referencias:
         aviso = (
-            f"Estimativa de planejamento: {referencias} item(ns) usam preços de referência Brasil 2026"
-            + (f" e {ofertas_reais} usam ofertas reais cadastradas." if ofertas_reais else ".")
+            f"Estimativa de planejamento: {_contar(referencias, 'item usa preço', 'itens usam preços')} de referência Brasil 2026"
+            + (f" e {_contar(ofertas_reais, 'usa oferta real cadastrada', 'usam ofertas reais cadastradas')}." if ofertas_reais else ".")
             + " Os valores variam por cidade, marca, promoção e estabelecimento."
         )
     else:

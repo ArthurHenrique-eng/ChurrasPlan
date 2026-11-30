@@ -49,10 +49,10 @@ function descricaoPreviewExtra(chave) {
         || normalizada.replace(/_/g, " ").replace(/^./, (c) => c.toLocaleUpperCase("pt-BR"));
 }
 
-function unidadePreviewExtra(chave) {
+function unidadePreviewExtra(chave, valor) {
     if (chave.endsWith("_kg")) return "kg";
     if (chave.endsWith("_litros")) return "L";
-    if (chave.endsWith("_rolos")) return "rolo(s)";
+    if (chave.endsWith("_rolos")) return Number(valor) === 1 ? "rolo" : "rolos";
     return "un.";
 }
 
@@ -94,7 +94,7 @@ async function atualizarPreview() {
         previewEl.style.display = "block";
         const todasLinhas = { ...resultado.extras, ...resultado.acompanhamentos };
         document.getElementById("preview-extras-conteudo").innerHTML = Object.entries(todasLinhas)
-            .map(([nome, valor]) => `<div class="hero__aside-linha"><span>${escaparHTML(descricaoPreviewExtra(nome))}</span><strong>${formatarNumero(valor)} ${unidadePreviewExtra(nome)}</strong></div>`)
+            .map(([nome, valor]) => `<div class="hero__aside-linha"><span>${escaparHTML(descricaoPreviewExtra(nome))}</span><strong>${formatarNumero(valor)} ${unidadePreviewExtra(nome, valor)}</strong></div>`)
             .join("");
     } catch {
         if (minhaSequencia === sequenciaPreview) previewEl.style.display = "none";

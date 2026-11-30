@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#a62210">
+<meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1c" media="(prefers-color-scheme: dark)">
 <title>ChurrasPlan — Planejamento e compra de churrascos</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,7 +17,7 @@
   <div class="site-header__inner">
     <a class="brand-lockup" href="index.html" aria-label="ChurrasPlan, página inicial">
       <img class="brand-lockup__icon" src="assets/logo-icon-96.webp" alt="" width="38" height="36">
-      <img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="132" height="20">
+      <picture><source srcset="assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="132" height="20"></picture>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><span class="nav-toggle__bars"></span><span class="sr-only">Abrir menu</span></button>
     <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
@@ -34,45 +34,81 @@
 <main id="main" class="home-main">
 
 <section class="home-hero" id="inicio" aria-labelledby="hero-titulo">
-  <div class="container-page hero-layout">
-    <div class="hero-copy">
-      <p class="eyebrow"><span></span>Planejador de churrasco</p>
-      <h1 id="hero-titulo">Menos conta.<br>Mais churrasco.</h1>
-      <p class="hero-lead">Diga quantas pessoas vêm e o que vai para a grelha. O ChurrasPlan calcula carnes, bebidas, carvão e gelo, monta a lista de compras e estima quanto vai custar.</p>
-      <div class="hero-actions">
-        <a href="planejamento.html" class="btn btn--primary btn--lg">Planejar meu churrasco</a>
-        <a id="link-continuar" class="btn btn--secondary btn--lg" href="planejamento.html" style="display:none"></a>
-        <a href="planos.html" class="text-button">Ver planos e preços</a>
-      </div>
-      <ul class="hero-facts" aria-label="Destaques">
-        <li>Grátis para planejar, sem cadastro</li>
-        <li>Rascunho salvo neste navegador</li>
-        <li>Compra em embalagens reais</li>
-      </ul>
+  <div class="container-page">
+    <div class="hero-topo">
+      <h1 id="hero-titulo" class="hero-titulo">Menos conta.<br>Mais churrasco.</h1>
+      <p class="hero-lead">Toda quantidade tem uma conta. Aqui ela fica à mostra<span class="hero-lead__resto">, com as mesmas regras do cálculo completo, e muda quando você muda a turma</span>.</p>
     </div>
 
-    <div class="hero-visual">
-      <article class="ticket demo-card" aria-labelledby="demo-titulo">
-        <header class="ticket__head">
-          <span class="ticket__label">Simulação rápida</span>
-          <h2 id="demo-titulo">Quantos vêm para a mesa?</h2>
-        </header>
-        <div class="demo-guest">
-          <button id="demo-minus" class="demo-step" type="button" aria-label="Diminuir pessoas">−</button>
-          <p class="demo-count"><strong id="demo-total" data-live>14</strong><span>pessoas</span></p>
-          <button id="demo-plus" class="demo-step" type="button" aria-label="Adicionar pessoa">+</button>
+    <form class="conta-folha" id="hero-convidados" action="planejamento.html" method="get" aria-labelledby="conta-titulo">
+      <div class="conta-folha__cabeca">
+        <h2 class="conta-folha__titulo" id="conta-titulo">A conta para <span id="conta-pessoas">14 pessoas</span></h2>
+        <fieldset class="conta-folha__turma">
+          <legend class="sr-only">Quantas pessoas vêm?</legend>
+          <div class="contador">
+            <label for="hero-adultos">Adultos</label>
+            <div class="contador__controle">
+              <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="-1" aria-label="Um adulto a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input class="contador__campo" id="hero-adultos" name="adultos" type="number" inputmode="numeric" min="0" max="500" step="1" value="12">
+              <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="1" aria-label="Um adulto a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="contador">
+            <label for="hero-criancas">Crianças</label>
+            <div class="contador__controle">
+              <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="-1" aria-label="Uma criança a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input class="contador__campo" id="hero-criancas" name="criancas" type="number" inputmode="numeric" min="0" max="500" step="1" value="2">
+              <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="1" aria-label="Uma criança a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <ul class="conta-linhas volume" id="conta-linhas">
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="carne" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Carne</h3>
+            <strong class="conta-linha__total" data-volume="carne">5,2 kg</strong>
+            <p class="conta-linha__regra" data-regra="carne"><b>12</b> adultos × <b>0,40 kg</b> + <b>2</b> crianças × <b>0,20 kg</b></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="bebidas" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Bebidas</h3>
+            <strong class="conta-linha__total" data-volume="bebidas">17,5 L</strong>
+            <p class="conta-linha__regra" data-regra="bebidas"><b>14</b> pessoas × <b>1,25 L</b> <span class="conta-linha__extenso">(0,75 L de água e 0,50 L de refrigerante)</span><span class="conta-linha__curto">de água e refrigerante</span></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="carvao" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Carvão</h3>
+            <strong class="conta-linha__total" data-volume="carvao">2,6 kg</strong>
+            <p class="conta-linha__regra" data-regra="carvao">metade do peso da carne: <b>5,2 kg</b> × <b>0,5</b></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="gelo" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Gelo</h3>
+            <strong class="conta-linha__total" data-volume="gelo">7,0 kg</strong>
+            <p class="conta-linha__regra" data-regra="gelo"><b>14</b> pessoas × <b>0,50 kg</b></p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="conta-folha__pe">
+        <p class="conta-folha__nota">Regras de um almoço de 4 horas com perfil normal.<span class="conta-folha__nota-resto"> No planejador você escolhe os cortes, inclui cerveja e vê quanto custa.</span> Grátis e sem cadastro.</p>
+        <div class="hero-acoes">
+          <button class="btn btn--primary btn--lg" type="submit" id="hero-planejar">Planejar para 14 pessoas</button>
+          <a id="link-continuar" class="text-button" href="planejamento.html" hidden></a>
         </div>
-        <label class="sr-only" for="demo-range">Pessoas na simulação</label>
-        <input type="range" id="demo-range" min="4" max="40" value="14">
-        <p class="demo-assumptions" id="demo-assumptions"></p>
-        <div class="demo-totals">
-          <div class="demo-total"><span class="demo-total__label">Carnes</span><strong id="demo-meat" class="tag-number" data-live>-</strong></div>
-          <div class="demo-total"><span class="demo-total__label">Bebidas</span><strong id="demo-drinks" class="tag-number" data-live>-</strong></div>
-        </div>
-        <div class="demo-breakdown" id="demo-breakdown"></div>
-        <p class="demo-footer">Base: almoço de 4 horas, perfil normal. No planejador você ajusta cortes, bebidas e restrições.</p>
-      </article>
-    </div>
+      </div>
+      <p class="sr-only" id="volume-demo-resumo" aria-live="polite"></p>
+    </form>
+    <div class="hero-consentimento" data-consent-slot></div>
   </div>
 </section>
 
@@ -104,6 +140,20 @@
 
 <section class="menu-section" id="seu-cardapio" aria-labelledby="cardapio-titulo">
   <div class="container-page menu-layout">
+    <div class="menu-copy">
+      <h2 id="cardapio-titulo">Um plano do seu jeito, com a conta à mostra</h2>
+      <div class="benefits">
+        <div class="benefit">
+          <h3>Necessidade e compra separadas</h3>
+          <p>Você vê quanto será consumido e quanto precisa comprar, já convertido para embalagens, sacos e garrafas.</p>
+        </div>
+        <div class="benefit">
+          <h3>Preço com origem clara</h3>
+          <p>O resultado indica se o valor vem de oferta de loja parceira, de referência de orçamento ou se o item ainda está sem preço.</p>
+        </div>
+      </div>
+      <a href="planejamento.html" class="btn btn--primary">Começar meu planejamento</a>
+    </div>
     <div class="menu-preview" aria-hidden="true">
       <p class="menu-preview__title">Cardápio do sábado</p>
       <div class="preview-option"><span>Picanha</span><b>60%</b></div>
@@ -113,22 +163,6 @@
       <div class="preview-option"><span>Gelo e carvão</span><i class="display-switch on"></i></div>
       <div class="preview-option is-off"><span>Opção vegetariana</span><i class="display-switch"></i></div>
     </div>
-    <div class="menu-copy">
-      <h2 id="cardapio-titulo">Um plano do seu jeito, com a conta à mostra</h2>
-      <div class="benefit">
-        <h3>Necessidade e compra separadas</h3>
-        <p>Você vê quanto será consumido e quanto precisa comprar, já convertido para embalagens, sacos e garrafas.</p>
-      </div>
-      <div class="benefit">
-        <h3>Preço com origem clara</h3>
-        <p>O resultado indica se o valor vem de oferta de loja parceira, de referência de orçamento ou se o item ainda está sem preço.</p>
-      </div>
-      <div class="faq">
-        <details><summary>Preciso preencher tudo de uma vez?</summary><p>Não. O planejamento em andamento fica salvo no navegador e você continua de onde parou.</p></details>
-        <details><summary>Posso dividir o valor entre os convidados?</summary><p>Sim. No resultado você escolhe quantas pessoas vão dividir e vê o valor por pessoa.</p></details>
-      </div>
-      <a href="planejamento.html" class="btn btn--primary">Começar meu planejamento</a>
-    </div>
   </div>
 </section>
 
@@ -137,10 +171,13 @@
     <div class="shopping-copy">
       <h2 id="lista-titulo">Uma lista feita para usar no mercado</h2>
       <p>Marque os itens enquanto compra, informe o preço pago e veja quanto economizou em relação à estimativa.</p>
-      <a href="planejamento.html" class="btn btn--secondary">Montar minha lista</a>
+      <div class="faq">
+        <details><summary>Preciso preencher tudo de uma vez?</summary><p>Não. O planejamento em andamento fica salvo no navegador e você continua de onde parou.</p></details>
+        <details><summary>Posso dividir o valor entre os convidados?</summary><p>Sim. No resultado você escolhe quantas pessoas vão dividir e vê o valor por pessoa.</p></details>
+      </div>
     </div>
-    <div class="ticket shopping-list-card" aria-label="Exemplo de lista de compras">
-      <header class="ticket__head"><span class="ticket__label">Exemplo de lista</span><span class="ticket__meta">12 pessoas</span></header>
+    <div class="shopping-list-card" role="img" aria-label="Exemplo de lista de compras para 12 pessoas: picanha 3 kg e linguiça 2 kg já marcadas; carvão, refrigerante e gelo por comprar; estimativa de R$ 412,80.">
+      <header class="shopping-list-card__head"><span>Exemplo de lista</span><span>12 pessoas</span></header>
       <ul class="shopping-demo">
         <li class="is-done"><span>Picanha</span><strong>3,0 kg</strong></li>
         <li class="is-done"><span>Linguiça</span><strong>2,0 kg</strong></li>
@@ -148,23 +185,23 @@
         <li><span>Refrigerante</span><strong>4 garrafas de 2 L</strong></li>
         <li><span>Gelo</span><strong>2 sacos de 5 kg</strong></li>
       </ul>
-      <p class="shopping-demo__total"><span>Estimativa</span><strong class="tag-number">R$ 412,80</strong></p>
+      <p class="shopping-demo__total"><span>Estimativa</span><strong>R$ 412,80</strong></p>
     </div>
   </div>
 </section>
 
 <section class="audience-section" aria-labelledby="negocios-titulo">
   <div class="container-page">
-    <h2 id="negocios-titulo" class="sr-only">Para negócios</h2>
+    <h2 id="negocios-titulo" class="audience-title">Para negócios</h2>
     <div class="audience-grid">
       <a class="audience-card" href="profissional.html">
-        <span class="audience-card__who">Churrasqueiros e buffets</span>
-        <strong>Organize clientes e propostas com custos e margem calculados.</strong>
+        <strong class="audience-card__titulo">Churrasqueiros e buffets</strong>
+        <span class="audience-card__texto">Organize clientes e propostas com custos e margem calculados.</span>
         <span class="audience-card__link">Conhecer a área profissional</span>
       </a>
       <a class="audience-card" href="parceiros.html">
-        <span class="audience-card__who">Açougues e mercados</span>
-        <strong>Apareça para quem já está montando a lista do churrasco.</strong>
+        <strong class="audience-card__titulo">Açougues e mercados</strong>
+        <span class="audience-card__texto">Apareça para quem já está montando a lista do churrasco.</span>
         <span class="audience-card__link">Conhecer o ChurrasPlan Parceiros</span>
       </a>
     </div>
@@ -174,7 +211,7 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div class="site-footer__brand">
-      <img src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy">
+      <picture><source srcset="assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy"></picture>
       <p>Planejamento de churrasco com quantidades, orçamento e lista de compras, conectado a mercados e açougues da sua região.</p>
     </div>
     <nav class="site-footer__nav" aria-label="Rodapé">
@@ -186,7 +223,7 @@
   <div class="site-footer__legal"><span>© 2026 ChurrasPlan</span><span>Quantidades e preços exibidos são estimativas de planejamento.</span></div>
 </footer>
 
-<script src="js/config.js"></script><script src="js/state.js"></script><script src="js/api.js"></script><script src="js/telemetria.js"></script><script src="js/script.js"></script><script src="js/auth-ui.js"></script><script src="js/index.js"></script><script src="js/icons.js"></script><script src="js/home-unificado.js"></script>
+<script src="js/config.js"></script><script src="js/state.js"></script><script src="js/api.js"></script><script src="js/telemetria.js"></script><script src="js/script.js"></script><script src="js/auth-ui.js"></script><script src="js/index.js"></script><script src="js/icons.js"></script><script src="js/volume.js"></script><script src="js/home-unificado.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/analytics.js"></script>

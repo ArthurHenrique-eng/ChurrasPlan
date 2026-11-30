@@ -35,6 +35,13 @@ function formatarNumero(valor, casas = 2) {
     });
 }
 
+// "1 saco", "3 sacos", "0 itens": o substantivo (e o que concorda com ele)
+// segue o número. Substitui os plurais entre parênteses, como "saco(s)".
+function contar(quantidade, singular, plural) {
+    const numero = Number(quantidade) || 0;
+    return `${numero.toLocaleString("pt-BR")} ${numero === 1 ? singular : plural}`;
+}
+
 function formatarMoeda(valor) {
     if (valor === null || valor === undefined) return "sem preço cadastrado";
     return Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });

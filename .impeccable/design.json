@@ -1,0 +1,769 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T13:55:07+00:00",
+  "title": "Design System: ChurrasPlan",
+  "extensions": {
+    "colorMeta": {
+      "fundo-principal": {
+        "role": "neutral",
+        "displayName": "Papel de Toalha",
+        "canonical": "#f8f5f0",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#605d59",
+          "#82807b",
+          "#a7a4a0",
+          "#cccac7",
+          "#efeeec"
+        ]
+      },
+      "superficie": {
+        "role": "neutral",
+        "displayName": "Papel Quente",
+        "canonical": "#fffdf9",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252422",
+          "#41403d",
+          "#5f5d5a",
+          "#82807c",
+          "#a6a4a1",
+          "#cbcac8",
+          "#efeeed"
+        ]
+      },
+      "superficie-elevada": {
+        "role": "neutral",
+        "displayName": "Branco de Prato",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "texto-principal": {
+        "role": "neutral",
+        "displayName": "Tinta de Carvão",
+        "canonical": "#24211e",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#423f3c",
+          "#605d59",
+          "#837f7c",
+          "#a7a4a0",
+          "#cccac7",
+          "#f0eeed"
+        ]
+      },
+      "texto-secundario": {
+        "role": "neutral",
+        "displayName": "Fumaça",
+        "canonical": "#665f58",
+        "tonalRamp": [
+          "#0d0b09",
+          "#272320",
+          "#443f39",
+          "#635c55",
+          "#867f77",
+          "#aaa39c",
+          "#cec9c5",
+          "#f1eeeb"
+        ]
+      },
+      "borda": {
+        "role": "neutral",
+        "displayName": "Linha de Giz",
+        "canonical": "#d8d0c7",
+        "tonalRamp": [
+          "#0d0b09",
+          "#27231f",
+          "#443f38",
+          "#635c55",
+          "#867f77",
+          "#aaa39c",
+          "#cecac4",
+          "#f1eeeb"
+        ]
+      },
+      "borda-controle": {
+        "role": "neutral",
+        "displayName": "Contorno de Controle",
+        "canonical": "#8f857b",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28231e",
+          "#463e36",
+          "#655c52",
+          "#887e74",
+          "#aca399",
+          "#d0c9c3",
+          "#f2eeea"
+        ]
+      },
+      "marca-acento": {
+        "role": "primary",
+        "displayName": "Terracota de Brasa",
+        "canonical": "#a64b32",
+        "tonalRamp": [
+          "#1a0401",
+          "#421205",
+          "#6e240e",
+          "#973e25",
+          "#bf6148",
+          "#e28a72",
+          "#f8b9a8",
+          "#ffe5da"
+        ]
+      },
+      "marca-acento-forte": {
+        "role": "primary",
+        "displayName": "Terracota Assado",
+        "canonical": "#8a3d28",
+        "tonalRamp": [
+          "#190502",
+          "#3f150a",
+          "#692917",
+          "#91432e",
+          "#b86650",
+          "#db8e79",
+          "#f3bcac",
+          "#ffe6dd"
+        ]
+      },
+      "texto-sobre-acento": {
+        "role": "neutral",
+        "displayName": "Texto sobre Acento",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "sucesso": {
+        "role": "state",
+        "displayName": "Verde Sálvia",
+        "canonical": "#28705a",
+        "tonalRamp": [
+          "#010f09",
+          "#032b20",
+          "#084b3a",
+          "#236c56",
+          "#4a9078",
+          "#76b49d",
+          "#acd5c5",
+          "#ddf5eb"
+        ]
+      },
+      "atencao": {
+        "role": "state",
+        "displayName": "Mostarda",
+        "canonical": "#96651d",
+        "tonalRamp": [
+          "#150800",
+          "#371d00",
+          "#5d3500",
+          "#825200",
+          "#a77530",
+          "#ca9b60",
+          "#e5c49d",
+          "#ffebd4"
+        ]
+      },
+      "erro": {
+        "role": "state",
+        "displayName": "Vermelho Tijolo",
+        "canonical": "#b33a3a",
+        "tonalRamp": [
+          "#1d0102",
+          "#48060a",
+          "#780f17",
+          "#a42b2e",
+          "#cd524f",
+          "#f07e78",
+          "#ffb2ac",
+          "#ffe1dc"
+        ]
+      },
+      "informacao": {
+        "role": "state",
+        "displayName": "Azul Ardósia",
+        "canonical": "#376b86",
+        "tonalRamp": [
+          "#020d14",
+          "#0a2736",
+          "#18455b",
+          "#30647f",
+          "#5388a4",
+          "#7dacc6",
+          "#b0d0e3",
+          "#dff2fd"
+        ]
+      },
+      "fundo-principal-escuro": {
+        "role": "neutral",
+        "displayName": "Papel de Toalha (escuro)",
+        "canonical": "#171614",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252423",
+          "#41403e",
+          "#5f5d5b",
+          "#81807d",
+          "#a6a4a2",
+          "#cbcac9",
+          "#efeeed"
+        ]
+      },
+      "superficie-escuro": {
+        "role": "neutral",
+        "displayName": "Papel Quente (escuro)",
+        "canonical": "#211f1c",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3c",
+          "#605d5a",
+          "#82807c",
+          "#a6a4a1",
+          "#cccac8",
+          "#efeeed"
+        ]
+      },
+      "superficie-elevada-escuro": {
+        "role": "neutral",
+        "displayName": "Branco de Prato (escuro)",
+        "canonical": "#2b2824",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252421",
+          "#423f3b",
+          "#605d58",
+          "#83807b",
+          "#a7a49f",
+          "#cccac7",
+          "#f0eeec"
+        ]
+      },
+      "superficie-recuada-escuro": {
+        "role": "neutral",
+        "displayName": "Papel Recuado (escuro)",
+        "canonical": "#1d1b19",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252422",
+          "#413f3d",
+          "#5f5d5b",
+          "#82807d",
+          "#a6a4a2",
+          "#cccac8",
+          "#efeeed"
+        ]
+      },
+      "texto-principal-escuro": {
+        "role": "neutral",
+        "displayName": "Tinta de Carvão (escuro)",
+        "canonical": "#f5f0e8",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262420",
+          "#433f3a",
+          "#615d56",
+          "#848078",
+          "#a8a49d",
+          "#cdcac5",
+          "#f0eeeb"
+        ]
+      },
+      "texto-secundario-escuro": {
+        "role": "neutral",
+        "displayName": "Fumaça (escuro)",
+        "canonical": "#c7bfb5",
+        "tonalRamp": [
+          "#0d0b09",
+          "#27231f",
+          "#443f37",
+          "#635c54",
+          "#867f76",
+          "#aaa39b",
+          "#cfcac3",
+          "#f1eeea"
+        ]
+      },
+      "borda-escuro": {
+        "role": "neutral",
+        "displayName": "Linha de Giz (escuro)",
+        "canonical": "#4a443e",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272320",
+          "#443f3a",
+          "#635c56",
+          "#867f78",
+          "#aaa39d",
+          "#cecac5",
+          "#f1eeeb"
+        ]
+      },
+      "borda-controle-escuro": {
+        "role": "neutral",
+        "displayName": "Contorno de Controle (escuro)",
+        "canonical": "#7d746b",
+        "tonalRamp": [
+          "#0d0b08",
+          "#28231f",
+          "#453e37",
+          "#655c53",
+          "#887e75",
+          "#aca39a",
+          "#cfc9c3",
+          "#f1eeea"
+        ]
+      },
+      "marca-acento-escuro": {
+        "role": "primary",
+        "displayName": "Terracota de Brasa (escuro)",
+        "canonical": "#d97858",
+        "tonalRamp": [
+          "#1a0400",
+          "#421202",
+          "#6f2305",
+          "#983d1d",
+          "#c06142",
+          "#e38a6d",
+          "#f9b9a4",
+          "#ffe5d8"
+        ]
+      },
+      "marca-acento-forte-escuro": {
+        "role": "primary",
+        "displayName": "Terracota Assado (escuro)",
+        "canonical": "#e8957a",
+        "tonalRamp": [
+          "#180502",
+          "#3e1609",
+          "#682a15",
+          "#8f452c",
+          "#b6684e",
+          "#d98f77",
+          "#f2bcab",
+          "#ffe6dc"
+        ]
+      },
+      "texto-sobre-acento-escuro": {
+        "role": "neutral",
+        "displayName": "Texto sobre Acento (escuro)",
+        "canonical": "#171614",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252423",
+          "#41403e",
+          "#5f5d5b",
+          "#81807d",
+          "#a6a4a2",
+          "#cbcac9",
+          "#efeeed"
+        ]
+      },
+      "sucesso-escuro": {
+        "role": "state",
+        "displayName": "Verde Sálvia (escuro)",
+        "canonical": "#70c09d",
+        "tonalRamp": [
+          "#000f07",
+          "#002d1c",
+          "#004d34",
+          "#156e4f",
+          "#419271",
+          "#70b697",
+          "#a8d7c1",
+          "#dbf6e9"
+        ]
+      },
+      "atencao-escuro": {
+        "role": "state",
+        "displayName": "Mostarda (escuro)",
+        "canonical": "#e7b866",
+        "tonalRamp": [
+          "#140900",
+          "#351f00",
+          "#5b3700",
+          "#7f5400",
+          "#a4771e",
+          "#c69d56",
+          "#e3c697",
+          "#fdecd1"
+        ]
+      },
+      "erro-escuro": {
+        "role": "state",
+        "displayName": "Vermelho Tijolo (escuro)",
+        "canonical": "#f08383",
+        "tonalRamp": [
+          "#1b0304",
+          "#440e12",
+          "#711d23",
+          "#9b373c",
+          "#c35b5d",
+          "#e68584",
+          "#fcb6b4",
+          "#ffe3e1"
+        ]
+      },
+      "informacao-escuro": {
+        "role": "state",
+        "displayName": "Azul Ardósia (escuro)",
+        "canonical": "#83b9d5",
+        "tonalRamp": [
+          "#020d14",
+          "#0a2835",
+          "#17455a",
+          "#30657e",
+          "#5388a2",
+          "#7dacc5",
+          "#b0d0e2",
+          "#dff2fc"
+        ]
+      },
+      "superficie-recuada": {
+        "role": "neutral",
+        "displayName": "Papel Recuado",
+        "canonical": "color-mix(in oklab, var(--borda) 32%, var(--fundo-principal))",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262320",
+          "#433f3a",
+          "#625d57",
+          "#857f79",
+          "#a9a49e",
+          "#cdcac6",
+          "#f0eeeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título do herói da home; 4.5rem a partir de 768 px, entrelinha 1.05."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1 de páginas públicas; 3.5rem a partir de 768 px, entrelinha 1.1."
+      },
+      "headline-section": {
+        "displayName": "Headline de seção",
+        "purpose": "Título de página no app e de seção na home; 2.5rem a partir de 768 px."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h2 padrão, nota de resumo, diálogo; 1.75rem a partir de 768 px. Cartão usa 1.375rem."
+      },
+      "title-small": {
+        "displayName": "Title small",
+        "purpose": "h3 e itens de benefício."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrente, 62ch nas frases de apoio."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Frase de abertura; 1.125rem a partir de 768 px."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulo de campo acima do controle; 0.875rem a partir de 768 px."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Selos, rótulos de nota, índice de seções."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Rótulos de botão; 1rem no grande, 0.875rem no pequeno."
+      },
+      "number": {
+        "displayName": "Number",
+        "purpose": "Total e custo por pessoa, Inter tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sombra-1",
+        "value": "0 1px 2px rgba(36,33,30,0.06), 0 2px 8px rgba(36,33,30,0.04)",
+        "purpose": "Cabeçalho do site depois de rolar. Escuro: 0 1px 2px rgba(0,0,0,0.32)."
+      },
+      {
+        "name": "sombra-2",
+        "value": "0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)",
+        "purpose": "Nota de resumo, folha de contas da home, prévia de cardápio, lista de exemplo. Escuro: 0 4px 12px rgba(0,0,0,0.36), 0 12px 28px rgba(0,0,0,0.24) com contorno de 1 px."
+      },
+      {
+        "name": "sombra-3",
+        "value": "0 8px 24px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.08)",
+        "purpose": "Diálogos, sobre véu rgba(23,22,20,0.48). Escuro: 0 8px 24px rgba(0,0,0,0.44), 0 24px 48px rgba(0,0,0,0.32)."
+      },
+      {
+        "name": "foco",
+        "value": "outline: 2px solid var(--marca-acento); outline-offset: 2px",
+        "purpose": "Anel de foco de todo elemento interativo (-2px dentro do contador)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Padrão de entrada e de mudança de estado."
+      },
+      {
+        "name": "ease-in",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Pressão de botão."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Movimento de ida e volta."
+      },
+      {
+        "name": "t-hover",
+        "value": "140ms",
+        "purpose": "Hover de botões, links e campos (só ponteiro fino)."
+      },
+      {
+        "name": "t-press",
+        "value": "100ms",
+        "purpose": "Escala 0.98 ao pressionar."
+      },
+      {
+        "name": "t-menu",
+        "value": "200ms",
+        "purpose": "Menu, etapas, sombra do cabeçalho."
+      },
+      {
+        "name": "t-modal",
+        "value": "240ms",
+        "purpose": "Diálogo."
+      },
+      {
+        "name": "t-content",
+        "value": "320ms",
+        "purpose": "Entrada de alertas e conteúdo."
+      },
+      {
+        "name": "volume-entrada",
+        "value": "360ms, ease-out quíntico",
+        "purpose": "Primeira revelação do volume isométrico."
+      },
+      {
+        "name": "volume-resposta",
+        "value": "200ms, ease-out quíntico",
+        "purpose": "Volume respondendo a mudança por botão; mudança digitada é imediata."
+      },
+      {
+        "name": "movimento-reduzido",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Transições e animações caem para 0.01ms; o volume desenha direto no destino."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "estreito",
+        "value": "380px"
+      },
+      {
+        "name": "folha-dialogo",
+        "value": "480px"
+      },
+      {
+        "name": "celular",
+        "value": "600px"
+      },
+      {
+        "name": "tipo-grande",
+        "value": "768px"
+      },
+      {
+        "name": "home-folha-larga",
+        "value": "1000px"
+      },
+      {
+        "name": "indice-app",
+        "value": "1080px"
+      },
+      {
+        "name": "gutter-48",
+        "value": "1200px"
+      },
+      {
+        "name": "gutter-64",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A ação principal da tela, em terracota.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Planejar para 14 pessoas</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--borda-controle,#8f857b);border-radius:var(--raio-controle,6px);background:var(--superficie-elevada,#fff);color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif);font-size:.9375rem;font-weight:500;line-height:1.2;cursor:pointer;transition:background-color 140ms cubic-bezier(.16,1,.3,1),border-color 140ms cubic-bezier(.16,1,.3,1),transform 140ms cubic-bezier(.16,1,.3,1)} .ds-btn-primary{background:var(--marca-acento,#a64b32);border-color:var(--marca-acento,#a64b32);color:var(--texto-sobre-acento,#fff)} @media (hover:hover) and (pointer:fine){.ds-btn-primary:hover{background:var(--marca-acento-forte,#8a3d28);border-color:var(--marca-acento-forte,#8a3d28)}} .ds-btn:active{transform:scale(.98);transition-duration:100ms} .ds-btn:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ação de apoio: superfície elevada com contorno de controle.",
+      "html": "<button class=\"ds-btn-secondary\">Entrar</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--borda-controle,#8f857b);border-radius:var(--raio-controle,6px);background:var(--superficie-elevada,#fff);color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif);font-size:.9375rem;font-weight:500;cursor:pointer;transition:background-color 140ms cubic-bezier(.16,1,.3,1),border-color 140ms cubic-bezier(.16,1,.3,1)} @media (hover:hover) and (pointer:fine){.ds-btn-secondary:hover{background:var(--superficie-recuada,#ede7e0);border-color:var(--texto-secundario,#665f58)}} .ds-btn-secondary:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
+    },
+    {
+      "name": "Botão de texto",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ação textual sublinhada no acento.",
+      "html": "<button class=\"ds-text-btn\">Conhecer a área profissional</button>",
+      "css": ".ds-text-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;border:0;background:none;color:var(--marca-acento,#a64b32);font-family:var(--font-sans,Inter,system-ui,sans-serif);font-size:.9375rem;font-weight:500;text-decoration:underline;text-decoration-color:color-mix(in oklab,currentColor 35%,transparent);text-underline-offset:.25em;border-radius:4px;cursor:pointer} @media (hover:hover) and (pointer:fine){.ds-text-btn:hover{color:var(--marca-acento-forte,#8a3d28);text-decoration-color:currentColor}} .ds-text-btn:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo persistente acima e foco no acento.",
+      "html": "<label class=\"ds-field\"><span>Orçamento disponível</span><input class=\"ds-input\" value=\"900,00\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-field span{color:var(--texto-principal,#24211e);font-size:.8125rem;font-weight:500;line-height:1.4} .ds-input{min-height:44px;padding:10px 12px;border:1px solid var(--borda-controle,#8f857b);border-radius:var(--raio-controle,6px);background:var(--superficie-elevada,#fff);color:var(--texto-principal,#24211e);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;transition:border-color 140ms cubic-bezier(.16,1,.3,1)} @media (hover:hover) and (pointer:fine){.ds-input:hover{border-color:var(--texto-secundario,#665f58)}} .ds-input:focus-visible{border-color:var(--marca-acento,#a64b32);outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
+    },
+    {
+      "name": "Contador",
+      "kind": "input",
+      "refersTo": "contador",
+      "description": "Quantidade inteira em um controle − número +.",
+      "html": "<div class=\"ds-contador\"><button aria-label=\"Menos\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></svg></button><input value=\"12\" inputmode=\"numeric\" aria-label=\"Adultos\"><button aria-label=\"Mais\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div>",
+      "css": ".ds-contador{display:grid;grid-template-columns:44px minmax(44px,1fr) 44px;max-width:220px;border:1px solid var(--borda-controle,#8f857b);border-radius:var(--raio-controle,6px);background:var(--superficie-elevada,#fff)} .ds-contador button{display:grid;place-items:center;min-height:46px;border:0;background:transparent;color:var(--texto-principal,#24211e);cursor:pointer} .ds-contador input{min-width:0;border:0;border-inline:1px solid var(--borda,#d8d0c7);background:transparent;color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums;text-align:center} @media (hover:hover) and (pointer:fine){.ds-contador button:hover{background:var(--superficie-recuada,#ede7e0)}} .ds-contador button:focus-visible,.ds-contador input:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:-2px}"
+    },
+    {
+      "name": "Cartão de trabalho",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Seção do app: plana, contorno de 1 px, raio 10.",
+      "html": "<section class=\"ds-card\"><div class=\"ds-card-head\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/></svg><h2>Orçamento</h2><span class=\"ds-badge\">Opcional</span></div><p>Estimativa atual de R$ 711,74.</p></section>",
+      "css": ".ds-card{background:var(--superficie-elevada,#fff);border:1px solid var(--borda,#d8d0c7);border-radius:var(--raio-card,10px);padding:clamp(16px,2.4vw,32px);color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-card-head{display:flex;align-items:center;gap:12px;margin-bottom:24px;color:var(--texto-secundario,#665f58)} .ds-card-head h2{flex:1;margin:0;color:var(--texto-principal,#24211e);font-family:var(--font-display,Newsreader,Georgia,serif);font-size:1.375rem;font-weight:600;line-height:1.2} .ds-badge{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border:1px solid currentColor;border-radius:4px;color:var(--texto-secundario,#665f58);font-size:.75rem;font-weight:500}"
+    },
+    {
+      "name": "Nota de resumo",
+      "kind": "card",
+      "refersTo": "nota-resumo",
+      "description": "O resumo que se leva ao mercado: elevado com a sombra média e cabeçalho com divisória.",
+      "html": "<article class=\"ds-nota\"><header><span>Custo por pessoa</span></header><p class=\"ds-num\">R$ 50,84</p></article>",
+      "css": ".ds-nota{padding:24px;border:1px solid var(--contorno-card,transparent);border-radius:var(--raio-card,10px);background:var(--superficie-elevada,#fff);box-shadow:var(--sombra-2,0 4px 12px rgba(36,33,30,.08),0 12px 28px rgba(36,33,30,.06));font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-nota header{padding-bottom:16px;border-bottom:1px solid var(--borda,#d8d0c7);color:var(--texto-secundario,#665f58);font-size:.75rem;font-weight:500} .ds-num{margin:16px 0 0;color:var(--texto-principal,#24211e);font-size:clamp(1.75rem,1.3rem + 1.6vw,2.5rem);font-weight:600;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Selos de estado",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Estado escrito com contorno na cor do estado.",
+      "html": "<span class=\"ds-selo ds-ok\">Pago</span> <span class=\"ds-selo ds-warn\">Pendente</span> <span class=\"ds-selo\">Opcional</span>",
+      "css": ".ds-selo{display:inline-flex;align-items:center;min-height:24px;padding:3px 8px;border:1px solid currentColor;border-radius:var(--raio-pequeno,4px);color:var(--texto-secundario,#665f58);font-family:var(--font-sans,Inter,system-ui,sans-serif);font-size:.75rem;font-weight:500;line-height:1.2} .ds-ok{color:var(--sucesso,#28705a)} .ds-warn{color:var(--atencao,#96651d)}"
+    },
+    {
+      "name": "Navegação do site",
+      "kind": "nav",
+      "refersTo": "site-header",
+      "description": "Cabeçalho na superfície com divisória de 1 px e uma ação primária.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Como funciona</a><a href=\"#\" aria-current=\"page\">Planos</a><a href=\"#\">Onde comprar</a><a class=\"ds-nav-cta\" href=\"#\">Planejar churrasco</a></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;min-height:72px;padding:0 24px;background:var(--superficie,#fffdf9);border-bottom:1px solid var(--borda,#d8d0c7);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:6px;color:var(--texto-secundario,#665f58);font-size:.9375rem;font-weight:500;text-decoration:none;transition:color 140ms cubic-bezier(.16,1,.3,1)} .ds-nav a[aria-current=page]{color:var(--texto-principal,#24211e);font-weight:600} @media (hover:hover) and (pointer:fine){.ds-nav a:hover{color:var(--texto-principal,#24211e)}} .ds-nav .ds-nav-cta{margin-left:auto;padding:0 18px;background:var(--marca-acento,#a64b32);color:var(--texto-sobre-acento,#fff)} .ds-nav a:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
+    },
+    {
+      "name": "Folha de contas",
+      "kind": "card",
+      "refersTo": "folha-de-contas",
+      "description": "Primeira dobra da home: cada item com a regra escrita com os números da turma, o total à direita e um volume em miniatura na mesma escala.",
+      "html": "<section class=\"ds-folha\"><h3>A conta para 14 pessoas</h3><ul><li><svg viewBox=\"0 0 40 52\" width=\"40\" height=\"52\" aria-hidden=\"true\"><path class=\"e\" d=\"M5 37 L20 46 L20 37 L5 28Z\"/><path class=\"d\" d=\"M20 46 L35 37 L35 28 L20 37Z\"/><path class=\"t\" d=\"M5 28 L20 19 L35 28 L20 37Z\"/></svg><strong>Carne</strong><p><b>12</b> adultos × <b>0,40 kg</b> + <b>2</b> crianças × <b>0,20 kg</b></p><span class=\"ds-total\">5,2 kg</span></li></ul><footer><p>Regras de um almoço de 4 horas com perfil normal.</p><a href=\"#\">Planejar para 14 pessoas</a></footer></section>",
+      "css": ".ds-folha{border:1px solid var(--borda,#d8d0c7);border-radius:var(--raio-container,16px);background:var(--superficie-elevada,#fff);box-shadow:var(--sombra-2,0 4px 12px rgba(36,33,30,.08),0 12px 28px rgba(36,33,30,.06));color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-folha h3{margin:0;padding:16px 24px;border-bottom:1px solid var(--borda,#d8d0c7);font-family:var(--font-serif,Newsreader,Georgia,serif);font-size:1.75rem;font-weight:600} .ds-folha ul{margin:0;padding:0;list-style:none} .ds-folha li{display:grid;grid-template-columns:40px 8rem 1fr auto;align-items:center;gap:16px;padding:8px 24px;border-bottom:1px solid var(--borda,#d8d0c7)} .ds-folha strong{font-family:var(--font-serif,Newsreader,Georgia,serif);font-size:1.5rem;font-weight:600} .ds-folha li p{margin:0;color:var(--texto-secundario,#665f58);font-size:.9375rem;font-variant-numeric:tabular-nums} .ds-folha li b{color:var(--texto-principal,#24211e);font-weight:600} .ds-total{font-size:1.875rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums} .ds-folha svg path{stroke:var(--superficie-elevada,#fff);stroke-width:1} .ds-folha .e{fill:var(--marca-acento,#a64b32)} .ds-folha .t{fill:color-mix(in oklab,var(--marca-acento,#a64b32) 74%,#fff)} .ds-folha .d{fill:color-mix(in oklab,var(--marca-acento,#a64b32) 78%,#000)} .ds-folha footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 24px} .ds-folha footer p{margin:0;color:var(--texto-secundario,#665f58);font-size:.8125rem} .ds-folha footer a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:var(--raio-controle,6px);background:var(--marca-acento,#a64b32);color:var(--texto-sobre-acento,#fff);font-weight:500;text-decoration:none}"
+    },
+    {
+      "name": "Volume isométrico",
+      "kind": "custom",
+      "refersTo": "folha-de-contas",
+      "description": "Assinatura: blocos isométricos de 30° proporcionais a kg e litros, rotulados; na home, em miniatura, um por linha da folha de contas.",
+      "html": "<figure class=\"ds-vol\"><svg viewBox=\"0 0 260 150\" width=\"260\" height=\"150\" role=\"img\" aria-label=\"Carne 5,2 kg, bebidas 17,5 L\"><line x1=\"10\" y1=\"128\" x2=\"250\" y2=\"128\" class=\"chao\"/><g class=\"carne\"><path class=\"e\" d=\"M40 100 L70 117 L70 137 L40 120Z\"/><path class=\"d\" d=\"M70 117 L100 100 L100 120 L70 137Z\"/><path class=\"t\" d=\"M40 100 L70 83 L100 100 L70 117Z\"/><text x=\"70\" y=\"76\" class=\"v\">5,2 kg</text></g><g class=\"beb\"><path class=\"e\" d=\"M150 50 L180 67 L180 137 L150 120Z\"/><path class=\"d\" d=\"M180 67 L210 50 L210 120 L180 137Z\"/><path class=\"t\" d=\"M150 50 L180 33 L210 50 L180 67Z\"/><text x=\"180\" y=\"26\" class=\"v\">17,5 L</text></g></svg><figcaption>Estimativa para 14 pessoas.</figcaption></figure>",
+      "css": ".ds-vol{margin:0;padding:16px;border:1px solid var(--borda,#d8d0c7);border-radius:var(--raio-container,16px);background:var(--superficie,#fffdf9);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-vol .chao{stroke:var(--borda,#d8d0c7)} .ds-vol path{stroke:var(--superficie,#fffdf9);stroke-width:1;stroke-linejoin:round} .ds-vol .carne{--cor:var(--marca-acento,#a64b32)} .ds-vol .beb{--cor:var(--informacao,#376b86)} .ds-vol .e{fill:var(--cor)} .ds-vol .t{fill:color-mix(in oklab,var(--cor) 74%,#fff)} .ds-vol .d{fill:color-mix(in oklab,var(--cor) 78%,#000)} .ds-vol .v{fill:var(--texto-principal,#24211e);font-size:16px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums} .ds-vol figcaption{margin-top:12px;color:var(--texto-secundario,#665f58);font-size:.8125rem}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Conta à Mostra",
+    "overview": "O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.\n\nA assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem: em miniatura, um por linha da folha de contas na primeira dobra da página inicial, e grande no resumo do resultado.\n\nA densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.",
+    "keyCharacteristics": [
+      "Neutro quente com um só acento terracota, usado em ação, link, seleção e foco.",
+      "Newsreader 600 nos títulos; Inter na interface e nos números tabulares.",
+      "Raios em quatro degraus: 4 (selos), 6 (controles), 10 (cartões), 16 (contêineres).",
+      "Divisórias de 1 px em vez de caixas; sombra só onde algo fica sobre a mesa.",
+      "Volume isométrico de 30° como assinatura, sempre rotulado com número e unidade.",
+      "Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Acento Escasso",
+        "body": "O terracota marca o que se clica, o que está selecionado e onde está o foco. Título, ícone de seção e superfície nunca ficam no acento; o único material pintado de acento é a carne no volume.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Estado Escrito",
+        "body": "Selo e alerta sempre dizem o estado em palavras; a cor do estado só reforça o texto, nunca o substitui.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Número em Inter",
+        "body": "Toda quantidade e todo preço ficam em Inter com algarismos tabulares, nunca na serifa, para alinharem em coluna e responderem sem pular.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Caixa de Frase",
+        "body": "Rótulos, botões e selos ficam em caixa de frase e peso 500, sem maiúsculas espaçadas.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Painel Plano",
+        "body": "Cartão de trabalho não tem sombra: superfície elevada, contorno de 1 px e raio de 10. Sombra é para a nota que se leva ao mercado e para o que flutua.",
+        "section": "elevation"
+      },
+      {
+        "name": "A Regra do Contorno no Escuro",
+        "body": "No tema escuro, a profundidade é superfície mais clara mais contorno de 1 px; a sombra nunca é o único sinal de que algo está acima.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use o terracota só em ação, link, seleção, foco e no bloco de carne do volume.",
+      "Do escreva quantidades e preços em Inter com algarismos tabulares e unidade (kg, L, R$).",
+      "Do mantenha controles com 44 px de altura mínima e raio 6; cartões com raio 10 e contorno de 1 px.",
+      "Do coloque todo hover dentro de `(hover: hover) and (pointer: fine)` e dê ao toque uma resposta de pressão de 100 ms.",
+      "Do separe seções com divisórias de 1 px ou faixas de superfície antes de recorrer a caixas.",
+      "Do rotule cada bloco do volume com nome e valor e acompanhe o diagrama com a legenda de estimativa.",
+      "Do dê a cada cor de estado um texto que diga o estado."
+    ],
+    "donts": [
+      "Don't pinte títulos, ícones de seção ou fundos de seção no acento.",
+      "Don't ponha sombra em cartões de trabalho do app; sombra é da nota de resumo, das prévias e dos diálogos.",
+      "Don't use a Newsreader para números, rótulos ou botões.",
+      "Don't use rótulos em maiúsculas espaçadas nem rótulo pequeno acima do título.",
+      "Don't troque o rótulo do volume por perspectiva nem incline o diagrama fora da isometria de 30°.",
+      "Don't anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido."
+    ]
+  }
+}

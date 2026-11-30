@@ -329,3 +329,10 @@ activemq-data/
 # pixi.lock
 #
 # Eles ajudam a manter builds reproduzíveis.
+
+# ============================================================
+# IMPECCABLE (ferramenta de revisão de design)
+# ============================================================
+
+# Cache local do detector; as capturas e mocks já têm .gitignore próprio
+.impeccable/hook.cache.json

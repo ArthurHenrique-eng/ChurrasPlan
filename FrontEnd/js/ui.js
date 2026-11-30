@@ -1,8 +1,9 @@
 /**
- * ui.js — comportamentos visuais compartilhados (design system "Brasa").
+ * ui.js — comportamentos visuais compartilhados (design system Padrão 3d).
  *
  * Somente melhorias progressivas de interface: menu móvel, cabeçalho ao rolar,
- * índice de seções, destaque de valores que mudam e preenchimento de sliders.
+ * índice de seções, destaque de valores que mudam, preenchimento de sliders e
+ * o endereço mostrado na página 404.
  * Não altera dados, regras de negócio nem chamadas de API.
  */
 (function () {
@@ -49,6 +50,21 @@
             });
             window.matchMedia("(min-width: 901px)").addEventListener?.("change", fechar);
         });
+    }
+
+    // 404.html: mostra qual endereço não existe. textContent, nunca HTML: o
+    // caminho vem da barra de endereço e pode trazer qualquer caractere.
+    function mostrarEnderecoAtual() {
+        const alvo = document.querySelector("[data-endereco-atual]");
+        if (!alvo) return;
+        let caminho = location.pathname;
+        try {
+            caminho = decodeURIComponent(caminho);
+        } catch {
+            // Sequência % inválida: mostra o caminho como veio.
+        }
+        alvo.textContent = caminho;
+        alvo.hidden = false;
     }
 
     function marcarPaginaAtual() {
@@ -174,6 +190,7 @@
         try { iniciarCabecalho(); } catch { /* interface opcional */ }
         try { iniciarMenuMovel(); } catch { /* interface opcional */ }
         try { marcarPaginaAtual(); } catch { /* interface opcional */ }
+        try { mostrarEnderecoAtual(); } catch { /* interface opcional */ }
         try { iniciarIndiceSecoes(); } catch { /* interface opcional */ }
         try { iniciarValoresVivos(); } catch { /* interface opcional */ }
         try { iniciarSliders(); } catch { /* interface opcional */ }

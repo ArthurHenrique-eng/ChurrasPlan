@@ -36,8 +36,7 @@
 .workspace .saas-card > h2 {
   margin-bottom: var(--s-2);
   font-size: var(--fs-20);
-  font-weight: 720;
-  font-stretch: var(--semi-narrow);
+  font-weight: 600;
 }
 
 .workspace .account-section > .cartao__titulo + .texto-suave,
@@ -57,7 +56,7 @@
   margin-top: var(--s-6);
   margin-bottom: var(--s-2);
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .workspace .account-section > .cartao__titulo {
@@ -75,10 +74,10 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--carvao-900);
-  color: var(--branco);
+  background: var(--texto-principal);
+  color: var(--fundo-principal);
   font-size: var(--fs-14);
-  font-weight: 750;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   flex: none;
 }
@@ -88,7 +87,7 @@
   padding-top: var(--s-5);
   border-top: 1px solid var(--border);
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 /* 2. Formulários (labels que envolvem os campos) =========================== */
@@ -134,7 +133,7 @@
   align-items: flex-start;
   gap: 10px;
   color: var(--text-2);
-  font-weight: 450;
+  font-weight: 400;
   line-height: 1.5;
   cursor: pointer;
 }
@@ -195,14 +194,16 @@
   background: var(--surface);
   color: var(--text);
   font-size: var(--fs-14);
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.2;
   box-shadow: var(--sh-1);
   transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 
-.workspace button:not([class]):hover {
-  background: var(--cinza-100);
+@media (hover: hover) and (pointer: fine) {
+  .workspace button:not([class]):hover {
+    background: var(--superficie-recuada);
+  }
 }
 
 .workspace button:not([class]):disabled {
@@ -213,13 +214,15 @@
 .workspace form > button[type="submit"]:not([class]) {
   border-color: var(--primary);
   background: var(--primary);
-  color: var(--branco);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(102, 20, 8, 0.25);
+  color: var(--texto-sobre-acento);
+  box-shadow: none;
 }
 
-.workspace form > button[type="submit"]:not([class]):hover {
-  border-color: var(--primary-hover);
-  background: var(--primary-hover);
+@media (hover: hover) and (pointer: fine) {
+  .workspace form > button[type="submit"]:not([class]):hover {
+    border-color: var(--primary-hover);
+    background: var(--primary-hover);
+  }
 }
 
 /* Ações perigosas recolhidas (encerrar ou transferir organização) */
@@ -236,7 +239,7 @@
   gap: var(--s-3);
   min-height: 48px;
   padding: 0 var(--s-4);
-  font-weight: 650;
+  font-weight: 600;
 }
 
 .workspace details > summary::after {
@@ -357,7 +360,7 @@
   margin: 0 0 2px;
   color: var(--text);
   font-size: var(--fs-16);
-  font-weight: 680;
+  font-weight: 600;
 }
 
 .saas-item > p {
@@ -438,10 +441,9 @@
 .admin-metrics strong,
 #fundador-metricas h3 {
   order: 2;
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
@@ -469,10 +471,10 @@
 .partner-note {
   margin-top: var(--s-4);
   padding: var(--s-3) var(--s-4);
-  border-left: 3px solid var(--brasa-600);
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  background: var(--brasa-50);
-  color: var(--brasa-800);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--superficie);
+  color: var(--text);
   font-size: var(--fs-14);
 }
 
@@ -539,7 +541,7 @@
   margin: 0;
   padding: var(--s-2) var(--s-3);
   border-radius: var(--r-sm);
-  background: var(--cinza-50);
+  background: var(--superficie);
   font-size: var(--fs-14);
 }
 
@@ -612,7 +614,6 @@
 .admin-section-head h2 {
   margin-bottom: 4px;
   font-size: var(--fs-20);
-  font-stretch: var(--semi-narrow);
 }
 
 .admin-section-head .cartao__titulo {
@@ -785,7 +786,6 @@
 /* Valor em texto (ex.: "Receita real") não usa o número condensado gigante */
 #fundador-metricas article.is-text h3 {
   font-size: var(--fs-18);
-  font-stretch: 87.5%;
   line-height: 1.25;
   overflow-wrap: normal;
 }
@@ -802,7 +802,7 @@
 #operacao-alertas {
   padding: var(--s-3) var(--s-4);
   border-radius: var(--r-sm);
-  background: var(--cinza-50);
+  background: var(--superficie);
   color: var(--text);
   font-size: var(--fs-14);
   overflow-wrap: anywhere;
@@ -880,12 +880,14 @@
 .workspace button[data-excluir-cliente] {
   border-color: transparent;
   background: transparent;
-  color: var(--perigo-600);
+  color: var(--erro);
   box-shadow: none;
 }
 
-.workspace button[data-excluir-cliente]:hover {
-  background: var(--perigo-50);
+@media (hover: hover) and (pointer: fine) {
+  .workspace button[data-excluir-cliente]:hover {
+    background: var(--erro-veu);
+  }
 }
 
 /* Proposta: título + status, números lado a lado, ações */
@@ -903,8 +905,8 @@
   gap: var(--s-3);
   margin: var(--s-3) 0 0;
   padding: var(--s-3) 0;
-  border-top: 1px dashed var(--border-strong);
-  border-bottom: 1px dashed var(--border-strong);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .proposal-figures dt {
@@ -915,10 +917,9 @@
 
 .proposal-figures dd {
   margin: 2px 0 0;
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-size: var(--fs-20);
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -944,8 +945,8 @@ body [data-toast] {
 body p[data-toast] {
   padding: 12px 18px;
   border-radius: var(--r-md);
-  background: var(--carvao-900);
-  color: var(--branco);
+  background: var(--texto-principal);
+  color: var(--fundo-principal);
   font-size: var(--fs-15);
   line-height: 1.45;
 }
@@ -1022,7 +1023,7 @@ body [data-toast].is-dismissed {
   min-height: 44px;
   padding: 10px 14px;
   border: 0;
-  border-top: 1px solid var(--cinza-150);
+  border-top: 1px solid var(--borda);
   border-radius: 0;
   background: none;
   color: var(--text);
@@ -1036,9 +1037,14 @@ body [data-toast].is-dismissed {
   border-top: 0;
 }
 
-.workspace .location-search__results button:hover,
 .workspace .location-search__results button:focus-visible {
-  background: var(--cinza-100);
+  background: var(--superficie-recuada);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workspace .location-search__results button:hover {
+    background: var(--superficie-recuada);
+  }
 }
 
 .location-search__empty {
@@ -1057,7 +1063,7 @@ body [data-toast].is-dismissed {
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--cinza-100);
+  background: var(--superficie-recuada);
   scrollbar-width: none;
 }
 
@@ -1080,9 +1086,11 @@ body [data-toast].is-dismissed {
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 
-.workspace .market-toolbar button:hover {
-  background: rgba(255, 255, 255, 0.6);
-  color: var(--text);
+@media (hover: hover) and (pointer: fine) {
+  .workspace .market-toolbar button:hover {
+    background: var(--superficie-recuada);
+    color: var(--text);
+  }
 }
 
 .workspace .market-toolbar button.active {
@@ -1122,14 +1130,14 @@ body [data-toast].is-dismissed {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--cinza-100);
+  background: var(--superficie-recuada);
 }
 
 /* Antes do MapLibre: aviso centralizado sobre a textura da grelha */
 .map-canvas:not(.maplibregl-map) {
   display: grid;
   place-items: center;
-  background: var(--cinza-100) var(--grill-soft);
+  background: var(--superficie-recuada);
   color: var(--text-2);
   font-size: var(--fs-14);
   text-align: center;
@@ -1173,10 +1181,10 @@ body [data-toast].is-dismissed {
   font-size: var(--fs-14);
 }
 
-/* Lugares da Geoapify: não são parceiros cadastrados */
+/* Lugares da Geoapify: não são parceiros cadastrados. O fundo recuado e a
+   fonte escrita no cartão fazem a distinção; a cor não carrega o significado. */
 .market-card--external {
-  border-style: dashed;
-  background: var(--cinza-50);
+  background: var(--superficie);
 }
 
 .market-card__heading {
@@ -1215,20 +1223,15 @@ body [data-toast].is-dismissed {
   gap: 6px;
   margin-bottom: var(--s-4);
   padding: var(--s-5);
-  border: 1px solid var(--kraft-100);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
-  background: var(--kraft-50);
-}
-
-.optimized-box .eyebrow {
-  margin-bottom: 0;
+  background: var(--superficie);
 }
 
 .optimized-box > strong {
-  color: var(--carvao-950);
+  color: var(--texto-principal);
   font-size: clamp(2rem, 1.6rem + 1.4vw, 2.5rem);
-  font-weight: 800;
-  font-stretch: 75%;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -1259,7 +1262,7 @@ body [data-toast].is-dismissed {
 .basket-row__top > strong {
   flex: none;
   font-size: var(--fs-18);
-  font-weight: 750;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
