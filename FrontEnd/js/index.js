@@ -29,6 +29,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const etapa = etapaContinuacao(estado);
         linkContinuar.href = PAGINAS_ETAPA[etapa];
         linkContinuar.style.display = "inline-flex";
-        linkContinuar.textContent = `Continuar planejamento (${totalPessoas} pessoas)`;
+        linkContinuar.textContent = `Continuar planejamento (${totalPessoas} ${totalPessoas === 1 ? "pessoa" : "pessoas"})`;
     }
 });

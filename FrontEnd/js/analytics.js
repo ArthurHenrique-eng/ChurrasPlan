@@ -14,7 +14,7 @@ const ChurrasPlanAnalytics=(()=>{
     function abrirEscolha(){if(document.getElementById('analytics-choice'))return;const box=document.createElement('aside');box.id='analytics-choice';box.className='analytics-choice';box.setAttribute('aria-label','Preferências de métricas');const texto=document.createElement('p');texto.textContent='Podemos contar visitas e etapas do planejamento para melhorar o ChurrasPlan? É opcional e não coletamos nomes, e-mails ou localização nessas métricas.';box.append(texto);for(const [label,v]of[['Permitir métricas','permitido'],['Somente essenciais','essenciais']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>escolher(v);box.append(b);}
         // No celular, a página pode reservar um lugar no fluxo (data-consent-slot) para o aviso não cobrir a ação principal
         const vaga=document.querySelector('[data-consent-slot]');
-        if(vaga&&window.matchMedia&&matchMedia('(max-width: 599px)').matches){box.classList.add('analytics-choice--inline');vaga.append(box);}
+        if(vaga&&window.matchMedia&&matchMedia('(max-width: 599px)').matches){box.classList.add('analytics-choice--inline');box.setAttribute('role','region');vaga.append(box);}
         else (document.querySelector('main') || document.body).prepend(box);}
     document.addEventListener('DOMContentLoaded',()=>{if(estado==='pendente')abrirEscolha();else pagina();
         if(typeof ChurrasPlanAPI!=='undefined'){for(const [nome,evento,origem]of[['criarChurrasco','planejamento_concluido','planejamento'],['criarConvite','convite_compartilhado','convite']]){const original=ChurrasPlanAPI[nome];if(original)ChurrasPlanAPI[nome]=async(...args)=>{const r=await original(...args);registrar(evento,origem);return r;};}}

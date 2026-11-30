@@ -1,7 +1,8 @@
 /* Página inicial (Persuade) no Padrão 3d.
-   Primeira dobra: título, uma frase, o seletor de convidados e o diagrama
-   volumétrico que responde a ele. Depois, etapas, plano, lista e negócios,
-   em seções separadas por linhas de 1 px e uma faixa de superfície. */
+   Primeira dobra: título, uma frase e a folha de contas, que mostra quanto
+   comprar para a turma escolhida e a regra de cada número. Depois, etapas,
+   plano, lista e negócios, em seções separadas por linhas de 1 px e uma
+   faixa de superfície. */
 
 .home-main {
   overflow-x: clip;
@@ -13,34 +14,24 @@
   letter-spacing: -0.01em;
 }
 
-/* Primeira dobra ----------------------------------------------------------
-   No celular, seletor e diagrama dividem um painel (causa e efeito juntos)
-   e o botão vem logo depois. No desktop, 5/7: título, seletor e botão à
-   esquerda; o painel fica só atrás do diagrama, à direita. O painel é uma
-   placa de fundo na grade (.hero-painel), então o formulário não muda de
-   lugar no DOM. */
+/* Primeira dobra: a conta à mostra --------------------------------------
+   O título e uma frase, e logo abaixo a folha de contas: cabeça com os
+   seletores de adultos e crianças, uma linha por item (volume pequeno, nome,
+   regra escrita com os números da turma e o total) e o pé com a nota das
+   regras e o botão. A folha é uma nota sobre a mesa: superfície elevada,
+   raio 16 e sombra média. No celular, a regra vai em versão curta para
+   baixo de cada total e o botão vem antes da nota, ainda na primeira tela. */
 
 .home-hero {
-  padding: var(--space-24) 0 var(--space-64);
+  padding: var(--space-16) 0 var(--space-64);
 }
 
-.hero-layout {
+.hero-topo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas:
-    "titulo"
-    "lead"
-    "seletor"
-    "volume"
-    "acoes";
-}
-
-.hero-form {
-  display: contents;
+  gap: var(--space-12);
 }
 
 .hero-titulo {
-  grid-area: titulo;
   max-width: 12ch;
   font-size: var(--tipo-display);
   line-height: var(--lh-display);
@@ -48,107 +39,150 @@
 }
 
 .hero-lead {
-  grid-area: lead;
   max-width: 34rem;
-  margin-top: var(--space-16);
   color: var(--texto-secundario);
   font-size: var(--tipo-corpo);
   line-height: var(--lh-corpo);
 }
 
-.hero-painel {
-  grid-column: 1;
-  grid-row: seletor-start / volume-end;
-  align-self: stretch;
-  margin-top: var(--space-24);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-container);
-  background: var(--superficie);
+/* No celular a frase para em "à mostra"; o resto está na nota da folha */
+.hero-lead__resto {
+  display: none;
 }
 
-.hero-convidados {
-  grid-area: seletor;
-  position: relative;
+.conta-folha {
+  margin-top: var(--space-16);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-container);
+  background: var(--superficie-elevada);
+  box-shadow: var(--sombra-2);
+}
+
+.conta-folha__cabeca {
+  padding: var(--space-12) var(--space-16) var(--space-16);
+  border-bottom: 1px solid var(--borda);
+}
+
+.conta-folha .conta-folha__titulo {
+  font-size: var(--tipo-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: -0.005em;
+}
+
+/* Dois contadores lado a lado; abaixo de 360 px, um por linha */
+.conta-folha__turma {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-12) var(--space-16);
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: var(--space-12);
   min-width: 0;
-  margin: var(--space-24) 0 0;
-  padding: var(--space-16) var(--space-16) 0;
+  margin: var(--space-12) 0 0;
+  padding: 0;
   border: 0;
 }
 
-.hero-convidados legend {
-  float: left;
-  grid-column: 1 / -1;
-  width: 100%;
-  padding: 0;
-  color: var(--texto-principal);
-  font-size: var(--fs-16);
-  font-weight: 600;
-}
-
-.hero-convidados .contador__controle {
+.conta-folha__turma .contador__controle {
   max-width: none;
 }
 
-.hero-volume {
-  grid-area: volume;
-  position: relative;
-  min-width: 0;
-  padding: var(--space-16) var(--space-16) var(--space-16);
+.conta-linhas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* No celular o seletor logo acima já diz quem vem; o título do diagrama
-   continua disponível para leitores de tela. */
-.hero-volume__cabecalho {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
+/* Volume pequeno centrado à esquerda; nome, total e regra alinham pela
+   linha de base do texto, num grupo próprio */
+.conta-linha {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-bottom: 1px solid var(--borda);
+}
+
+.conta-linha__volume {
+  display: block;
+  width: 32px;
+  height: 44px;
+}
+
+.conta-linha__texto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nome  total"
+    "regra regra";
+  align-items: baseline;
+  column-gap: var(--space-12);
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.conta-linhas .conta-linha__nome {
+  grid-area: nome;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.conta-linha__total {
+  grid-area: total;
+  color: var(--texto-principal);
+  font-size: var(--fs-20);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
   white-space: nowrap;
 }
 
-.hero-volume__cabecalho strong {
-  font-size: var(--fs-15);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.hero-volume__cabecalho span {
+.conta-linha__regra {
+  grid-area: regra;
   color: var(--texto-secundario);
   font-size: var(--fs-13);
+  line-height: var(--lh-legenda);
   font-variant-numeric: tabular-nums;
 }
 
-.hero-volume .volume__legenda {
-  margin-top: var(--space-8);
+.conta-linha__regra b {
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+.conta-linha__extenso {
+  display: none;
+}
+
+.conta-folha__pe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+}
+
+.conta-folha__nota {
+  max-width: 60ch;
+  color: var(--texto-secundario);
+  font-size: var(--fs-13);
+  line-height: var(--lh-legenda);
 }
 
 .hero-acoes {
-  grid-area: acoes;
+  order: -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-8) var(--space-24);
-  margin-top: var(--space-24);
 }
 
 .hero-acoes .btn {
+  width: 100%;
   font-variant-numeric: tabular-nums;
 }
 
-.hero-nota {
-  flex-basis: 100%;
-  color: var(--texto-secundario);
-  font-size: var(--fs-13);
-}
-
-/* Lugar do aviso de métricas no celular (js/analytics.js), logo abaixo da ação */
+/* Lugar do aviso de métricas no celular (js/analytics.js), logo abaixo da folha */
 .hero-consentimento {
-  grid-column: 1 / -1;
   margin-top: var(--space-24);
 }
 
@@ -161,115 +195,151 @@
   margin-top: 0;
 }
 
-/* No celular o botão precisa caber na primeira tela, logo abaixo do diagrama */
-@media (max-width: 599px) {
+@media (min-width: 600px) {
+  .hero-lead__resto {
+    display: inline;
+  }
+
+  .conta-folha__cabeca {
+    padding: var(--space-16) var(--space-24) var(--space-24);
+  }
+
+  .conta-folha__turma {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    gap: var(--space-16);
+  }
+
+  .conta-linha {
+    grid-template-columns: 40px minmax(0, 1fr);
+    column-gap: var(--space-16);
+    padding: var(--space-12) var(--space-24);
+  }
+
+  .conta-linha__volume {
+    width: 40px;
+    height: 52px;
+  }
+
+  .conta-linha__regra {
+    font-size: var(--fs-14);
+  }
+
+  .conta-linha__extenso {
+    display: inline;
+  }
+
+  .conta-linha__curto {
+    display: none;
+  }
+
+  .conta-folha__pe {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-24);
+    padding: var(--space-16) var(--space-24) var(--space-24);
+  }
+
   .hero-acoes {
-    margin-top: var(--space-16);
+    order: 0;
+    flex: none;
   }
 
   .hero-acoes .btn {
-    width: 100%;
-  }
-}
-
-@media (min-width: 600px) {
-  .hero-convidados {
-    padding: var(--space-24) var(--space-24) 0;
-  }
-
-  .hero-convidados .contador__controle {
-    max-width: 220px;
-  }
-
-  .hero-volume {
-    padding: var(--space-16) var(--space-24) var(--space-24);
+    width: auto;
   }
 }
 
 @media (min-width: 768px) {
   .home-hero {
-    padding: var(--space-64) 0 var(--space-96);
+    padding: var(--space-48) 0 var(--space-80);
+  }
+
+  .hero-topo {
+    gap: var(--space-16);
   }
 
   .hero-lead {
-    margin-top: var(--space-24);
+    font-size: var(--fs-18);
   }
 
-  .hero-painel,
-  .hero-convidados {
+  .conta-folha {
     margin-top: var(--space-32);
+  }
+
+  .conta-folha .conta-folha__titulo {
+    font-size: var(--fs-30);
   }
 }
 
+/* Desktop: uma linha por item, como num livro-caixa. Nome, regra e total
+   em colunas; a cabeça leva o título à esquerda e os seletores à direita. */
 @media (min-width: 1000px) {
   .home-hero {
-    padding: var(--space-64) 0 var(--space-128);
+    padding: var(--space-32) 0 var(--space-64);
   }
 
-  .hero-layout {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto auto auto 1fr;
-    grid-template-areas:
-      "titulo  volume"
-      "lead    volume"
-      "seletor volume"
-      "acoes   volume";
+  .hero-topo {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--space-48);
-    align-items: start;
+    align-items: end;
   }
 
   .hero-titulo {
-    font-size: clamp(3rem, 4.5vw, var(--tipo-display));
+    font-size: clamp(3rem, 5vw, var(--tipo-display));
   }
 
-  .hero-painel {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    margin-top: 0;
-  }
-
-  .hero-convidados {
-    max-width: 28rem;
-    padding: 0;
-  }
-
-  .hero-volume {
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    padding: var(--space-24) var(--space-32);
-  }
-
-  .hero-volume__cabecalho {
-    position: static;
+  .conta-folha__cabeca {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: end;
     justify-content: space-between;
-    gap: var(--space-4) var(--space-16);
-    width: auto;
-    height: auto;
+    gap: var(--space-16) var(--space-32);
+    padding: var(--space-16) var(--space-32);
+  }
+
+  .conta-folha .conta-folha__titulo {
+    padding-bottom: 6px;
+  }
+
+  .conta-folha__turma {
+    grid-template-columns: repeat(2, 172px);
+    gap: var(--space-24);
     margin: 0;
-    padding-bottom: var(--space-12);
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-    border-bottom: 1px solid var(--borda);
   }
 
-  .hero-volume .volume__palco {
-    margin-top: auto;
-    padding-top: var(--space-16);
+  .conta-linha {
+    grid-template-columns: 56px minmax(0, 1fr);
+    padding: var(--space-4) var(--space-32);
   }
 
-  .hero-volume .volume__legenda {
-    margin-top: var(--space-16);
+  .conta-linha__volume {
+    width: 56px;
+    height: 60px;
   }
-}
 
-@media (min-width: 1200px) {
-  .hero-layout {
-    column-gap: var(--space-64);
+  .conta-linha__texto {
+    grid-template-columns: 10rem minmax(0, 1fr) auto;
+    grid-template-areas: "nome regra total";
+    column-gap: var(--space-24);
+  }
+
+  .conta-linhas .conta-linha__nome {
+    font-size: var(--tipo-h3);
+  }
+
+  .conta-linha__total {
+    font-size: var(--fs-30);
+    letter-spacing: -0.02em;
+  }
+
+  .conta-linha__regra {
+    font-size: var(--fs-15);
+  }
+
+  .conta-folha__pe {
+    gap: var(--space-32);
+    padding: var(--space-16) var(--space-32) 20px;
   }
 }
 

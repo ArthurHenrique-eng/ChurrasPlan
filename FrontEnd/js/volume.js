@@ -248,5 +248,139 @@
         return { atualizar };
     }
 
-    global.VolumeChurrasco = { montar, formatar };
+    /*
+     * Miniaturas: um prisma por elemento [data-miniatura="<chave>"], todos na
+     * mesma escala do diagrama grande, para as linhas da conta na home. Cada
+     * alvo tem largura e altura fixas no CSS (o espaço fica reservado antes do
+     * script); o desenho segue o tamanho real do alvo, 1 unidade = 1 px.
+     *
+     *   const v = VolumeChurrasco.miniaturas(lista, itens);
+     *   v.atualizar(novosItens);                    // cresce ou encolhe em 200 ms
+     *   v.atualizar(novosItens, { animar: false }); // valor digitado: sem animação
+     */
+    function montarMiniaturas(raiz, itensIniciais) {
+        if (!raiz || !Array.isArray(itensIniciais) || !itensIniciais.length) return null;
+
+        const alvos = itensIniciais.map((item) => raiz.querySelector(`[data-miniatura="${item.chave}"]`));
+        if (alvos.some((alvo) => !alvo)) return null;
+
+        const blocos = itensIniciais.map((item, i) => {
+            const svg = el("svg", { class: "volume__svg", "aria-hidden": "true", focusable: "false" });
+            const chao = el("line", { class: "volume__chao" });
+            const grupo = el("g", { class: `volume__bloco volume__bloco--${item.chave}` });
+            const sombra = el("polygon", { class: "volume__sombra" });
+            const esquerda = el("polygon", { class: "volume__face volume__face--esquerda" });
+            const direita = el("polygon", { class: "volume__face volume__face--direita" });
+            const topo = el("polygon", { class: "volume__face volume__face--topo" });
+            grupo.append(sombra, esquerda, direita, topo);
+            svg.append(chao, grupo);
+            alvos[i].replaceChildren(svg);
+            return { svg, chao, sombra, esquerda, direita, topo, alturaAtual: 0 };
+        });
+
+        let itens = itensIniciais;
+        let m = null;
+        let quadro = 0;
+        let revelado = false;
+
+        // Losango de no máximo 36 px; o topo do prisma mais alto fica dentro do alvo
+        function aplicarMedidas() {
+            const L = Math.max(16, Math.round(alvos[0].clientWidth));
+            const A = Math.max(24, Math.round(alvos[0].clientHeight));
+            const a = Math.min(18, L * 0.38);
+            const b = a * RAZAO_ISO;
+            const frente = A - 3;
+            m = { L, A, a, b, frente, alturaMax: Math.max(8, frente - 2 * b - 2) };
+            const yChao = (frente - b).toFixed(1);
+            blocos.forEach((bloco) => {
+                bloco.svg.setAttribute("viewBox", `0 0 ${L} ${A}`);
+                bloco.svg.setAttribute("width", L);
+                bloco.svg.setAttribute("height", A);
+                bloco.chao.setAttribute("x1", 0);
+                bloco.chao.setAttribute("x2", L);
+                bloco.chao.setAttribute("y1", yChao);
+                bloco.chao.setAttribute("y2", yChao);
+            });
+        }
+
+        function desenhar(alturas) {
+            blocos.forEach((bloco, i) => {
+                const f = faces(m, m.L / 2, Math.max(2, alturas[i] || 0));
+                bloco.sombra.setAttribute("points", pontos(f.sombra));
+                bloco.esquerda.setAttribute("points", pontos(f.esquerda));
+                bloco.direita.setAttribute("points", pontos(f.direita));
+                bloco.topo.setAttribute("points", pontos(f.topo));
+                bloco.alturaAtual = alturas[i] || 0;
+            });
+        }
+
+        function destino() {
+            const fator = fatorEscala(m, itens);
+            return itens.map((item) => (Number(item.valor) || 0) * fator);
+        }
+
+        function animarPara(alvo, duracao) {
+            global.cancelAnimationFrame(quadro);
+            if (reduzirMovimento()) {
+                desenhar(alvo);
+                return;
+            }
+            const origem = blocos.map((bloco) => bloco.alturaAtual);
+            const inicio = global.performance.now();
+            const passo = (agora) => {
+                const t = Math.min(1, (agora - inicio) / duracao);
+                const suave = 1 - Math.pow(1 - t, 5);
+                desenhar(origem.map((de, i) => de + (alvo[i] - de) * suave));
+                if (t < 1) quadro = global.requestAnimationFrame(passo);
+            };
+            quadro = global.requestAnimationFrame(passo);
+        }
+
+        function atualizar(novos, { animar = true } = {}) {
+            if (!Array.isArray(novos) || novos.length !== blocos.length) return;
+            itens = novos;
+            if (!revelado) return;
+            if (animar) {
+                animarPara(destino(), DURACAO_RESPOSTA);
+            } else {
+                global.cancelAnimationFrame(quadro);
+                desenhar(destino());
+            }
+        }
+
+        aplicarMedidas();
+
+        // Troca de tamanho do alvo (celular e desktop): redesenha sem animar
+        let tamanhoAnterior = `${alvos[0].clientWidth}x${alvos[0].clientHeight}`;
+        const aoRedimensionar = () => {
+            const tamanho = `${alvos[0].clientWidth}x${alvos[0].clientHeight}`;
+            if (tamanho === tamanhoAnterior) return;
+            tamanhoAnterior = tamanho;
+            global.cancelAnimationFrame(quadro);
+            aplicarMedidas();
+            desenhar(revelado ? destino() : blocos.map(() => 0));
+        };
+        if ("ResizeObserver" in global) new ResizeObserver(aoRedimensionar).observe(alvos[0]);
+        else global.addEventListener("resize", aoRedimensionar);
+
+        // Os volumes sobem uma vez, quando a lista aparece na tela
+        if (!reduzirMovimento() && "IntersectionObserver" in global) {
+            desenhar(blocos.map(() => 0));
+            const observador = new IntersectionObserver((entradas) => {
+                if (entradas.some((entrada) => entrada.isIntersecting)) {
+                    observador.disconnect();
+                    revelado = true;
+                    animarPara(destino(), DURACAO_ENTRADA);
+                }
+            }, { threshold: 0.35 });
+            observador.observe(raiz);
+        } else {
+            revelado = true;
+            desenhar(destino());
+        }
+
+        return { atualizar };
+    }
+
+    global.VolumeChurrasco = { montar, miniaturas: montarMiniaturas, formatar };
 })(window);

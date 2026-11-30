@@ -34,54 +34,79 @@
 <main id="main" class="home-main">
 
 <section class="home-hero" id="inicio" aria-labelledby="hero-titulo">
-  <div class="container-page hero-layout">
-    <h1 id="hero-titulo" class="hero-titulo">Menos conta.<br>Mais churrasco.</h1>
-    <p class="hero-lead">Diga quantas pessoas vêm e o que vai para a grelha. O ChurrasPlan calcula carnes, bebidas, carvão e gelo, monta a lista de compras e estima quanto vai custar.</p>
+  <div class="container-page">
+    <div class="hero-topo">
+      <h1 id="hero-titulo" class="hero-titulo">Menos conta.<br>Mais churrasco.</h1>
+      <p class="hero-lead">Toda quantidade tem uma conta. Aqui ela fica à mostra<span class="hero-lead__resto">, com as mesmas regras do cálculo completo, e muda quando você muda a turma</span>.</p>
+    </div>
 
-    <form class="hero-form" id="hero-convidados" action="planejamento.html" method="get">
-      <div class="hero-painel" aria-hidden="true"></div>
-      <fieldset class="hero-convidados">
-        <legend>Quantas pessoas vêm?</legend>
-        <div class="contador">
-          <label for="hero-adultos">Adultos</label>
-          <div class="contador__controle">
-            <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="-1" aria-label="Um adulto a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <input class="contador__campo" id="hero-adultos" name="adultos" type="number" inputmode="numeric" min="0" max="500" step="1" value="12">
-            <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="1" aria-label="Um adulto a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <form class="conta-folha" id="hero-convidados" action="planejamento.html" method="get" aria-labelledby="conta-titulo">
+      <div class="conta-folha__cabeca">
+        <h2 class="conta-folha__titulo" id="conta-titulo">A conta para <span id="conta-pessoas">14 pessoas</span></h2>
+        <fieldset class="conta-folha__turma">
+          <legend class="sr-only">Quantas pessoas vêm?</legend>
+          <div class="contador">
+            <label for="hero-adultos">Adultos</label>
+            <div class="contador__controle">
+              <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="-1" aria-label="Um adulto a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input class="contador__campo" id="hero-adultos" name="adultos" type="number" inputmode="numeric" min="0" max="500" step="1" value="12">
+              <button class="contador__passo" type="button" data-contador="hero-adultos" data-passo="1" aria-label="Um adulto a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
           </div>
-        </div>
-        <div class="contador">
-          <label for="hero-criancas">Crianças</label>
-          <div class="contador__controle">
-            <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="-1" aria-label="Uma criança a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-            <input class="contador__campo" id="hero-criancas" name="criancas" type="number" inputmode="numeric" min="0" max="500" step="1" value="2">
-            <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="1" aria-label="Uma criança a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <div class="contador">
+            <label for="hero-criancas">Crianças</label>
+            <div class="contador__controle">
+              <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="-1" aria-label="Uma criança a menos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+              <input class="contador__campo" id="hero-criancas" name="criancas" type="number" inputmode="numeric" min="0" max="500" step="1" value="2">
+              <button class="contador__passo" type="button" data-contador="hero-criancas" data-passo="1" aria-label="Uma criança a mais"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+            </div>
           </div>
-        </div>
-      </fieldset>
-
-      <figure class="volume hero-volume" id="volume-demo">
-        <figcaption class="hero-volume__cabecalho">
-          <strong id="volume-demo-titulo">Estimativa para 14 pessoas</strong>
-          <span id="volume-demo-detalhe">12 adultos e 2 crianças</span>
-        </figcaption>
-        <div class="volume__palco">
-          <ul class="volume__fallback">
-            <li><span>Carne</span> <strong data-volume="carne">5,2 kg</strong></li>
-            <li><span>Bebidas</span> <strong data-volume="bebidas">17,5 L</strong></li>
-            <li><span>Carvão</span> <strong data-volume="carvao">2,6 kg</strong></li>
-            <li><span>Gelo</span> <strong data-volume="gelo">7,0 kg</strong></li>
-          </ul>
-        </div>
-        <p class="volume__legenda">Almoço de 4 horas, perfil normal. Bebidas somam água e refrigerante; cerveja e cortes você escolhe no planejador.</p>
-        <p class="sr-only" id="volume-demo-resumo" aria-live="polite"></p>
-      </figure>
-
-      <div class="hero-acoes">
-        <button class="btn btn--primary btn--lg" type="submit" id="hero-planejar">Planejar para 14 pessoas</button>
-        <a id="link-continuar" class="text-button" href="planejamento.html" style="display:none"></a>
-        <p class="hero-nota">Grátis e sem cadastro. O rascunho fica salvo neste navegador.</p>
+        </fieldset>
       </div>
+
+      <ul class="conta-linhas volume" id="conta-linhas">
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="carne" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Carne</h3>
+            <strong class="conta-linha__total" data-volume="carne">5,2 kg</strong>
+            <p class="conta-linha__regra" data-regra="carne"><b>12</b> adultos × <b>0,40 kg</b> + <b>2</b> crianças × <b>0,20 kg</b></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="bebidas" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Bebidas</h3>
+            <strong class="conta-linha__total" data-volume="bebidas">17,5 L</strong>
+            <p class="conta-linha__regra" data-regra="bebidas"><b>14</b> pessoas × <b>1,25 L</b> <span class="conta-linha__extenso">(0,75 L de água e 0,50 L de refrigerante)</span><span class="conta-linha__curto">de água e refrigerante</span></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="carvao" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Carvão</h3>
+            <strong class="conta-linha__total" data-volume="carvao">2,6 kg</strong>
+            <p class="conta-linha__regra" data-regra="carvao">metade do peso da carne: <b>5,2 kg</b> × <b>0,5</b></p>
+          </div>
+        </li>
+        <li class="conta-linha">
+          <span class="conta-linha__volume" data-miniatura="gelo" aria-hidden="true"></span>
+          <div class="conta-linha__texto">
+            <h3 class="conta-linha__nome">Gelo</h3>
+            <strong class="conta-linha__total" data-volume="gelo">7,0 kg</strong>
+            <p class="conta-linha__regra" data-regra="gelo"><b>14</b> pessoas × <b>0,50 kg</b></p>
+          </div>
+        </li>
+      </ul>
+
+      <div class="conta-folha__pe">
+        <p class="conta-folha__nota">Regras de um almoço de 4 horas com perfil normal. No planejador você escolhe os cortes, inclui cerveja e vê quanto custa. Grátis e sem cadastro.</p>
+        <div class="hero-acoes">
+          <button class="btn btn--primary btn--lg" type="submit" id="hero-planejar">Planejar para 14 pessoas</button>
+          <a id="link-continuar" class="text-button" href="planejamento.html" style="display:none"></a>
+        </div>
+      </div>
+      <p class="sr-only" id="volume-demo-resumo" aria-live="polite"></p>
     </form>
     <div class="hero-consentimento" data-consent-slot></div>
   </div>
