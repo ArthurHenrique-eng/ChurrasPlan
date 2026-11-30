@@ -1448,6 +1448,12 @@ textarea {
   -webkit-appearance: none;
 }
 
+/* Data e hora têm largura mínima própria no Chromium (cerca de 250 px) e
+   vazavam de colunas estreitas, como o lembrete da conta a 320 px. */
+input:where([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]) {
+  min-width: 0;
+}
+
 @media (hover: hover) and (pointer: fine) {
   input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])):hover,
   select:hover,
@@ -1541,15 +1547,11 @@ input[type="time"] {
   min-height: 44px;
 }
 
+/* Sem filtro no tema escuro: com color-scheme: light dark o Chromium já
+   desenha o ícone claro, e o invert o deixava da cor do fundo. */
 input::-webkit-calendar-picker-indicator {
   cursor: pointer;
   opacity: 0.7;
-}
-
-@media (prefers-color-scheme: dark) {
-  input::-webkit-calendar-picker-indicator {
-    filter: invert(0.85);
-  }
 }
 
 input[type="file"] {
