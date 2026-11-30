@@ -33,7 +33,9 @@ async function aposAutenticar() {
     ChurrasPlanAuth.limparCache();
     try {
         const mfa = await requisitar('/api/auth/mfa/status');
-        if (mfa.ativo || mfa.obrigatorio) { irPara('seguranca.html?next=' + encodeURIComponent(parametroNext())); return; }
+        // Com o segundo fator, o card de confirmação abre aqui mesmo, por cima do
+        // login; administrador sem autenticador recebe o caminho para Segurança.
+        if (mfa.ativo || mfa.obrigatorio) await ChurrasPlanSegundoFator.confirmar(mfa, parametroNext());
     } catch { /* A API continua validando o MFA em cada operação. */ }
     try { await ChurrasPlanAuth.usuarioAtual(true); await ChurrasPlanAuth.vincularPlanejamentoAtual(); } catch { /* vínculo é melhoria, não bloqueio */ }
     irPara(parametroNext());
