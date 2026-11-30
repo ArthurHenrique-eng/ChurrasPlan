@@ -232,9 +232,16 @@
 }
 
 /* Etapa 1: encontro, convidados, orçamento e perfil ---------------------- */
+/* O nome ocupa a primeira linha e data e duração dividem a segunda: em três
+   colunas a data ficava com 180 a 235 px, menos do que o campo de data e
+   hora precisa para mostrar dia, mês, ano e hora inteiros. */
 @media (min-width: 720px) {
   .grade-campos--encontro {
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .grade-campos--encontro > .campo--largo {
+    grid-column: 1 / -1;
   }
 }
 

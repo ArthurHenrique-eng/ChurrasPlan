@@ -87,7 +87,7 @@ function aguardarApiDisponivel() {
     return esperaApiAcordar;
 }
 
-async function requisitar(caminho, opcoes = {}) {
+async function requisitarUmaVez(caminho, opcoes = {}) {
     const controller = new AbortController();
     // comoArquivo: devolve o corpo como Blob (PDF/CSV); erros continuam vindo em JSON.
     const { headers: headersInformados = {}, signal: sinalExterno, comoArquivo = false, ...restante } = opcoes;
@@ -130,10 +130,6 @@ async function requisitar(caminho, opcoes = {}) {
 
         if (!resposta.ok) {
             const detalhe = corpo && corpo.detail ? corpo.detail : `Erro ${resposta.status}`;
-            if (detalhe?.codigo === "MFA_NECESSARIO" && window.location && !window.location.pathname.endsWith("seguranca.html")) {
-                const next = window.location.pathname.split("/").pop() + window.location.search;
-                window.location.assign("seguranca.html?next=" + encodeURIComponent(next));
-            }
             const erro = new Error(mensagemErroApi(detalhe));
             erro.status = resposta.status;
             erro.body = corpo;
@@ -151,6 +147,20 @@ async function requisitar(caminho, opcoes = {}) {
         throw erro;
     } finally {
         window.clearTimeout(timer);
+    }
+}
+
+// Enquanto uma conta com verificação em duas etapas não confirma o código
+// nesta sessão, as rotas da conta respondem MFA_NECESSARIO. O card de
+// ChurrasPlanSegundoFator abre por cima da página e a mesma requisição é
+// refeita depois da confirmação, então a página continua de onde parou.
+async function requisitar(caminho, opcoes = {}) {
+    try {
+        return await requisitarUmaVez(caminho, opcoes);
+    } catch (erro) {
+        if (erro.body?.detail?.codigo !== "MFA_NECESSARIO") throw erro;
+        try { await ChurrasPlanSegundoFator.confirmar(); } catch { throw erro; }
+        return requisitarUmaVez(caminho, opcoes);
     }
 }
 
@@ -335,3 +345,154 @@ const ChurrasPlanAPI = {
     adminAtualizarEstabelecimento(id, payload, opcoes = {}) { return requisitar(`/api/admin/estabelecimentos/${id}`, { ...opcoes, method: "PATCH", body: JSON.stringify(payload) }); },
     adminAuditoria(limite = 100, opcoes = {}) { return requisitar(`/api/admin/auditoria?limite=${encodeURIComponent(limite)}`, opcoes); },
 };
+
+/* Verificação em duas etapas: card obrigatório por cima da página.
+ *
+ * Antes, MFA_NECESSARIO mandava a pessoa para Segurança, e cada link da conta
+ * voltava para lá até ela confirmar o código, o que parecia defeito. Agora a
+ * confirmação abre na página em que a pessoa está, num <dialog> modal que não
+ * fecha com Esc nem com clique fora; "Sair da conta" é a outra saída. Uma conta
+ * de administrador ainda sem autenticador recebe o caminho para Segurança,
+ * onde o cadastro acontece. Várias requisições bloqueadas ao mesmo tempo
+ * esperam o mesmo card. */
+const ChurrasPlanSegundoFator = (() => {
+    let confirmacaoEmAndamento = null;
+
+    const CARD_CODIGO = `<form class="segundo-fator__caixa" novalidate>
+        <div class="segundo-fator__titulo"><span class="segundo-fator__icone" aria-hidden="true"></span><h2 id="segundo-fator-titulo">Confirme que é você</h2></div>
+        <p id="segundo-fator-texto" class="segundo-fator__texto">Para continuar, digite o código de 6 dígitos do seu aplicativo autenticador. Até lá, as páginas da sua conta ficam bloqueadas.</p>
+        <div class="campo">
+            <label for="segundo-fator-codigo">Código do autenticador ou de recuperação</label>
+            <input id="segundo-fator-codigo" name="codigo" autocomplete="one-time-code" maxlength="32" spellcheck="false" autocapitalize="characters" autocorrect="off" aria-describedby="segundo-fator-ajuda segundo-fator-erro" autofocus>
+            <span id="segundo-fator-ajuda" class="field-help">Sem o aplicativo? Use um dos códigos de recuperação que você guardou.</span>
+        </div>
+        <p id="segundo-fator-erro" class="mensagem mensagem--erro" role="alert"></p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn--secondary" data-segundo-fator-sair>Sair da conta</button>
+            <button type="submit" class="btn btn--primary">Confirmar código</button>
+        </div>
+    </form>`;
+
+    const CARD_CADASTRO = `<div class="segundo-fator__caixa">
+        <div class="segundo-fator__titulo"><span class="segundo-fator__icone" aria-hidden="true"></span><h2 id="segundo-fator-titulo">Ative a verificação em duas etapas</h2></div>
+        <p id="segundo-fator-texto" class="segundo-fator__texto">Contas de administrador precisam de um aplicativo autenticador. Até o cadastro, que leva cerca de um minuto, as páginas da sua conta ficam bloqueadas.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn btn--secondary" data-segundo-fator-sair>Sair da conta</button>
+            <a class="btn btn--primary" href="seguranca.html" data-segundo-fator-ativar autofocus>Ativar agora</a>
+        </div>
+    </div>`;
+
+    const paginaAtual = () => (window.location.pathname.split("/").pop() || "index.html") + window.location.search;
+    const naPaginaSeguranca = () => window.location.pathname.endsWith("seguranca.html");
+    // A página está saindo daqui: quem espera o card não deve continuar.
+    const esperarNavegacao = () => new Promise(() => {});
+
+    function irParaLogin() {
+        // No login e no cadastro, recarregar basta; nas outras páginas, a
+        // pessoa volta para onde estava depois de entrar de novo.
+        if (document.body.dataset.authPage) window.location.reload();
+        else window.location.assign(`login.html?next=${encodeURIComponent(paginaAtual())}`);
+    }
+
+    async function sair(botao) {
+        botao.disabled = true;
+        botao.classList.add("is-loading");
+        try { await requisitarUmaVez("/api/auth/logout", { method: "POST" }); } catch { /* a sessão pode já ter acabado */ }
+        if (typeof ChurrasPlanAuth !== "undefined") ChurrasPlanAuth.limparCache();
+        irParaLogin();
+    }
+
+    function ligarCodigo(dialog, aoConfirmar) {
+        const form = dialog.querySelector("form");
+        const campo = form.querySelector("#segundo-fator-codigo");
+        const aviso = form.querySelector("#segundo-fator-erro");
+        const botao = form.querySelector("button[type=submit]");
+        const mostrarErro = (texto) => {
+            aviso.textContent = texto;
+            campo.setAttribute("aria-invalid", "true");
+            campo.focus();
+            campo.select();
+        };
+        campo.addEventListener("input", () => {
+            if (!campo.hasAttribute("aria-invalid")) return;
+            campo.removeAttribute("aria-invalid");
+            aviso.textContent = "";
+        });
+        form.addEventListener("submit", async (evento) => {
+            evento.preventDefault();
+            // Aceita o código colado com espaços ("123 456").
+            const codigo = campo.value.replace(/\s+/g, "");
+            if (codigo.length < 6) {
+                mostrarErro("Digite o código de 6 dígitos do aplicativo ou um código de recuperação.");
+                return;
+            }
+            botao.disabled = true;
+            botao.classList.add("is-loading");
+            aviso.textContent = "";
+            try {
+                await requisitarUmaVez("/api/auth/mfa/verificar", { method: "POST", body: JSON.stringify({ codigo }) });
+                aoConfirmar();
+            } catch (erro) {
+                mostrarErro(erro.message);
+            } finally {
+                botao.disabled = false;
+                botao.classList.remove("is-loading");
+            }
+        });
+    }
+
+    function mostrar(ativo, destino) {
+        return new Promise((resolve) => {
+            const dialog = document.createElement("dialog");
+            dialog.className = "segundo-fator";
+            dialog.setAttribute("closedby", "none");
+            dialog.setAttribute("aria-labelledby", "segundo-fator-titulo");
+            dialog.setAttribute("aria-describedby", "segundo-fator-texto");
+            dialog.innerHTML = ativo ? CARD_CODIGO : CARD_CADASTRO;
+            let confirmado = false;
+            // Esc não fecha, e se o navegador fechar o card mesmo assim, ele volta.
+            dialog.addEventListener("cancel", (evento) => evento.preventDefault());
+            dialog.addEventListener("close", () => { if (!confirmado) dialog.showModal(); });
+            dialog.querySelector("[data-segundo-fator-sair]").addEventListener("click", (evento) => sair(evento.currentTarget));
+            if (ativo) {
+                ligarCodigo(dialog, () => {
+                    confirmado = true;
+                    dialog.close();
+                    dialog.remove();
+                    resolve();
+                });
+            } else {
+                dialog.querySelector("[data-segundo-fator-ativar]").href = `seguranca.html?next=${encodeURIComponent(destino)}`;
+            }
+            document.body.appendChild(dialog);
+            dialog.showModal();
+        });
+    }
+
+    async function abrir(statusConhecido, destino) {
+        let status = statusConhecido;
+        if (!status) {
+            try { status = await requisitarUmaVez("/api/auth/mfa/status"); }
+            catch (erro) {
+                if (erro.status !== 401) throw erro;
+                irParaLogin();
+                return esperarNavegacao();
+            }
+        }
+        // Na Segurança, o cadastro do autenticador acontece na própria página.
+        if (!status.ativo && naPaginaSeguranca()) throw new Error("Cadastre o autenticador nesta página.");
+        return mostrar(status.ativo, destino);
+    }
+
+    /** Abre o card e resolve depois que o código é confirmado.
+     *  status: resposta de /api/auth/mfa/status, quando a página já tem.
+     *  destino: página que a pessoa queria abrir (padrão: a atual). */
+    function confirmar(status = null, destino = paginaAtual()) {
+        if (!confirmacaoEmAndamento) {
+            confirmacaoEmAndamento = abrir(status, destino).finally(() => { confirmacaoEmAndamento = null; });
+        }
+        return confirmacaoEmAndamento;
+    }
+
+    return { confirmar };
+})();

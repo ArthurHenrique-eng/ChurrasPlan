@@ -51,6 +51,38 @@ def test_mfa_configuracao_codigo_e_recuperacao_na_interface(page):
     expect(page.locator('#mfa-status')).to_contain_text('Proteção ativa')
 
 
+def test_mfa_pede_codigo_em_card_obrigatorio_na_propria_pagina(page):
+    email=registrar_pela_interface(page)
+    page.goto(url('seguranca.html'),wait_until='domcontentloaded');essenciais(page)
+    expect(page.locator('#mfa-confirmar')).to_be_hidden()
+    page.locator('#mfa-senha').fill('SenhaSaasTeste123')
+    page.get_by_role('button',name='Cadastrar autenticador').click()
+    expect(page.locator('#mfa-confirmar')).to_be_visible()
+    segredo=page.locator('#mfa-chave').inner_text()
+    page.locator('#mfa-codigo').fill(pyotp.TOTP(segredo).now())
+    page.get_by_role('button',name='Confirmar código',exact=True).click()
+    expect(page.locator('#mfa-backup')).to_be_visible()
+    codigos=page.locator('#mfa-codigos').inner_text().split()
+    # Sessão nova: o código é pedido num card por cima da página, sem mandar para Segurança.
+    page.context.clear_cookies()
+    page.goto(url('login.html?next=minha-conta.html'),wait_until='domcontentloaded');essenciais(page)
+    page.locator('#auth-email').fill(email)
+    page.locator('#auth-senha').fill('SenhaSaasTeste123')
+    page.locator('#auth-form button[type=submit]').click()
+    card=page.locator('dialog.segundo-fator')
+    expect(card.get_by_role('heading',name='Confirme que é você')).to_be_visible()
+    # A sessão já existe sem o código: a página da conta abre com o mesmo card, que não fecha com Esc.
+    page.goto(url('minha-conta.html'),wait_until='domcontentloaded')
+    expect(card).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(card).to_be_visible()
+    assert page.url.endswith('/minha-conta.html')
+    card.get_by_label('Código do autenticador ou de recuperação').fill(codigos[0])
+    card.get_by_role('button',name='Confirmar código').click()
+    expect(card).to_have_count(0)
+    expect(page.locator('#historico-lista')).to_contain_text('Você ainda não tem churrascos salvos')
+    assert page.url.endswith('/minha-conta.html')
+
 def test_assistente_exige_revisao_e_preenche_formulario(page):
     registrar_pela_interface(page)
     page.goto(url('planejamento.html'),wait_until='domcontentloaded');essenciais(page)
