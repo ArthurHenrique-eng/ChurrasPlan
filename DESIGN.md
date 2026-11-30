@@ -1,0 +1,358 @@
+---
+name: ChurrasPlan
+description: Planejamento de churrasco com a conta à mostra, no design system Padrão 3d.
+colors:
+  fundo-principal: "#f8f5f0"
+  superficie: "#fffdf9"
+  superficie-elevada: "#ffffff"
+  superficie-recuada: "color-mix(in oklab, #d8d0c7 32%, #f8f5f0)"
+  texto-principal: "#24211e"
+  texto-secundario: "#665f58"
+  borda: "#d8d0c7"
+  borda-controle: "#8f857b"
+  marca-acento: "#a64b32"
+  marca-acento-forte: "#8a3d28"
+  texto-sobre-acento: "#ffffff"
+  sucesso: "#28705a"
+  atencao: "#96651d"
+  erro: "#b33a3a"
+  informacao: "#376b86"
+  fundo-principal-escuro: "#171614"
+  superficie-escuro: "#211f1c"
+  superficie-elevada-escuro: "#2b2824"
+  superficie-recuada-escuro: "#1d1b19"
+  texto-principal-escuro: "#f5f0e8"
+  texto-secundario-escuro: "#c7bfb5"
+  borda-escuro: "#4a443e"
+  borda-controle-escuro: "#7d746b"
+  marca-acento-escuro: "#d97858"
+  marca-acento-forte-escuro: "#e8957a"
+  texto-sobre-acento-escuro: "#171614"
+  sucesso-escuro: "#70c09d"
+  atencao-escuro: "#e7b866"
+  erro-escuro: "#f08383"
+  informacao-escuro: "#83b9d5"
+typography:
+  display:
+    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "3rem"
+    fontWeight: 600
+    lineHeight: 1.08
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "2.5rem"
+    fontWeight: 600
+    lineHeight: 1.12
+    letterSpacing: "-0.01em"
+  headline-section:
+    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "2rem"
+    fontWeight: 600
+    lineHeight: 1.2
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: 1.25
+    letterSpacing: "-0.005em"
+  title-small:
+    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.25
+  body:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  body-lead:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 500
+    lineHeight: 1.4
+  caption:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: 1.2
+  button:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 500
+    lineHeight: 1.2
+  number:
+    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)"
+    fontWeight: 600
+    lineHeight: 1
+    letterSpacing: "-0.02em"
+    fontFeature: "tnum"
+rounded:
+  pequeno: "4px"
+  controle: "6px"
+  card: "10px"
+  container: "16px"
+  pill: "999px"
+spacing:
+  space-4: "4px"
+  space-8: "8px"
+  space-12: "12px"
+  space-16: "16px"
+  space-24: "24px"
+  space-32: "32px"
+  space-40: "40px"
+  space-48: "48px"
+  space-64: "64px"
+  space-80: "80px"
+  space-96: "96px"
+  space-128: "128px"
+components:
+  button-primary:
+    backgroundColor: "{colors.marca-acento}"
+    textColor: "{colors.texto-sobre-acento}"
+    typography: "{typography.button}"
+    rounded: "{rounded.controle}"
+    padding: "0 18px"
+    height: "44px"
+  button-primary-hover:
+    backgroundColor: "{colors.marca-acento-forte}"
+    textColor: "{colors.texto-sobre-acento}"
+  button-secondary:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    typography: "{typography.button}"
+    rounded: "{rounded.controle}"
+    padding: "0 18px"
+    height: "44px"
+  button-secondary-hover:
+    backgroundColor: "{colors.superficie-recuada}"
+    textColor: "{colors.texto-principal}"
+  button-ghost:
+    textColor: "{colors.marca-acento}"
+    typography: "{typography.button}"
+    rounded: "{rounded.controle}"
+    padding: "0 18px"
+    height: "44px"
+  button-dark:
+    backgroundColor: "{colors.texto-principal}"
+    textColor: "{colors.fundo-principal}"
+    typography: "{typography.button}"
+    rounded: "{rounded.controle}"
+    padding: "0 18px"
+    height: "44px"
+  button-danger:
+    backgroundColor: "{colors.erro}"
+    textColor: "{colors.texto-sobre-acento}"
+    typography: "{typography.button}"
+    rounded: "{rounded.controle}"
+    padding: "0 18px"
+    height: "44px"
+  button-lg:
+    padding: "0 24px"
+    height: "52px"
+  input:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    typography: "{typography.body}"
+    rounded: "{rounded.controle}"
+    padding: "10px 12px"
+    height: "44px"
+  contador:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    rounded: "{rounded.controle}"
+    height: "46px"
+    width: "220px"
+  card:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    rounded: "{rounded.card}"
+    padding: "clamp(16px, 2.4vw, 32px)"
+  nota-resumo:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
+    rounded: "{rounded.card}"
+    padding: "24px"
+  painel-hero:
+    backgroundColor: "{colors.superficie}"
+    rounded: "{rounded.container}"
+  badge:
+    textColor: "{colors.texto-secundario}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.pequeno}"
+    padding: "3px 8px"
+    height: "24px"
+  alert:
+    textColor: "{colors.texto-principal}"
+    rounded: "{rounded.card}"
+    padding: "12px 16px 12px 44px"
+  site-header:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto-secundario}"
+    height: "72px"
+  app-bar:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.texto-secundario}"
+    height: "64px"
+---
+
+# Design System: ChurrasPlan
+
+## Overview
+
+**Creative North Star: "A Conta à Mostra"**
+
+O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.
+
+A assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem (a primeira dobra da página inicial e o resumo do resultado).
+
+A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.
+
+**Key Characteristics:**
+- Neutro quente com um só acento terracota, usado em ação, link, seleção e foco.
+- Newsreader 600 nos títulos; Inter na interface e nos números tabulares.
+- Raios em quatro degraus: 4 (selos), 6 (controles), 10 (cartões), 16 (contêineres).
+- Divisórias de 1 px em vez de caixas; sombra só onde algo fica sobre a mesa.
+- Volume isométrico de 30° como assinatura, sempre rotulado com número e unidade.
+- Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido.
+
+## Colors
+
+Paleta de papel e tinta quentes com um acento terracota controlado e quatro cores de estado sóbrias; cada cor tem par no tema escuro (sufixo `-escuro`), que entra por `prefers-color-scheme`.
+
+### Primary
+- **Terracota de Brasa** (marca-acento): botão primário, links, caixa marcada, rádio, trilho do controle deslizante, etapa atual, indicador da aba atual na barra do app, anel de foco e cursor de texto. No tema escuro vira um terracota claro, e o texto sobre ele passa a ser a tinta escura.
+- **Terracota Assado** (marca-acento-forte): hover do primário e de links; no escuro é o degrau mais claro, usado também quando o acento puro ficaria abaixo de 4,5:1 sobre o véu.
+
+### Neutral
+- **Papel de Toalha** (fundo-principal): fundo de todas as páginas e cor da barra de rolagem.
+- **Papel Quente** (superficie): cabeçalho do site, barra do app, faixas de seção na home, painel do herói, campos somente leitura.
+- **Branco de Prato** (superficie-elevada): cartões, notas de resumo, campos, botões secundários, diálogos.
+- **Papel Recuado** (superficie-recuada): hover de botões secundários, campos desabilitados, fundo de código; derivada por mistura de borda e fundo.
+- **Tinta de Carvão** (texto-principal): texto, títulos e o botão inverso.
+- **Fumaça** (texto-secundario): texto de apoio, rótulos de selo, links de navegação em repouso, ícones de seção.
+- **Linha de Giz** (borda): divisórias de 1 px, contorno de cartão, trilho das etapas.
+- **Contorno de Controle** (borda-controle): borda de campos, contadores, caixas de seleção e botão secundário.
+
+### Estados
+- **Verde Sálvia** (sucesso), **Mostarda** (atencao), **Vermelho Tijolo** (erro), **Azul Ardósia** (informacao): selos, alertas e erro de campo. Cada um tem um véu (mistura de 8 a 14% sobre a superfície elevada) para o fundo do alerta. O azul de informação também pinta o bloco de bebidas no volume.
+
+### Named Rules
+**A Regra do Acento Escasso.** O terracota marca o que se clica, o que está selecionado e onde está o foco. Título, ícone de seção e superfície nunca ficam no acento; o único material pintado de acento é a carne no volume.
+
+**A Regra do Estado Escrito.** Selo e alerta sempre dizem o estado em palavras; a cor do estado só reforça o texto, nunca o substitui.
+
+## Typography
+
+**Display Font:** Newsreader variável, peso 400 a 600, tamanho óptico automático (com Newsreader Fallback de métricas ajustadas sobre Times New Roman, depois Georgia e serif)
+**Body Font:** Inter variável (com Inter Fallback de métricas ajustadas sobre Arial, depois system-ui)
+**Label/Mono Font:** Inter para rótulos; ui-monospace só para chaves e códigos técnicos
+
+**Character:** Uma serifa editorial de livro de receitas para os títulos e uma sem serifa neutra e exata para tudo o que se lê como dado; a dupla separa a voz da conta.
+
+### Hierarchy
+- **Display** (Newsreader 600, 3rem no celular e 4.5rem a partir de 768 px, entrelinha 1.08/1.05, -0.02em): só o título do herói da home, limitado a 12ch.
+- **Headline** (Newsreader 600, 2.5rem; 3.5rem a partir de 768 px; -0.01em): h1 de páginas públicas.
+- **Headline de seção** (Newsreader 600, 2rem; 2.5rem a partir de 768 px): título de página dentro do app (até 22ch) e títulos de seção da home.
+- **Title** (Newsreader 600, 1.5rem; 1.75rem a partir de 768 px): h2 padrão, cabeçalho da nota de resumo, título de diálogo. Título de cartão usa 1.375rem.
+- **Title small** (Newsreader 600, 1.25rem): h3, itens de benefício. O h4 volta para Inter 0.9375rem.
+- **Body** (Inter 400, 1rem, entrelinha 1.55): texto corrente; frases de apoio limitadas a 62ch. O texto de abertura (body-lead) sobe para 1.125rem a partir de 768 px.
+- **Label** (Inter 500, 0.8125rem; 0.875rem a partir de 768 px, entrelinha 1.4): rótulos de campo e de contador, sempre acima do controle, em caixa de frase.
+- **Caption** (Inter 500, 0.75rem): selos, rótulos de nota, título do índice de seções.
+- **Number** (Inter 600 tabular, 1.75rem a 2.5rem, entrelinha 1, -0.02em): total e custo por pessoa. Tabelas, valores, contadores e campos numéricos usam algarismos tabulares.
+
+### Named Rules
+**A Regra do Número em Inter.** Toda quantidade e todo preço ficam em Inter com algarismos tabulares, nunca na serifa, para alinharem em coluna e responderem sem pular.
+
+**A Regra da Caixa de Frase.** Rótulos, botões e selos ficam em caixa de frase e peso 500, sem maiúsculas espaçadas.
+
+## Layout
+
+Contêiner de 1200 px com margem lateral fluida (20 px no celular, 32 px a partir de 768, 48 a partir de 1200, 64 a partir de 1440). As áreas do app usam 1120 px e, a partir de 1080 px, um índice de seções fixo de 208 px à esquerda. Texto longo fica em 720 px.
+
+O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é uma grade 5/7 a partir de 1000 px: título, frase, seletor e ação à esquerda, volume dentro de um painel à direita; no celular, seletor e volume dividem o mesmo painel e o botão vem logo depois. Cartões no app empilham com 24 px de intervalo.
+
+Telas são conferidas em 320, 390 e 1440 px sem rolagem horizontal; abaixo de 380 px os rótulos de botão quebram linha em vez de alargar a página. Conteúdo montado por script reserva a altura antes (etapas, palco do volume) para não empurrar o que já está na tela.
+
+## Elevation & Depth
+
+Híbrido e contido. Superfícies de trabalho (cartões do app, seções de conta) são planas com contorno de 1 px. A sombra fica para o que repousa sobre a mesa: a nota de resumo, a prévia de cardápio e a lista de exemplo usam a sombra média; diálogos usam a forte; o cabeçalho ganha a leve só depois de rolar. No tema escuro as sombras escurecem e as notas ganham contorno de 1 px na cor da borda, porque a profundidade vem da superfície mais clara.
+
+### Shadow Vocabulary
+- **Leve** (`box-shadow: 0 1px 2px rgba(36,33,30,0.06), 0 2px 8px rgba(36,33,30,0.04)`): cabeçalho do site rolado.
+- **Média** (`box-shadow: 0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)`): nota de resumo, prévias da home.
+- **Forte** (`box-shadow: 0 8px 24px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.08)`): diálogos, sobre um véu de rgba(23,22,20,0.48).
+
+### Named Rules
+**A Regra do Painel Plano.** Cartão de trabalho não tem sombra: superfície elevada, contorno de 1 px e raio de 10. Sombra é para a nota que se leva ao mercado e para o que flutua.
+
+**A Regra do Contorno no Escuro.** No tema escuro, a profundidade é superfície mais clara mais contorno de 1 px; a sombra nunca é o único sinal de que algo está acima.
+
+## Shapes
+
+Cantos discretos e hierárquicos: 4 px em selos, fichas, caixas de seleção e números das etapas; 6 px em botões, campos, contadores e itens de navegação; 10 px em cartões, notas e alertas; 16 px no painel do herói e na borda superior do diálogo em folha no celular. A pílula (999 px) aparece só no interruptor e o círculo só no rádio e no indicador do interruptor. Divisórias são sempre de 1 px; trilhos de progresso têm 4 px com pontas de 2 px. Ícones são de traço, desenhados em SVG, sem ladrilho de fundo.
+
+## Components
+
+### Buttons
+Firmes e quietos: uma ação principal por tela, as outras recuam.
+- **Shape:** cantos de controle (6 px), altura mínima de 44 px (52 px no grande, 36 px no pequeno), contorno de 1 px.
+- **Primary:** terracota com texto sobre acento, Inter 500 0.9375rem, 18 px de lado.
+- **Hover / Focus:** hover só com ponteiro fino, troca de fundo e borda em 140 ms; pressão encolhe para 0.98 em 100 ms; foco com anel de 2 px no acento, afastado 2 px. Carregando, o rótulo some e um giro de 18 px ocupa o centro.
+- **Secondary:** superfície elevada com contorno de controle; hover para a superfície recuada.
+- **Ghost:** texto no acento sem fundo; hover com véu do acento. **Dark:** tinta sobre o fundo para uma segunda ação forte fora do acento. **Danger:** cor de erro.
+- **Text button:** link sublinhado no acento com sublinhado a 35%, alvo de 44 px.
+
+### Chips
+- **Style:** selos de 24 px com contorno na cor do estado e texto da mesma cor, fundo transparente, caption 0.75rem.
+- **State:** neutro em fumaça, sucesso, atenção, erro e marca; fichas de restrição usam contorno de controle e texto principal.
+
+### Cards / Containers
+- **Corner Style:** 10 px (cartão), 16 px (painel do herói).
+- **Background:** superfície elevada; painel do herói na superfície.
+- **Shadow Strategy:** cartões planos; nota de resumo com sombra média (ver Elevation & Depth).
+- **Border:** 1 px na cor da borda.
+- **Internal Padding:** fluido de 16 a 32 px no cartão, 24 px na nota; cabeçalho de cartão com ícone de traço de 22 px, título 1.375rem e selo à direita.
+
+### Inputs / Fields
+- **Style:** superfície elevada, contorno de controle de 1 px, raio 6, 44 px, texto 1rem; rótulo persistente acima.
+- **Focus:** borda e anel de 2 px no acento.
+- **Error / Disabled:** borda de erro (após interação ou aria-invalid); desabilitado na superfície recuada com texto secundário; somente leitura com borda tracejada.
+- **Contador:** um controle de − número + com botões de 44 px, divisórias internas e número Inter 600 1.25rem tabular, até 220 px; o botão fica desabilitado no limite.
+
+### Navigation
+- **Site:** cabeçalho fixo de 72 px na superfície com divisória de 1 px; links em fumaça Inter 500 0.9375rem, hover para tinta, página atual em tinta 600; ação "Planejar churrasco" primária à direita; no celular, botão de menu de 44 px.
+- **App:** barra de 64 px; a aba atual ganha um indicador de 2 px no acento no pé do item.
+- **Etapas:** trilho de 4 px por etapa; feitas em fumaça, atual no acento com rótulo em tinta 600.
+
+### Alertas
+Véu e contorno da cor do estado, ícone de traço de 18 px à esquerda na cor do estado, texto principal 0.9375rem, raio 10; entram com deslocamento de 4 px em 320 ms.
+
+### Volume isométrico
+A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use o terracota só em ação, link, seleção, foco e no bloco de carne do volume.
+- **Do** escreva quantidades e preços em Inter com algarismos tabulares e unidade (kg, L, R$).
+- **Do** mantenha controles com 44 px de altura mínima e raio 6; cartões com raio 10 e contorno de 1 px.
+- **Do** coloque todo hover dentro de `(hover: hover) and (pointer: fine)` e dê ao toque uma resposta de pressão de 100 ms.
+- **Do** separe seções com divisórias de 1 px ou faixas de superfície antes de recorrer a caixas.
+- **Do** rotule cada bloco do volume com nome e valor e acompanhe o diagrama com a legenda de estimativa.
+- **Do** dê a cada cor de estado um texto que diga o estado.
+
+### Don't:
+- **Don't** pinte títulos, ícones de seção ou fundos de seção no acento.
+- **Don't** ponha sombra em cartões de trabalho do app; sombra é da nota de resumo, das prévias e dos diálogos.
+- **Don't** use a Newsreader para números, rótulos ou botões.
+- **Don't** use rótulos em maiúsculas espaçadas nem rótulo pequeno acima do título.
+- **Don't** troque o rótulo do volume por perspectiva nem incline o diagrama fora da isometria de 30°.
+- **Don't** anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido.
