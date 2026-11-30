@@ -572,7 +572,7 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 
 ## 20. Frontend: design system Brasa (27/11/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-i1j8fc`, com PR para `main` aguardando revisão; VALIDADO localmente conforme 20.5. A revisão é visual: API, rotas, schema, cálculos, autorização, Stripe Test, Geoapify/MapLibre e telemetria continuam com os mesmos contratos.
+**Estado:** IMPLEMENTADO e publicado (PR #50, merge em 27/11/2026). **Visual SUBSTITUÍDO pela seção 21 (Padrão 3d, 30/11/2026):** as cores Brasa, a fonte Archivo, a comanda serrilhada e o service worker v7.0.0 descritos aqui são histórico. Continuam valendo as correções de JavaScript, o login com a API dormindo, a publicação na Vercel, as reservas de espaço e as regras de acessibilidade de 20.3 a 20.6.
 
 ### 20.1 Direção visual
 
@@ -638,21 +638,6 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 - Checks do job Frontend static checks (`node --check`, datas, origem da API, `validate_frontend.py`, coordenadas, parceiro, CSP): todos aprovados.
 - Páginas redesenhadas conferidas no Chromium em 1440 e 390 px, sem rolagem horizontal até 320 px. Fluxos manuais incluídos: planos com aviso de checkout cancelado; convite com RSVP "talvez", restauração após recarregar e estado sem código; onde comprar sem mapa; páginas legais com menu móvel e preferências de cookies; "Tentar novamente" da página offline.
 - E2E Chromium (`e2e/`, 13 fluxos): 12 aprovados na execução completa. O fluxo do parceiro falhou só porque o SQLite local, criado com `AUTO_CREATE_SCHEMA` e sem as migrations de dados, não tinha a categoria "Limpeza"; depois de aplicar nesse banco os dados da migration 0007, ele também passou.
-
-### 20.6 Correções dos botões da área de conta (28/11/2026)
-
-**Problema relatado:** em produção, depois da migração para o Neon, os botões da conta (Minha conta, Profissional, Abrir, planos) levavam sempre para Segurança. Os logs do Render mostraram `/api/auth/me` 200 e todas as outras rotas da conta 403, o padrão de `MFA_NECESSARIO`: conta de administrador sem segundo fator confirmado na sessão. A exigência (`MFA_REQUIRED_ADMIN=true` em produção, validada na inicialização) foi mantida; o que faltava era a página explicar o bloqueio.
-
-**O que mudou:**
-- `GET /api/auth/mfa/status` ganhou `verificacao_pendente` (campo novo; os demais não mudaram). `exigir_mfa` e o status usam a mesma função `mfa_pendente`.
-- `seguranca.html`/`seguranca.js`: o status diz o que fazer ("Sua conta é de administrador…" ou "Digite o código do seu aplicativo autenticador para continuar."), fica em âmbar enquanto houver pendência e verde só com a sessão verificada (classes `.mfa-status--pendente`/`--ok`, no lugar do `:has(#mfa-configurar[hidden])`). Quando a pessoa chega por redirecionamento (`?next=`), o aviso `#mfa-contexto` diz qual página será reaberta. "Voltar para minha conta" fica oculto enquanto a verificação estiver pendente, porque levava de volta para Segurança.
-- `minha-conta.js`: "Cancelar" e "×" do diálogo de exclusão de conta ganharam `formnovalidate`; antes, os campos obrigatórios impediam o fechamento (só Esc fechava).
-- `conta-retencao.js`: o lembrete tem aviso próprio (`#lembrete-aviso`); antes, "Lembrete agendado" e os erros apareciam no quadro "Indicar o ChurrasPlan". Sem planejamento salvo, o seletor e "Agendar lembrete" ficam desabilitados com a instrução.
-- `b2c-fase1.js`: "Exportar PDF/CSV" baixa por `ChurrasPlanAPI.exportarPlanejamento` (respeita `API_BASE_URL`; erro aparece na página em vez de navegar para JSON cru). `requisitar` aceita `comoArquivo: true` e devolve `Blob`. O download usa `baixarArquivo` (`script.js`), também usado por "Exportar meus dados".
-
-**Comprovação (local, SQLite + Chromium):** `pytest tests` 225 aprovados (2 testes novos de `verificacao_pendente`); checks do job Frontend static checks aprovados; roteiro no navegador: admin sem 2FA redirecionado com aviso, ativação e retorno a Minha conta, novo login com código de recuperação e retorno a Profissional, conta comum sem aviso, diálogo de exclusão, lembrete com e sem planejamento, exportações (PDF/CSV com resposta simulada e 403 real).
-
-**Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.
 - Service worker: instala com 19 entradas; com a rede desligada, `privacidade.html` abre do cache já estilizada e `/guias/index.html` e `/admin.html` caem em `offline.html` estilizada.
 - Acessibilidade: axe-core 4.10.2 (WCAG 2.0/2.1/2.2 A e AA e boas práticas) em 28 páginas, a 1440 e 390 px, com sessão de parceiro e de administrador nas áreas logadas: nenhuma violação depois das correções acima. O banner de consentimento aberto também passou.
 - Responsividade: 28 páginas em 320, 360, 390, 768, 1024 e 1440 px sem rolagem horizontal do documento e sem erro de JavaScript.
@@ -668,3 +653,121 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 - `planos.js` mostra nomes de variáveis `STRIPE_PRICE_*` quando um preço não está configurado; convém escondê-los em produção.
 - `FrontEnd/Dockerfile`: `RUN apk upgrade --no-cache` numa camada cacheável pode reaproveitar pacotes antigos em builds com cache.
 - `sitemap.xml`, `robots.txt` e os canônicos estão gerados com `http://localhost:8080`, e `robots.txt` bloqueia a indexação (`Disallow: /`). A Vercel publica `FrontEnd/` como está, sem build; antes de abrir a indexação, rodar `scripts/build_seo.py --base-url` com a URL pública e publicar o resultado. Situação anterior a esta revisão.
+
+
+## 21. Frontend: design system Padrão 3d (30/11/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-i1j8fc`, com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 21.5. Substitui o visual Brasa da seção 20. A mudança é de apresentação: API, rotas, schema, cálculos, autorização, Stripe Test, Geoapify/MapLibre e telemetria continuam com os mesmos contratos.
+
+### 21.1 Direção visual
+
+- Fonte da direção: o design system "Padrão 3d" do Arthur (tokens e componentes do artefato que ele indicou em 29/11/2026). Sóbrio, editorial, humano e preciso: base neutra quente, acento terracota controlado e pouca decoração.
+- Cores em `css/ds.css` com os nomes do Padrão 3d. Tema claro: `--fundo-principal #f8f5f0`, `--superficie #fffdf9`, `--superficie-elevada #ffffff`, `--texto-principal #24211e`, `--texto-secundario #665f58`, `--borda #d8d0c7` (só decorativa), `--borda-controle #8f857b` (contorno de campos e controles), `--marca-acento #a64b32`, `--sucesso`, `--atencao`, `--erro` e `--informacao`, mais véus derivados por `color-mix` (`--acento-veu`, `--sucesso-veu`…).
+- O acento marca CTA, link, item selecionado, anel de foco e pequenos pontos de atenção. Nunca preenche áreas grandes.
+- Tema escuro: segue o aparelho (`prefers-color-scheme: dark`), com `--fundo-principal #171614` e acento `#d97858`. A profundidade vem da superfície elevada e de um contorno de 1 px (`--contorno-card`), não de sombra. As páginas trocam o logotipo por `assets/logo-wordmark-escuro-*.webp` com `<picture>` e declaram `theme-color` para cada tema.
+- Tipografia: Newsreader variável nos títulos (`--font-display`, pesos 400–600) e Inter variável na interface e nos números (`--font-sans`, algarismos tabulares onde há quantidade ou preço). Escala `--tipo-display` a `--tipo-rotulo`, com os valores de celular e os de tela grande a partir de 768 px. Rótulos em caixa de frase, sem caixa alta e sem rótulo decorativo acima dos títulos.
+- Raios: `--raio-pequeno` 4 px (selos, dicas e indicadores), `--raio-controle` 6 px (campos e botões), `--raio-card` 10 px, `--raio-container` 16 px. Sombras `--sombra-1` (controles e cards leves), `--sombra-2` (menus e cards elevados) e `--sombra-3` (diálogos). Tabelas de painel não têm sombra.
+- Elemento de assinatura: volumes isométricos que mostram quantidades (`js/volume.js`). Cada item vira um prisma com altura proporcional ao número exibido, em kg ou litros. Aparece em dois lugares: em miniatura, um por linha da folha de contas da página inicial, e como diagrama no resumo do resultado, com os números calculados pelo backend. O resto da interface fica quieto.
+- Página inicial, "A conta à mostra" (escolhida pelo Arthur em 30/11/2026 entre três propostas de primeira tela): abaixo do título, uma folha de contas com os seletores de adultos e crianças na cabeça, uma linha por item (carne, bebidas, carvão, gelo) com a regra escrita com os números da turma ("12 adultos × 0,40 kg + 2 crianças × 0,20 kg") e o total, e no pé a nota das regras e o botão "Planejar para N pessoas". Substitui a primeira dobra dividida (texto à esquerda, diagrama à direita).
+- Movimento: os volumes sobem uma vez quando aparecem na tela (360 ms) e respondem a um clique em 200 ms; mudança digitada não anima. Todo `:hover` fica dentro de `@media (hover: hover) and (pointer: fine)`, para não grudar depois de um toque no celular, e não há deslocamentos decorativos. Animações de interface ficam abaixo de 300 ms, e `prefers-reduced-motion: reduce` desliga todas.
+
+### 21.2 Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `css/ds.css` | tokens do Padrão 3d (claro e escuro), fontes, base e componentes. Os nomes curtos antigos (`--bg`, `--surface`, `--text`, `--primary`, `--sh-1`, `--r-md`, `--s-4`…) continuam como apelidos dos tokens novos, para os scripts e estilos de página |
+| `css/pages/*.css` | os mesmos sete grupos da seção 20.2, refeitos sobre os tokens novos |
+| `js/volume.js` | novo: `VolumeChurrasco.montar(figure, itens)` desenha o SVG na largura real do palco (1 unidade = 1 px, rótulos no tamanho do texto da interface) e devolve `atualizar(itens, { animar })`. A altura do palco é reservada no CSS antes do script rodar; o desenho desconta o padding do palco. `VolumeChurrasco.miniaturas(lista, itens)` desenha um prisma pequeno em cada `[data-miniatura]` da folha de contas da página inicial, todos na mesma escala, com o mesmo movimento |
+| `js/home-unificado.js` | folha de contas da página inicial: adultos e crianças (1 a 500 pessoas no total) reescrevem a regra e o total de cada item, com as bases do backend para almoço de 4 horas e perfil normal (objeto `REGRAS`, em gramas e mililitros, para a conta escrita sempre fechar). `BackEnd/Python/tests/test_regras_home.py` confere essas bases com as funções de cálculo do servidor. Os números só vão para o rascunho quando a pessoa clica em "Planejar para N pessoas" |
+| `fonts/newsreader-var.woff2`, `fonts/inter-var.woff2` | subconjunto latino, SIL OFL 1.1 (`Newsreader-LICENSE.txt`, `Inter-LICENSE.txt`). Substituem a Archivo, removida |
+| `assets/logo-wordmark-escuro-*.webp`, `.png` | logotipo com "Plan" claro, para o tema escuro |
+| `404.html` | novo: página "Esta página não existe." com cabeçalho e rodapé do site, o endereço aberto (preenchido pelo `ui.js`) e três saídas: início, planejador e guias. Usa só caminhos absolutos, porque a Vercel a serve no lugar de qualquer endereço inexistente, em qualquer pasta, com status 404; no Nginx do Docker, `error_page 404` no bloco `location /` faz o mesmo (arquivo estático ausente continua com a resposta curta) |
+| `DESIGN.md`, `.impeccable/design.json` | registro do design system como foi entregue (tokens, tipografia, componentes, movimento e regras), tirado do código de `FrontEnd/` |
+
+### 21.3 Contratos preservados e mudanças
+
+**Preservado:** ids, `name`, atributos `data-*`, textos usados pelos E2E, rotas, ordem dos scripts (`volume.js` entra antes do script que o usa), chamadas de API, CSP sem script inline, MapLibre 5.24.0 pelo jsDelivr e o checkout Stripe Test. As únicas remoções de ids são as da página inicial, que só o `home-unificado.js` usava e foi reescrito junto: a demonstração antiga (`demo-*`) e, com a folha de contas, `volume-demo`, `volume-demo-titulo` e `volume-demo-detalhe`. Continuam `hero-convidados` (agora o formulário da folha), `hero-adultos`, `hero-criancas`, `hero-planejar`, `link-continuar`, `volume-demo-resumo` e os botões `data-contador`/`data-passo`.
+
+**Resultado (`resultado.html`, `resultado.js`):**
+- O resumo passa a ter "Pessoas" (com a linha "12 adultos e 2 crianças") e "Custo por pessoa" (com "Compra estimada de R$ …" ou "Estimativa parcial: N itens sem preço"), ao lado do diagrama "Consumo estimado".
+- O diagrama usa os números do backend: `carne_total_kg`; bebidas somando `quantidade_necessaria` dos itens de bebida em litros; `carvao_necessario_kg` quando `carvao_ativo`; e o gelo (`produto_slug` `gelo`). Itens que não estão no churrasco ficam fora do desenho.
+- `#bloco-carne` e `#bloco-carvao` continuam na página como texto acessível do diagrama ("2,60 kg, compra de 3,00 kg"), junto com `#volume-bebidas` e `#volume-gelo`. A legenda explica que o diagrama mostra a necessidade, e a tabela, a compra em embalagens inteiras.
+- A divisão de despesas usa o contador com botões de menos e mais (`#divisao-menos`, `#divisao-pessoas`, `#divisao-mais`).
+- Unidades em litro aparecem como "L" na tabela, na lista de compras e nas bebidas (`bebidas.js`).
+- A linha abaixo do título e os selos de restrição usam singular e plural de verdade ("1 adulto", "12 adultos", "2 vegetarianos") no lugar de "adulto(s)".
+- O campo com o link do convite ganhou `aria-label` ("Link do convite para os convidados"); antes não tinha nome acessível.
+- Em tela grande (a partir de 1000 px), "Pessoas" e "Custo por pessoa" formam um único painel alinhado ao topo do diagrama.
+- O card "Custos" mostra quanto vai em cada categoria (carnes, bebidas, carvão…, na ordem da tabela de itens, com "(parcial)" quando falta preço de algum item) e o total. O custo por pessoa fica só no resumo do topo, para o mesmo número não aparecer duas vezes.
+- "Dividir o valor" passa a falar de quem paga: "Valor por pagante" e a linha "Dividido entre 2 das 14 pessoas, sobre a estimativa completa.". O contador continua começando em 2 (fixado pelo E2E), e a tela não contradiz mais o custo por pessoa do resumo.
+
+**Ajustes da revisão final de acabamento:**
+- Aviso de métricas (`analytics.js`): a página inicial reserva um lugar no fluxo logo abaixo da folha de contas (`[data-consent-slot]`), e na primeira visita o aviso entra ali, em qualquer largura, em vez de flutuar sobre a folha (no computador, texto e botões numa linha; no celular, um botão por linha). Aberto pela página de cookies ou pela área da conta, ele continua fixo na parte de baixo da tela, perto de quem clicou. Nos dois casos tem papel de região (`role="region"`), para não ficar como `aside` dentro de outra região, e "e-mails" não quebra no hífen. "Permitir métricas" e "Somente essenciais" têm o mesmo peso visual (decisão do Arthur em 30/11/2026): o terracota fica só na ação da página, e a escolha fica mais neutra para o consentimento.
+- Botão "Instalar ChurrasPlan" (`pwa.js`): sai do canto da tela e vai para o rodapé (coluna da marca nas páginas públicas, rodapé curto nas áreas de app), como botão secundário. Flutuando, cobria o botão principal da página inicial no celular e a barra fixa "Continuar" do planejamento.
+- Cards "Para negócios" da página inicial: título e texto no lugar do rótulo pequeno.
+- `planos.js`: sem preço do Stripe configurado, o card mostra só "Indisponível no teste" (texto do E2E); a nota abaixo aparece apenas quando acrescenta algo, como "Disponível na cobrança mensal.". Falha ao consultar o catálogo mostra "Não foi possível consultar os preços agora.". Nomes de variáveis e erros da API vão só para o console, e a nota de carregamento "Consulta do sandbox em andamento." saiu.
+- Página inicial, planos e parceiros terminam com o mesmo respiro antes do rodapé (80 px no celular, 96 px a partir de 1000 px), sem somar a margem do rodapé. O título principal de parceiros usa o tamanho h1 do sistema, com até 20 caracteres por linha.
+- Diagrama: carvão e gelo usam cores derivadas dos tokens (`--volume-carvao`, `--volume-gelo`) nos dois temas.
+
+**Outras mudanças de JavaScript:**
+- `index.js`: "Continuar planejamento" só pula a etapa 1 quando o rascunho já tem tipo de evento, porque a página inicial pode gravar só a quantidade de convidados. O atalho diz "(1 pessoa)" no singular e aparece pelo atributo `hidden`, sem estilo inline. No celular, com um planejamento em andamento, ele ocupa o lugar da nota das regras no pé da folha, para a folha continuar cabendo na primeira tela.
+- `carnes.js`: a barra de percentual usa `--texto-principal` e fica `--sucesso` em 100%.
+- `icons.js`: ícones `plus` e `minus`.
+- `minha-conta.js` e `onde-comprar.js`: saem os rótulos decorativos acima dos títulos.
+- Plurais: `script.js` ganha `contar(quantidade, singular, plural)` ("1 saco", "3 sacos", "0 itens"), usado no lugar de "saco(s)", "adulto(s)", "pessoa(s)", "item(ns)", "estabelecimento(s)", "cadastro(s) atribuído(s)", "tentativa(s)" e "rolo(s)" em `carnes.js`, `bebidas.js`, `extras.js`, `resultado.js`, `minha-conta.js`, `conta-retencao.js`, `onde-comprar.js` e `operacao.js`; o verbo concorda junto ("1 item ainda está sem preço"). `parceiro-equipe.js` tem a própria versão (`quantos`), porque roda isolado em `scripts/test_partner_organizations.mjs`.
+- Backend (`routers/churrascos.py`): os avisos de restrição ("1 convidado vegetariano", "2 convidados não consomem carne bovina") e o `aviso_precos` ("1 de 3 itens tem valor; 2 itens ainda não entraram no total") concordam com o número. `tests/test_plurais_avisos.py` fixa as frases.
+- `ui.js`: na 404, mostra o endereço aberto (`[data-endereco-atual]`, por `textContent`); sem script, a frase continua inteira sem ele.
+- `scripts/build_seo.py`: os guias ganham trilha de navegação (Início › Guias de churrasco) no lugar do rótulo acima do título, logotipo para o tema escuro e `theme-color` por tema.
+
+**Service worker `churrasplan-v8.0.0`:** pré-carrega as duas fontes novas, o logotipo escuro e `volume.js` no lugar da Archivo; a ativação apaga os caches `churrasplan-*` anteriores.
+
+**CI:** a checagem de cabeçalhos do Nginx no job de build do container passa a pedir `/fonts/inter-var.woff2`, porque a Archivo foi removida.
+
+### 21.4 Regras para novas telas
+
+As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimos:
+
+1. Cor só por token do Padrão 3d (`--fundo-principal`, `--superficie`, `--texto-secundario`, `--marca-acento`…). Texto secundário em `--texto-secundario`, que passa de 4,5:1 nos dois temas.
+2. Toda cor nova precisa funcionar nos dois temas. Não usar branco ou preto fixos em fundos; usar `--superficie-elevada` ou `color-mix` com tokens.
+3. `--borda` só para separar; contorno de campo, controle e item clicável usa `--borda-controle`.
+4. Cards com `--raio-card` e `--sombra-1` ou borda, não os dois fortes juntos. Selos com `--raio-pequeno` e sempre com texto, nunca só cor.
+5. Hover dentro de `@media (hover: hover) and (pointer: fine)`. Sem animação decorativa em loop nem deslocamento no hover.
+6. Volumes isométricos só onde há quantidade real para comparar, com a lista `.volume__fallback` dentro do `<figure>` trazendo os mesmos valores em texto.
+7. Não pré-carregar as fontes. As faces `Inter Fallback` e `Newsreader Fallback` cobrem a troca sem mudar a quebra das linhas; um peso novo precisa caber nas faixas delas.
+
+### 21.5 Evidências (30/11/2026, ambiente local)
+
+- `scripts/validate_frontend.py`: "OK: 36 HTML verificados" (35 páginas e a 404). `node --check` em todos os `FrontEnd/js/*.js` e no `sw.js`, e os 9 `scripts/*.mjs` do CI: aprovados. `scripts/build_seo.py` regenera os guias sem diferença em relação aos arquivos do commit.
+- Ids, `name`, atributos `data-*` e a ordem dos scripts comparados com a `main` em todas as páginas por script: só os `demo-*` da página inicial saíram.
+- API e banco locais (PostgreSQL 16) com uma conta criada só para a verificação: fluxo completo do planejador até o resultado, com água, refrigerante, cerveja e gelo; painel de convite; minha conta, preferências, segurança, onde comprar, profissional, parceiro e, com papel de administrador nesse banco local, admin e operação. Capturas em 390 e 1440 px nos temas claro e escuro, sem erro de JavaScript.
+- Acessibilidade: axe-core 4.10 (WCAG 2.0/2.1/2.2 A e AA) em 15 páginas públicas, nas quatro etapas do planejador com o resultado e em 9 telas logadas (resultado com convite, minha conta, preferências, segurança, onde comprar, profissional, parceiro, admin e operação), a 1440 e 390 px, nos temas claro e escuro: nenhuma violação depois das correções. O axe não mede estados de hover; o contraste do botão discreto (`.btn--ghost`) no hover do tema escuro foi corrigido à parte (acento sobre o véu do acento dava 3,8:1; agora `--marca-acento-forte`, 5,1:1).
+- Primeira tela da página inicial com a folha de contas (`impeccable first-viewport`, 390×844 e 1440×900): a folha aparece inteira nos dois tamanhos, na primeira visita e com planejamento em andamento (a 390×844 ela termina em 838 e 841 px), e nada flutua por cima dela. A 360×800 o título fica em duas linhas e o botão termina em 793 px. Sem rolagem lateral em 320, 390, 768, 1024, 1280 e 1440 px; abaixo de 360 px os dois contadores ficam um por linha.
+- Volumes em miniatura: mesma escala nas quatro linhas e altura proporcional ao valor; em turmas pequenas a escala cresce até o menor bloco ter 3 px, então com 1 pessoa os quatro volumes se distinguem (bebidas, gelo, carne, carvão) e, a partir de cerca de 9 pessoas, crescem e encolhem com os botões de mais e menos até 16 pessoas, no celular e no computador. Capturas lado a lado em `.impeccable/review/home-c/escala-*.png` (fora do Git).
+- Folha de contas: axe-core sem violações a 1440, 390 e 320 px nos dois temas; a conta escrita fecha em todos os casos testados (1 pessoa, só crianças, 101 pessoas com 126,25 L, 500 pessoas), com singular e plural; o resumo para leitores de tela sai 700 ms depois do último ajuste; valor digitado não anima e `prefers-reduced-motion` desliga a subida dos volumes. `tests/test_regras_home.py` (10 casos) falha se uma base da home divergir do servidor.
+- Revisão independente de acabamento sobre as capturas, em duas rodadas: a primeira pediu 8 ajustes; a segunda conferiu o que ficou pendente (divisão de despesas, custo por pessoa repetido, notas dos planos, botões do aviso no celular, respiro antes do rodapé). Os ajustes estão em 21.3.
+- Revisão independente da folha de contas: a primeira rodada pediu 3 ajustes (nota curta para a folha fechar na primeira tela do celular, aviso de métricas fora da folha no computador, volumes legíveis em turmas pequenas); a segunda aprovou os dois primeiros e pediu que os volumes do celular voltassem a responder aos botões, o que levou o alvo do volume no celular a 32 × 52 px.
+- Depois dos ajustes finais: axe-core sem violações em 19 páginas, a 1440 e 390 px, nos dois temas; nenhuma página principal com rolagem lateral ou texto vazando a 360 px.
+- Todos os estilos carregam até o fim no navegador (contagem de regras de cada CSS conferida no Chromium).
+- Página 404 servida como a Vercel serve (status 404 para endereço inexistente), aberta em `/guias/nao-existe/abc`, em um endereço com espaço e em um de 121 caracteres: estilos, fontes e imagens carregam pelos caminhos absolutos, o endereço aparece decodificado e quebra sem rolagem lateral, e o axe-core não aponta violações a 1440, 390 e 320 px nos dois temas. Os testes do backend que cobrem os avisos (`test_fases_3_a_6.py`, `test_integracao_churrascos.py`, `test_regras_home.py` e `test_plurais_avisos.py`, 59 casos) e `scripts/test_partner_organizations.mjs` passam.
+- Limite: o CDN do MapLibre continua bloqueado neste ambiente, então o mapa real não foi verificado. Os testes E2E e o build do container rodam no CI do PR.
+
+### 21.6 Pendências
+
+- Revisão visual do Arthur no site publicado: em 30/11/2026 ele autorizou o merge sem esperar a revisão, para conferir à noite, já no ar.
+- Decisão de produto: a divisão de despesas do resultado começa em 2 pagantes mesmo num churrasco de 14 (`resultado.js`, `Math.min(total, dados.dividir_entre || 2)`), porque o E2E fixa o valor inicial 2 (2 → 3 depois de um clique). A tela já deixa claro que é o valor por pagante; começar no total de convidados fica para o Arthur decidir.
+- `verificar-email.html` mantém o título "Verificando..." depois de um erro; convém trocar o título junto com a mensagem. Situação anterior a esta revisão.
+- As pendências de 20.6 (Política de Privacidade, nomes `STRIPE_PRICE_*` em `planos.js`, `apk upgrade` no Dockerfile, canônicos `localhost:8080` com `noindex`) continuam abertas.
+
+## 22. Correções dos botões da área de conta (28/11/2026)
+
+**Problema relatado:** em produção, depois da migração para o Neon, os botões da conta (Minha conta, Profissional, Abrir, planos) levavam sempre para Segurança. Os logs do Render mostraram `/api/auth/me` 200 e todas as outras rotas da conta 403, o padrão de `MFA_NECESSARIO`: conta de administrador sem segundo fator confirmado na sessão. A exigência (`MFA_REQUIRED_ADMIN=true` em produção, validada na inicialização) foi mantida; o que faltava era a página explicar o bloqueio.
+
+**O que mudou:**
+- `GET /api/auth/mfa/status` ganhou `verificacao_pendente` (campo novo; os demais não mudaram). `exigir_mfa` e o status usam a mesma função `mfa_pendente`.
+- `seguranca.html`/`seguranca.js`: o status diz o que fazer ("Sua conta é de administrador…" ou "Digite o código do seu aplicativo autenticador para continuar."), fica em âmbar enquanto houver pendência e verde só com a sessão verificada (classes `.mfa-status--pendente`/`--ok`, com os tokens `--atencao`/`--sucesso` do Padrão 3d, no lugar do `:has(#mfa-configurar[hidden])`). Quando a pessoa chega por redirecionamento (`?next=`), o aviso `#mfa-contexto` diz qual página será reaberta. "Voltar para minha conta" fica oculto enquanto a verificação estiver pendente, porque levava de volta para Segurança.
+- `minha-conta.js`: "Cancelar" e "×" do diálogo de exclusão de conta ganharam `formnovalidate`; antes, os campos obrigatórios impediam o fechamento (só Esc fechava).
+- `conta-retencao.js`: o lembrete tem aviso próprio (`#lembrete-aviso`); antes, "Lembrete agendado" e os erros apareciam no quadro "Indicar o ChurrasPlan". Sem planejamento salvo, o seletor e "Agendar lembrete" ficam desabilitados com a instrução.
+- `b2c-fase1.js`: "Exportar PDF/CSV" baixa por `ChurrasPlanAPI.exportarPlanejamento` (respeita `API_BASE_URL`; erro aparece na página em vez de navegar para JSON cru). `requisitar` aceita `comoArquivo: true` e devolve `Blob`. O download usa `baixarArquivo` (`script.js`), também usado por "Exportar meus dados".
+
+**Comprovação (local, SQLite + Chromium, antes do Padrão 3d; refeita depois do merge com a `main` em 30/11/2026):** `pytest tests` 225 aprovados (2 testes novos de `verificacao_pendente`); checks do job Frontend static checks aprovados; roteiro no navegador: admin sem 2FA redirecionado com aviso, ativação e retorno a Minha conta, novo login com código de recuperação e retorno a Profissional, conta comum sem aviso, diálogo de exclusão, lembrete com e sem planejamento, exportações (PDF/CSV com resposta simulada e 403 real).
+
+**Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.

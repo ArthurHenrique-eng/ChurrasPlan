@@ -33,11 +33,21 @@
             if (achado) {
                 nota.textContent = "Preço validado no Stripe Test. Nenhuma cobrança real.";
             } else if (catalogoFalhou[publico]) {
-                nota.textContent = erroCatalogo[publico] || "Falha ao validar os preços Stripe Test. Consulte os logs da API.";
+                // Para quem visita, uma frase pública; o erro da API fica no console
+                nota.textContent = "Não foi possível consultar os preços agora.";
+                console.warn("Falha ao validar os preços Stripe Test:", erroCatalogo[publico] || "sem detalhe da API");
             } else {
-                nota.textContent = periodicidade() === "anual"
-                    ? "Preço anual ainda não homologado. Configure a Price ID e STRIPE_EXPECTED_*_YEARLY_CENTS no backend."
-                    : "Configuração pendente no backend: confira " + variaveisPreco[plano][periodicidade()] + " no .env.";
+                // O preço já diz "Indisponível no teste"; a nota só aparece quando
+                // acrescenta algo (o plano existe na outra periodicidade). O detalhe
+                // de configuração fica no console.
+                const outraPeriodicidade = periodicidade() === "anual" ? "mensal" : "anual";
+                const existeNaOutra = precos[publico].some(item => item.plano === plano && item.periodicidade === outraPeriodicidade);
+                nota.textContent = existeNaOutra
+                    ? (outraPeriodicidade === "mensal" ? "Disponível na cobrança mensal." : "Disponível na cobrança anual.")
+                    : "";
+                console.warn(periodicidade() === "anual"
+                    ? "Preço anual sem Price ID ou STRIPE_EXPECTED_*_YEARLY_CENTS no backend: " + plano
+                    : "Preço sem configuração no backend: confira " + variaveisPreco[plano][periodicidade()] + " no .env.");
             }
         }
     }

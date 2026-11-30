@@ -77,12 +77,12 @@ def kg(valor):
 
 
 CABECALHO=('<header class="site-header"><div class="site-header__inner">'
-    '<a class="brand-lockup" href="../index.html" aria-label="ChurrasPlan, página inicial"><img class="brand-lockup__icon" src="../assets/logo-icon-96.webp" alt="" width="38" height="36"><img class="brand-lockup__wordmark" src="../assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="132" height="20"></a>'
+    '<a class="brand-lockup" href="../index.html" aria-label="ChurrasPlan, página inicial"><img class="brand-lockup__icon" src="../assets/logo-icon-96.webp" alt="" width="38" height="36"><picture><source srcset="../assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img class="brand-lockup__wordmark" src="../assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="132" height="20"></picture></a>'
     '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><span class="nav-toggle__bars"></span><span class="sr-only">Abrir menu</span></button>'
     '<nav class="site-nav" id="site-nav" aria-label="Navegação principal"><a href="../index.html#como-funciona">Como funciona</a><a href="../planos.html">Planos</a><a href="../onde-comprar.html">Onde comprar</a><a href="../parceiros.html">Para negócios</a><a class="btn btn--primary site-nav__cta" href="../planejamento.html">Planejar churrasco</a></nav>'
     '</div></header>')
 
-RODAPE=('<footer class="site-footer"><div class="site-footer__inner"><div class="site-footer__brand"><img src="../assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy"><p>Planejamento de churrasco com quantidades, orçamento e lista de compras, conectado a mercados e açougues da sua região.</p></div>'
+RODAPE=('<footer class="site-footer"><div class="site-footer__inner"><div class="site-footer__brand"><picture><source srcset="../assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img src="../assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy"></picture><p>Planejamento de churrasco com quantidades, orçamento e lista de compras, conectado a mercados e açougues da sua região.</p></div>'
     '<nav class="site-footer__nav" aria-label="Rodapé"><div><p class="site-footer__title">Produto</p><a href="../planejamento.html">Planejar churrasco</a><a href="../planos.html">Planos e preços</a><a href="../onde-comprar.html">Onde comprar</a><a href="index.html">Guias de churrasco</a></div>'
     '<div><p class="site-footer__title">Negócios</p><a href="../parceiros.html">ChurrasPlan Parceiros</a><a href="../parceiro.html">Área do parceiro</a><a href="../profissional.html">Área profissional</a></div>'
     '<div><p class="site-footer__title">Conta e privacidade</p><a href="../minha-conta.html">Minha conta</a><a href="../privacidade.html">Privacidade</a><a href="../termos.html">Termos de uso</a><a href="../cookies.html">Cookies</a></div></nav></div>'
@@ -90,8 +90,11 @@ RODAPE=('<footer class="site-footer"><div class="site-footer__inner"><div class=
 
 
 def render(path,title,desc,url,content,publico,dados,lead=None,kicker=None):
-    topo=(f'<p class="eyebrow"><span></span>{escape(kicker)}</p>' if kicker else '')+'<h1>'+escape(title)+'</h1>'+(f'<p class="guide-lead">{escape(lead)}</p>' if lead else '')
-    path.write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#a62210"><title>{escape(title)} — ChurrasPlan</title>'+metas(title,desc,url,publico)+'<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../css/ds.css"><link rel="stylesheet" href="../css/pages/content.css"><script type="application/ld+json">'+json.dumps(dados,ensure_ascii=False)+'</script></head><body class="guide-page"><a class="skip-link" href="#main">Pular para o conteúdo</a>'+CABECALHO+'<main id="main" class="content-main"><article class="prose-page guide"><header>'+topo+'</header>'+content+'</article></main>'+RODAPE+'<script src="../js/ui.js"></script></body></html>\n')
+    # Trilha de navegação no lugar do antigo rótulo acima do título: a página
+    # de índice é a atual; nos guias, o índice vira link.
+    trilha=('<li><a href="index.html">Guias de churrasco</a></li>' if kicker else '<li><span aria-current="page">Guias de churrasco</span></li>')
+    topo='<nav class="breadcrumbs" aria-label="Trilha de navegação"><ol><li><a href="../index.html">Início</a></li>'+trilha+'</ol></nav><h1>'+escape(title)+'</h1>'+(f'<p class="guide-lead">{escape(lead)}</p>' if lead else '')
+    path.write_text(f'<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1c" media="(prefers-color-scheme: dark)"><title>{escape(title)} — ChurrasPlan</title>'+metas(title,desc,url,publico)+'<link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../css/ds.css"><link rel="stylesheet" href="../css/pages/content.css"><script type="application/ld+json">'+json.dumps(dados,ensure_ascii=False)+'</script></head><body class="guide-page"><a class="skip-link" href="#main">Pular para o conteúdo</a>'+CABECALHO+'<main id="main" class="content-main"><article class="prose-page guide"><header>'+topo+'</header>'+content+'</article></main>'+RODAPE+'<script src="../js/ui.js"></script></body></html>\n')
 
 
 if __name__=='__main__':main()

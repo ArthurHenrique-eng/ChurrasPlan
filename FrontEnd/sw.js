@@ -1,4 +1,4 @@
-const VERSION = "churrasplan-v7.0.0";
+const VERSION = "churrasplan-v8.0.0";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 // Tudo o que as páginas de SAFE_PAGES precisam para abrir sem rede.
@@ -10,9 +10,11 @@ const STATIC_ASSETS = [
   "/manifest.webmanifest",
   "/assets/logo-icon-96.webp",
   "/assets/logo-wordmark-320.webp",
+  "/assets/logo-wordmark-escuro-320.webp",
   "/assets/pwa/icon-192.png",
   "/assets/pwa/icon-512.png",
-  "/fonts/archivo-latin-var.woff2",
+  "/fonts/newsreader-var.woff2",
+  "/fonts/inter-var.woff2",
   "/css/ds.css",
   "/css/pages/home.css",
   "/css/pages/planner.css",
@@ -22,6 +24,7 @@ const STATIC_ASSETS = [
   "/js/api.js",
   "/js/script.js",
   "/js/icons.js",
+  "/js/volume.js",
   "/js/ui.js",
   "/js/pwa.js"
 ];
