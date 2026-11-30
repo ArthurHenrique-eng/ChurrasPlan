@@ -572,7 +572,7 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 
 ## 20. Frontend: design system Brasa (27/11/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-i1j8fc`, com PR para `main` aguardando revisão; VALIDADO localmente conforme 20.5. A revisão é visual: API, rotas, schema, cálculos, autorização, Stripe Test, Geoapify/MapLibre e telemetria continuam com os mesmos contratos.
+**Estado:** IMPLEMENTADO e publicado (PR #50, merge em 27/11/2026). **Visual SUBSTITUÍDO pela seção 21 (Padrão 3d, 30/11/2026):** as cores Brasa, a fonte Archivo, a comanda serrilhada e o service worker v7.0.0 descritos aqui são histórico. Continuam valendo as correções de JavaScript, o login com a API dormindo, a publicação na Vercel, as reservas de espaço e as regras de acessibilidade de 20.3 a 20.6.
 
 ### 20.1 Direção visual
 
@@ -653,3 +653,83 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 - `planos.js` mostra nomes de variáveis `STRIPE_PRICE_*` quando um preço não está configurado; convém escondê-los em produção.
 - `FrontEnd/Dockerfile`: `RUN apk upgrade --no-cache` numa camada cacheável pode reaproveitar pacotes antigos em builds com cache.
 - `sitemap.xml`, `robots.txt` e os canônicos estão gerados com `http://localhost:8080`, e `robots.txt` bloqueia a indexação (`Disallow: /`). A Vercel publica `FrontEnd/` como está, sem build; antes de abrir a indexação, rodar `scripts/build_seo.py --base-url` com a URL pública e publicar o resultado. Situação anterior a esta revisão.
+
+
+## 21. Frontend: design system Padrão 3d (30/11/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-i1j8fc`, com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 21.5. Substitui o visual Brasa da seção 20. A mudança é de apresentação: API, rotas, schema, cálculos, autorização, Stripe Test, Geoapify/MapLibre e telemetria continuam com os mesmos contratos.
+
+### 21.1 Direção visual
+
+- Fonte da direção: o design system "Padrão 3d" do Arthur (tokens e componentes do artefato que ele indicou em 29/11/2026). Sóbrio, editorial, humano e preciso: base neutra quente, acento terracota controlado e pouca decoração.
+- Cores em `css/ds.css` com os nomes do Padrão 3d. Tema claro: `--fundo-principal #f8f5f0`, `--superficie #fffdf9`, `--superficie-elevada #ffffff`, `--texto-principal #24211e`, `--texto-secundario #665f58`, `--borda #d8d0c7` (só decorativa), `--borda-controle #8f857b` (contorno de campos e controles), `--marca-acento #a64b32`, `--sucesso`, `--atencao`, `--erro` e `--informacao`, mais véus derivados por `color-mix` (`--acento-veu`, `--sucesso-veu`…).
+- O acento marca CTA, link, item selecionado, anel de foco e pequenos pontos de atenção. Nunca preenche áreas grandes.
+- Tema escuro: segue o aparelho (`prefers-color-scheme: dark`), com `--fundo-principal #171614` e acento `#d97858`. A profundidade vem da superfície elevada e de um contorno de 1 px (`--contorno-card`), não de sombra. As páginas trocam o logotipo por `assets/logo-wordmark-escuro-*.webp` com `<picture>` e declaram `theme-color` para cada tema.
+- Tipografia: Newsreader variável nos títulos (`--font-display`, pesos 400–600) e Inter variável na interface e nos números (`--font-sans`, algarismos tabulares onde há quantidade ou preço). Escala `--tipo-display` a `--tipo-rotulo`, com os valores de celular e os de tela grande a partir de 768 px. Rótulos em caixa de frase, sem caixa alta e sem rótulo decorativo acima dos títulos.
+- Raios: `--raio-pequeno` 4 px (selos, dicas e indicadores), `--raio-controle` 6 px (campos e botões), `--raio-card` 10 px, `--raio-container` 16 px. Sombras `--sombra-1` (controles e cards leves), `--sombra-2` (menus e cards elevados) e `--sombra-3` (diálogos). Tabelas de painel não têm sombra.
+- Elemento de assinatura: volumes isométricos que mostram quantidades (`js/volume.js`). Cada item vira um prisma com altura proporcional ao número exibido, em kg ou litros. Aparece em dois lugares: na simulação da página inicial e no resumo do resultado, com os números calculados pelo backend. O resto da interface fica quieto.
+- Movimento: os volumes sobem uma vez quando aparecem na tela (360 ms) e respondem a um clique em 200 ms; mudança digitada não anima. Todo `:hover` fica dentro de `@media (hover: hover) and (pointer: fine)`, para não grudar depois de um toque no celular, e não há deslocamentos decorativos. Animações de interface ficam abaixo de 300 ms, e `prefers-reduced-motion: reduce` desliga todas.
+
+### 21.2 Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `css/ds.css` | tokens do Padrão 3d (claro e escuro), fontes, base e componentes. Os nomes curtos antigos (`--bg`, `--surface`, `--text`, `--primary`, `--sh-1`, `--r-md`, `--s-4`…) continuam como apelidos dos tokens novos, para os scripts e estilos de página |
+| `css/pages/*.css` | os mesmos sete grupos da seção 20.2, refeitos sobre os tokens novos |
+| `js/volume.js` | novo: `VolumeChurrasco.montar(figure, itens)` desenha o SVG na largura real do palco (1 unidade = 1 px, rótulos no tamanho do texto da interface) e devolve `atualizar(itens, { animar })`. A altura do palco é reservada no CSS antes do script rodar; o desenho desconta o padding do palco |
+| `js/home-unificado.js` | simulação rápida da página inicial: adultos e crianças (1 a 500 pessoas no total) alimentam o diagrama com as bases do backend para almoço de 4 horas e perfil normal. Os números só vão para o rascunho quando a pessoa clica em "Planejar para N pessoas" |
+| `fonts/newsreader-var.woff2`, `fonts/inter-var.woff2` | subconjunto latino, SIL OFL 1.1 (`Newsreader-LICENSE.txt`, `Inter-LICENSE.txt`). Substituem a Archivo, removida |
+| `assets/logo-wordmark-escuro-*.webp`, `.png` | logotipo com "Plan" claro, para o tema escuro |
+
+### 21.3 Contratos preservados e mudanças
+
+**Preservado:** ids, `name`, atributos `data-*`, textos usados pelos E2E, rotas, ordem dos scripts (`volume.js` entra antes do script que o usa), chamadas de API, CSP sem script inline, MapLibre 5.24.0 pelo jsDelivr e o checkout Stripe Test. A única remoção de ids é a da demonstração antiga da página inicial (`demo-*`), que só o `home-unificado.js` usava e foi reescrita junto.
+
+**Resultado (`resultado.html`, `resultado.js`):**
+- O resumo passa a ter "Pessoas" (com a linha "12 adultos e 2 crianças") e "Custo por pessoa" (com "Compra estimada de R$ …" ou "Estimativa parcial: N itens sem preço"), ao lado do diagrama "Consumo estimado".
+- O diagrama usa os números do backend: `carne_total_kg`; bebidas somando `quantidade_necessaria` dos itens de bebida em litros; `carvao_necessario_kg` quando `carvao_ativo`; e o gelo (`produto_slug` `gelo`). Itens que não estão no churrasco ficam fora do desenho.
+- `#bloco-carne` e `#bloco-carvao` continuam na página como texto acessível do diagrama ("2,60 kg, compra de 3,00 kg"), junto com `#volume-bebidas` e `#volume-gelo`. A legenda explica que o diagrama mostra a necessidade, e a tabela, a compra em embalagens inteiras.
+- A divisão de despesas usa o contador com botões de menos e mais (`#divisao-menos`, `#divisao-pessoas`, `#divisao-mais`).
+- Unidades em litro aparecem como "L" na tabela, na lista de compras e nas bebidas (`bebidas.js`).
+- A linha abaixo do título e os selos de restrição usam singular e plural de verdade ("1 adulto", "12 adultos", "2 vegetarianos") no lugar de "adulto(s)".
+- O campo com o link do convite ganhou `aria-label` ("Link do convite para os convidados"); antes não tinha nome acessível.
+
+**Outras mudanças de JavaScript:**
+- `index.js`: "Continuar planejamento" só pula a etapa 1 quando o rascunho já tem tipo de evento, porque a página inicial pode gravar só a quantidade de convidados.
+- `carnes.js`: a barra de percentual usa `--texto-principal` e fica `--sucesso` em 100%.
+- `icons.js`: ícones `plus` e `minus`.
+- `minha-conta.js` e `onde-comprar.js`: saem os rótulos decorativos acima dos títulos.
+- `scripts/build_seo.py`: os guias ganham trilha de navegação (Início › Guias de churrasco) no lugar do rótulo acima do título, logotipo para o tema escuro e `theme-color` por tema.
+
+**Service worker `churrasplan-v8.0.0`:** pré-carrega as duas fontes novas, o logotipo escuro e `volume.js` no lugar da Archivo; a ativação apaga os caches `churrasplan-*` anteriores.
+
+**CI:** a checagem de cabeçalhos do Nginx no job de build do container passa a pedir `/fonts/inter-var.woff2`, porque a Archivo foi removida.
+
+### 21.4 Regras para novas telas
+
+As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimos:
+
+1. Cor só por token do Padrão 3d (`--fundo-principal`, `--superficie`, `--texto-secundario`, `--marca-acento`…). Texto secundário em `--texto-secundario`, que passa de 4,5:1 nos dois temas.
+2. Toda cor nova precisa funcionar nos dois temas. Não usar branco ou preto fixos em fundos; usar `--superficie-elevada` ou `color-mix` com tokens.
+3. `--borda` só para separar; contorno de campo, controle e item clicável usa `--borda-controle`.
+4. Cards com `--raio-card` e `--sombra-1` ou borda, não os dois fortes juntos. Selos com `--raio-pequeno` e sempre com texto, nunca só cor.
+5. Hover dentro de `@media (hover: hover) and (pointer: fine)`. Sem animação decorativa em loop nem deslocamento no hover.
+6. Volumes isométricos só onde há quantidade real para comparar, com a lista `.volume__fallback` dentro do `<figure>` trazendo os mesmos valores em texto.
+7. Não pré-carregar as fontes. As faces `Inter Fallback` e `Newsreader Fallback` cobrem a troca sem mudar a quebra das linhas; um peso novo precisa caber nas faixas delas.
+
+### 21.5 Evidências (30/11/2026, ambiente local)
+
+- `scripts/validate_frontend.py`: "OK: 35 HTML verificados". `node --check` em todos os `FrontEnd/js/*.js` e no `sw.js`, e os 9 `scripts/*.mjs` do CI: aprovados. `scripts/build_seo.py` regenera os guias sem diferença em relação aos arquivos do commit.
+- Ids, `name`, atributos `data-*` e a ordem dos scripts comparados com a `main` em todas as páginas por script: só os `demo-*` da página inicial saíram.
+- API e banco locais (PostgreSQL 16) com uma conta criada só para a verificação: fluxo completo do planejador até o resultado, com água, refrigerante, cerveja e gelo; painel de convite; minha conta, preferências, segurança, onde comprar, profissional, parceiro e, com papel de administrador nesse banco local, admin e operação. Capturas em 390 e 1440 px nos temas claro e escuro, sem erro de JavaScript.
+- Acessibilidade: axe-core 4.10 (WCAG 2.0/2.1/2.2 A e AA) em 15 páginas públicas, nas quatro etapas do planejador com o resultado e em 9 telas logadas (resultado com convite, minha conta, preferências, segurança, onde comprar, profissional, parceiro, admin e operação), a 1440 e 390 px, nos temas claro e escuro: nenhuma violação depois das correções. O axe não mede estados de hover; o contraste do botão discreto (`.btn--ghost`) no hover do tema escuro foi corrigido à parte (acento sobre o véu do acento dava 3,8:1; agora `--marca-acento-forte`, 5,1:1).
+- Primeira tela da página inicial (`impeccable first-viewport`, 390×844 e 1440×900): o diagrama aparece inteiro e o botão "Planejar para N pessoas" cabe na primeira tela nos dois tamanhos. Em telas mais baixas, como 375×667, o botão fica logo abaixo da dobra.
+- Todos os estilos carregam até o fim no navegador (contagem de regras de cada CSS conferida no Chromium).
+- Limite: o CDN do MapLibre continua bloqueado neste ambiente, então o mapa real não foi verificado. Os testes E2E e o build do container rodam no CI do PR.
+
+### 21.6 Pendências
+
+- Revisão visual do Arthur no PR e no preview da Vercel antes do merge.
+- `verificar-email.html` mantém o título "Verificando..." depois de um erro; convém trocar o título junto com a mensagem. Situação anterior a esta revisão.
+- Plurais com parênteses ainda aparecem em `onde-comprar.js` ("estabelecimento(s)") e no orçamento parcial de `resultado.js` ("item(ns) ainda estão sem preço"), e "Continuar planejamento (1 pessoas)" em `index.js`; trocar por singular e plural de verdade.
+- As pendências de 20.6 (Política de Privacidade, nomes `STRIPE_PRICE_*` em `planos.js`, `apk upgrade` no Dockerfile, canônicos `localhost:8080` com `noindex`) continuam abertas.

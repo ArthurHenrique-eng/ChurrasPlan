@@ -85,7 +85,7 @@ function atualizarResumoPercentual() {
     valorEl.textContent = `${somaArredondada}%`;
     valorEl.classList.toggle("ok", Math.abs(soma - 100) < 0.01);
     barraEl.style.width = `${Math.max(0, Math.min(soma, 100))}%`;
-    barraEl.style.background = Math.abs(soma - 100) < 0.01 ? "var(--sucesso)" : "var(--fogo)";
+    barraEl.style.background = Math.abs(soma - 100) < 0.01 ? "var(--sucesso)" : "var(--texto-principal)";
     const valido = Math.abs(soma - 100) < 0.01 && selecionadas.size > 0;
     botaoEl.disabled = !valido;
     return valido;

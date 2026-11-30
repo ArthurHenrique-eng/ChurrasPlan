@@ -22,10 +22,12 @@ function nomeBebida(chave) {
 
 function textoCompra(compra) {
     if (!compra) return "";
+    // "10,50 litro" vira "10,50 L", como na linha de necessidade
+    const unidade = /^litros?$/i.test(compra.unidade_compra || "") ? "L" : compra.unidade_compra;
     if (compra.quantidade_embalagens != null) {
-        return `${formatarNumero(compra.compra)} ${escaparHTML(compra.unidade_compra)} (${compra.quantidade_embalagens} ${escaparHTML(compra.unidade_venda)}(s))`;
+        return `${formatarNumero(compra.compra)} ${escaparHTML(unidade)} (${compra.quantidade_embalagens} ${escaparHTML(compra.unidade_venda)}(s))`;
     }
-    return `${formatarNumero(compra.compra)} ${escaparHTML(compra.unidade_compra)}`;
+    return `${formatarNumero(compra.compra)} ${escaparHTML(unidade)}`;
 }
 
 function coletarEstadoBebidas() {

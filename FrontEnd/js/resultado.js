@@ -44,17 +44,33 @@ function formatarDataEvento(valor) {
     return d.toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" });
 }
 
+// "1 adulto", "12 adultos": contagem com singular e plural de verdade
+const plural = (n, um, varios) => `${n} ${Number(n) === 1 ? um : varios}`;
+
 function renderizarResumo(dados) {
     const tipoEvento = nomePorChave(TIPOS_EVENTO, dados.tipo_evento), perfil = nomePorChave(PERFIS_CONSUMO, dados.perfil_consumo);
     document.getElementById("resumo-titulo").textContent = dados.nome || `Churrasco para ${dados.total_pessoas} pessoas`;
     const data = formatarDataEvento(dados.data_evento);
     const casasDuracao = Number.isInteger(Number(dados.duracao_horas)) ? 0 : 1;
     document.getElementById("resumo-meta").textContent = [
-        `${dados.adultos} adulto(s)`, `${dados.criancas} criança(s)`, `${formatarNumero(dados.duracao_horas, casasDuracao)}h`, tipoEvento, perfil, data,
+        plural(dados.adultos, "adulto", "adultos"), plural(dados.criancas, "criança", "crianças"), `${formatarNumero(dados.duracao_horas, casasDuracao)}h`, tipoEvento, perfil, data,
     ].filter(Boolean).join(" · ");
-    document.getElementById("bloco-carne").textContent = `${formatarNumero(dados.carne_total_kg)} kg`;
-    document.getElementById("bloco-carvao").textContent = dados.carvao_ativo ? `${formatarNumero(dados.carvao_necessario_kg)} → ${formatarNumero(dados.carvao_compra_kg)} kg` : "não incluído";
+    renderizarVolume(dados);
     document.getElementById("bloco-pessoas").textContent = dados.total_pessoas;
+    const detalhePessoas = document.getElementById("bloco-pessoas-detalhe");
+    if (detalhePessoas) {
+        detalhePessoas.textContent = [
+            dados.adultos ? plural(dados.adultos, "adulto", "adultos") : "",
+            dados.criancas ? plural(dados.criancas, "criança", "crianças") : "",
+        ].filter(Boolean).join(" e ");
+    }
+    const detalheCusto = document.getElementById("bloco-custo-detalhe");
+    if (detalheCusto) {
+        detalheCusto.textContent = dados.custo_total_estimado == null ? ""
+            : dados.estimativa_precos_completa
+                ? `Compra estimada de ${formatarMoeda(dados.custo_total_estimado)}`
+                : `Estimativa parcial: ${plural(dados.itens_sem_preco || 0, "item sem preço", "itens sem preço")}`;
+    }
     const custoPessoaEl = document.getElementById("bloco-custo-pessoa");
     if (dados.custo_por_pessoa != null) {
         custoPessoaEl.textContent = dados.estimativa_precos_completa
@@ -69,8 +85,52 @@ function renderizarResumo(dados) {
     }
 }
 
+/* Diagrama de volumes (js/volume.js) com as quantidades calculadas pelo
+ * backend: carne, bebidas em litros, carvão e gelo, só o que entrou no plano.
+ * A lista dentro do <figure> traz os mesmos números em texto para leitores
+ * de tela e continua legível se o diagrama não puder ser desenhado. */
+let volumeResultado = null;
+
+function listaPorExtenso(nomes) {
+    if (nomes.length <= 1) return nomes.join("");
+    return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+}
+
+function renderizarVolume(dados) {
+    const figura = document.getElementById("volume-resultado");
+    if (!figura) return;
+    const itens = dados.itens || [];
+    const bebidas = itens.filter((item) => item.categoria === "bebida" && /^(l|litro)/i.test(item.unidade_necessaria || ""));
+    const gelo = itens.find((item) => item.produto_slug === "gelo");
+    const litros = bebidas.reduce((total, item) => total + Number(item.quantidade_necessaria || 0), 0);
+    const blocos = [{ chave: "carne", nome: "Carne", valor: Number(dados.carne_total_kg) || 0, unidade: "kg" }];
+    if (litros > 0) blocos.push({ chave: "bebidas", nome: "Bebidas", valor: litros, unidade: "L" });
+    if (dados.carvao_ativo) blocos.push({ chave: "carvao", nome: "Carvão", valor: Number(dados.carvao_necessario_kg) || 0, unidade: "kg" });
+    if (gelo) blocos.push({ chave: "gelo", nome: "Gelo", valor: Number(gelo.quantidade_necessaria) || 0, unidade: "kg" });
+
+    const texto = (id, valor) => { const el = document.getElementById(id); if (el) el.textContent = valor; };
+    texto("bloco-carne", `${formatarNumero(dados.carne_total_kg)} kg`);
+    texto("volume-bebidas", litros > 0 ? `${formatarNumero(litros)} L` : "não incluídas");
+    texto("bloco-carvao", dados.carvao_ativo ? `${formatarNumero(dados.carvao_necessario_kg)} kg, compra de ${formatarNumero(dados.carvao_compra_kg)} kg` : "não incluído");
+    texto("volume-gelo", gelo ? `${formatarNumero(gelo.quantidade_necessaria)} kg` : "não incluído");
+    const nomesBebidas = bebidas.map((item) => item.nome.toLowerCase());
+    texto("volume-resultado-legenda", [
+        "Quantidade necessária para o consumo. A tabela de itens mostra quanto comprar em embalagens inteiras.",
+        nomesBebidas.length > 1 ? `Bebidas somam ${listaPorExtenso(nomesBebidas)}.` : "",
+    ].filter(Boolean).join(" "));
+
+    if (!window.VolumeChurrasco) return;
+    if (volumeResultado) volumeResultado.atualizar(blocos);
+    else volumeResultado = window.VolumeChurrasco.montar(figura, blocos);
+}
+
+// "10,50 litro" vira "10,50 L"; as outras unidades seguem como o backend manda
+function unidadeExibida(unidade) {
+    return /^litros?$/i.test(unidade || "") ? "L" : (unidade || "");
+}
+
 function descricaoCompra(item) {
-    const base = `${formatarNumero(item.quantidade_compra)} ${escaparHTML(item.unidade_compra)}`;
+    const base = `${formatarNumero(item.quantidade_compra)} ${escaparHTML(unidadeExibida(item.unidade_compra))}`;
     return item.quantidade_embalagens != null ? `${base}<br><small>${item.quantidade_embalagens} ${escaparHTML(item.unidade_venda)}(s)</small>` : base;
 }
 
@@ -87,7 +147,7 @@ function renderizarItens(itens) {
             const preco = item.preco_estimado != null
                 ? `${formatarMoeda(item.preco_estimado)} / ${escaparHTML(item.unidade_venda)}${origemPreco}`
                 : `<span class="sem-preco">sem referência</span>`;
-            html += `<tr><td>${escaparHTML(item.nome)}</td><td class="numero">${formatarNumero(item.quantidade_necessaria)} ${escaparHTML(item.unidade_necessaria)}</td><td class="numero">${descricaoCompra(item)}</td><td class="numero">${preco}</td><td class="numero">${item.subtotal_estimado != null ? formatarMoeda(item.subtotal_estimado) : "-"}</td></tr>`;
+            html += `<tr><td>${escaparHTML(item.nome)}</td><td class="numero">${formatarNumero(item.quantidade_necessaria)} ${escaparHTML(unidadeExibida(item.unidade_necessaria))}</td><td class="numero">${descricaoCompra(item)}</td><td class="numero">${preco}</td><td class="numero">${item.subtotal_estimado != null ? formatarMoeda(item.subtotal_estimado) : "-"}</td></tr>`;
         });
     });
     document.getElementById("tabela-itens-corpo").innerHTML = html || `<tr><td colspan="5" class="texto-suave">Nenhum item calculado.</td></tr>`;
@@ -124,8 +184,8 @@ function renderizarOrcamento(dados) {
 function renderizarRestricoes(dados) {
     const el = document.getElementById("bloco-restricoes");
     const chips = [];
-    if (dados.vegetarianos) chips.push(`${dados.vegetarianos} vegetariano(s)`);
-    if (dados.veganos) chips.push(`${dados.veganos} vegano(s)`);
+    if (dados.vegetarianos) chips.push(plural(dados.vegetarianos, "vegetariano", "vegetarianos"));
+    if (dados.veganos) chips.push(plural(dados.veganos, "vegano", "veganos"));
     if (dados.sem_carne_bovina) chips.push(`${dados.sem_carne_bovina} sem bovina`);
     if (dados.sem_carne_suina) chips.push(`${dados.sem_carne_suina} sem suína`);
     if (dados.intolerantes_lactose) chips.push(`${dados.intolerantes_lactose} com intolerância à lactose`);
@@ -139,7 +199,7 @@ function criarDialogPreco() {
     if (document.getElementById("dialog-preco-pago")) return;
     const dialog = document.createElement("dialog");
     dialog.id = "dialog-preco-pago"; dialog.className = "price-dialog";
-    dialog.innerHTML = `<form method="dialog" class="price-dialog__box"><button value="cancel" class="dialog-close" aria-label="Fechar">×</button><span class="eyebrow"><span></span>Compra real</span><h2 id="dialog-item-nome">Item</h2><p id="dialog-item-estimado" class="texto-suave"></p><label class="campo"><span>Quanto você pagou no total?</span><div class="money-field money-field--dialog"><span>R$</span><input id="dialog-valor-pago" min="0" step="0.01" inputmode="decimal" type="number" placeholder="0,00"></div></label><small>Você pode deixar em branco para apenas marcar como comprado.</small><div class="dialog-actions"><button value="cancel" class="botao botao--secundario">Cancelar</button><button value="confirm" class="botao botao--primario">Marcar como comprado</button></div></form>`;
+    dialog.innerHTML = `<form method="dialog" class="price-dialog__box"><button value="cancel" class="dialog-close" aria-label="Fechar">×</button><h2 id="dialog-item-nome">Item</h2><p id="dialog-item-estimado" class="texto-suave"></p><label class="campo"><span>Quanto você pagou no total?</span><div class="money-field money-field--dialog"><span>R$</span><input id="dialog-valor-pago" min="0" step="0.01" inputmode="decimal" type="number" placeholder="0,00"></div></label><small>Você pode deixar em branco para apenas marcar como comprado.</small><div class="dialog-actions"><button value="cancel" class="botao botao--secundario">Cancelar</button><button value="confirm" class="botao botao--primario">Marcar como comprado</button></div></form>`;
     document.body.appendChild(dialog);
 }
 
@@ -185,7 +245,7 @@ async function carregarListaCompras(churrascoId) {
             itens.forEach((item) => {
                 const embalagens = item.quantidade_embalagens != null ? ` · ${item.quantidade_embalagens} ${escaparHTML(item.unidade_venda)}(s)` : "";
                 const financeiro = item.comprado && item.valor_pago_total != null ? `<span class="paid-tag">Pago: ${formatarMoeda(item.valor_pago_total)}</span>` : (item.subtotal_estimado != null ? `<span>Estimado: ${formatarMoeda(item.subtotal_estimado)}</span>` : "");
-                html += `<div class="lista-compras-item shopping-check-item ${item.comprado ? "comprado" : ""}" data-item-id="${Number(item.id)}"><input type="checkbox" ${item.comprado ? "checked" : ""} aria-label="Marcar ${escaparHTML(item.descricao)} como comprado"><span class="lista-compras-item__desc"><strong>${escaparHTML(item.descricao)}</strong><small>${formatarNumero(item.quantidade)} ${escaparHTML(item.unidade)}${embalagens}</small></span><span class="lista-compras-item__qtd">${financeiro}</span></div>`;
+                html += `<div class="lista-compras-item shopping-check-item ${item.comprado ? "comprado" : ""}" data-item-id="${Number(item.id)}"><input type="checkbox" ${item.comprado ? "checked" : ""} aria-label="Marcar ${escaparHTML(item.descricao)} como comprado"><span class="lista-compras-item__desc"><strong>${escaparHTML(item.descricao)}</strong><small>${formatarNumero(item.quantidade)} ${escaparHTML(unidadeExibida(item.unidade))}${embalagens}</small></span><span class="lista-compras-item__qtd">${financeiro}</span></div>`;
             });
         });
         container.innerHTML = html || `<p class="texto-suave">A lista de compras está vazia.</p>`;
@@ -296,7 +356,7 @@ async function abrirPainelConvite(churrascoId) {
         const avisoLocal = ambienteLocal
             ? '<p class="mensagem mensagem--aviso">Este link usa o endereço local deste computador. Para abrir em outro celular/computador durante o desenvolvimento, acesse o ChurrasPlan por um endereço da rede local ou pelo domínio público.</p>'
             : "";
-        painel.innerHTML = `<div class="invite-head"><div><span class="eyebrow"><span></span>Link para convidados</span><h3>Confirmação de presença</h3></div><div class="invite-head__actions"><button class="botao botao--secundario" id="abrir-convite" type="button">Abrir convite</button><button class="botao botao--secundario" id="copiar-convite" type="button">Copiar link</button>${navigator.share ? '<button class="botao botao--secundario" id="compartilhar-convite" type="button">Compartilhar</button>' : ""}</div></div><div class="invite-link"><input readonly value="${escaparHTML(conviteUrl)}" id="input-convite-url"></div>${avisoLocal}<div class="invite-stats"><div><strong>${resumo.confirmados}</strong><span>confirmados</span></div><div><strong>${resumo.talvez}</strong><span>talvez</span></div><div><strong>${resumo.nao}</strong><span>não vão</span></div><div><strong>${resumo.total_respostas}</strong><span>respostas</span></div></div>${resumo.confirmados > 0 ? `<button class="botao botao--primario" type="button" id="aplicar-confirmados">Recalcular usando confirmados</button>` : `<p class="texto-suave">Quando houver confirmações, você poderá recalcular o planejamento com os dados reais.</p>`}<div class="rsvp-mini-list">${resumo.respostas.slice(0, 8).map((r) => `<span><strong>${escaparHTML(r.nome)}</strong> · ${r.resposta === "confirmado" ? "vai" : r.resposta}</span>`).join("")}</div>`;
+        painel.innerHTML = `<div class="invite-head"><div><h3>Confirmação de presença</h3></div><div class="invite-head__actions"><button class="botao botao--secundario" id="abrir-convite" type="button">Abrir convite</button><button class="botao botao--secundario" id="copiar-convite" type="button">Copiar link</button>${navigator.share ? '<button class="botao botao--secundario" id="compartilhar-convite" type="button">Compartilhar</button>' : ""}</div></div><div class="invite-link"><input readonly value="${escaparHTML(conviteUrl)}" id="input-convite-url" aria-label="Link do convite para os convidados"></div>${avisoLocal}<div class="invite-stats"><div><strong>${resumo.confirmados}</strong><span>confirmados</span></div><div><strong>${resumo.talvez}</strong><span>talvez</span></div><div><strong>${resumo.nao}</strong><span>não vão</span></div><div><strong>${resumo.total_respostas}</strong><span>respostas</span></div></div>${resumo.confirmados > 0 ? `<button class="botao botao--primario" type="button" id="aplicar-confirmados">Recalcular usando confirmados</button>` : `<p class="texto-suave">Quando houver confirmações, você poderá recalcular o planejamento com os dados reais.</p>`}<div class="rsvp-mini-list">${resumo.respostas.slice(0, 8).map((r) => `<span><strong>${escaparHTML(r.nome)}</strong> · ${r.resposta === "confirmado" ? "vai" : r.resposta}</span>`).join("")}</div>`;
         document.getElementById("abrir-convite").onclick = () => window.open(conviteUrl, "_blank", "noopener");
         document.getElementById("copiar-convite").onclick = async () => {
             try { await navigator.clipboard.writeText(conviteUrl); } catch { document.getElementById("input-convite-url").select(); document.execCommand("copy"); }

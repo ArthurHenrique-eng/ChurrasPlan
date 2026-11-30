@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#a62210">
+<meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1c" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <title>Central do churrasco — ChurrasPlan</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
   <div class="app-bar__inner">
     <a class="brand-lockup" href="index.html" aria-label="ChurrasPlan, página inicial">
       <img class="brand-lockup__icon" src="assets/logo-icon-96.webp" alt="" width="34" height="32">
-      <img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="118" height="18">
+      <picture><source srcset="assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="118" height="18"></picture>
     </a>
     <div class="app-bar__end">
       <span class="save-state">Planejamento salvo neste navegador</span>
@@ -33,7 +33,6 @@
 
   <header class="page-header result-header">
     <div>
-      <p class="page-kicker">Central do churrasco</p>
       <h1 class="resumo-evento__titulo" id="resumo-titulo">Seu churrasco</h1>
       <p class="resumo-evento__meta" id="resumo-meta"></p>
     </div>
@@ -45,7 +44,7 @@
   <div class="result-loading" id="carregando" role="status">
     <p class="result-loading__text">Calculando seu churrasco…</p>
     <div class="result-loading__grid" aria-hidden="true">
-      <span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span>
+      <span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block"></span><span class="skeleton skeleton--block result-loading__volume"></span>
     </div>
     <div class="result-loading__rows" aria-hidden="true">
       <span class="skeleton skeleton--block result-loading__wide"></span><span class="skeleton skeleton--block"></span>
@@ -53,11 +52,23 @@
   </div>
 
   <div id="conteudo-resultado" style="display:none;">
-    <section class="resumo-evento__grade" aria-label="Resumo do churrasco">
-      <div class="resumo-evento__bloco"><span>Pessoas</span><strong id="bloco-pessoas">-</strong></div>
-      <div class="resumo-evento__bloco"><span>Carne total</span><strong id="bloco-carne">-</strong></div>
-      <div class="resumo-evento__bloco"><span>Carvão</span><strong id="bloco-carvao">-</strong></div>
-      <div class="resumo-evento__bloco resumo-evento__bloco--preco"><span>Custo por pessoa</span><strong id="bloco-custo-pessoa">-</strong></div>
+    <section class="resultado-resumo" aria-label="Resumo do churrasco">
+      <div class="resumo-evento__grade">
+        <div class="resumo-evento__bloco"><span>Pessoas</span><strong id="bloco-pessoas">-</strong><small id="bloco-pessoas-detalhe"></small></div>
+        <div class="resumo-evento__bloco"><span>Custo por pessoa</span><strong id="bloco-custo-pessoa">-</strong><small id="bloco-custo-detalhe"></small></div>
+      </div>
+      <figure class="volume resultado-volume" id="volume-resultado">
+        <figcaption class="resultado-volume__cabecalho">Consumo estimado</figcaption>
+        <div class="volume__palco">
+          <ul class="volume__fallback">
+            <li><span>Carne</span> <strong id="bloco-carne">-</strong></li>
+            <li><span>Bebidas</span> <strong id="volume-bebidas">-</strong></li>
+            <li><span>Carvão</span> <strong id="bloco-carvao">-</strong></li>
+            <li><span>Gelo</span> <strong id="volume-gelo">-</strong></li>
+          </ul>
+        </div>
+        <p class="volume__legenda" id="volume-resultado-legenda">Quantidade necessária para o consumo. A tabela de itens mostra quanto comprar em embalagens inteiras.</p>
+      </figure>
     </section>
 
     <section class="central-grid central-grid--overview">
@@ -75,7 +86,7 @@
         <section class="cartao split-card" aria-labelledby="titulo-divisao">
           <div class="cartao__titulo"><span class="section-icon" data-icon="users"></span><h2 id="titulo-divisao">Dividir o valor</h2><span class="small-badge">opcional</span></div>
           <p class="texto-suave">A partir de 2 pessoas. Não altera as quantidades do churrasco.</p>
-          <div class="split-control"><button type="button" id="divisao-menos" aria-label="Diminuir pessoas">−</button><input id="divisao-pessoas" min="2" type="number" inputmode="numeric" value="2" aria-label="Dividir entre quantas pessoas"><button type="button" id="divisao-mais" aria-label="Aumentar pessoas">+</button></div>
+          <div class="split-control contador__controle"><button class="contador__passo" type="button" id="divisao-menos" aria-label="Diminuir pessoas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><input class="contador__campo" id="divisao-pessoas" min="2" type="number" inputmode="numeric" value="2" aria-label="Dividir entre quantas pessoas"><button class="contador__passo" type="button" id="divisao-mais" aria-label="Aumentar pessoas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
           <div class="split-result"><span>Valor por pessoa</span><strong id="divisao-valor" data-live>—</strong><small id="divisao-base" class="texto-suave">aguardando preços</small></div>
         </section>
       </div>
@@ -112,7 +123,7 @@
   <nav aria-label="Links legais"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos</a><a href="cookies.html">Cookies</a></nav>
 </footer>
 
-<script src="js/config.js"></script><script src="js/state.js"></script><script src="js/api.js"></script><script src="js/telemetria.js"></script><script src="js/script.js"></script><script src="js/auth-ui.js"></script><script src="js/icons.js"></script><script src="js/resultado.js"></script>
+<script src="js/config.js"></script><script src="js/state.js"></script><script src="js/api.js"></script><script src="js/telemetria.js"></script><script src="js/script.js"></script><script src="js/auth-ui.js"></script><script src="js/icons.js"></script><script src="js/volume.js"></script><script src="js/resultado.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/analytics.js"></script>

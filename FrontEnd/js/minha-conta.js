@@ -16,7 +16,6 @@ function criarDialogExclusaoConta() {
     dialog.className = "danger-dialog";
     dialog.innerHTML = `<form method="dialog" class="price-dialog__box danger-dialog__box">
         <button value="cancel" class="dialog-close" aria-label="Fechar">×</button>
-        <span class="eyebrow"><span></span>Exclusão definitiva</span>
         <h2>Excluir sua conta?</h2>
         <p>Seus churrascos privados, sessões e dados pessoais vinculados à conta serão removidos. Esta ação não pode ser desfeita.</p>
         <label class="campo"><span>Confirme sua senha</span><input id="exclusao-senha" type="password" autocomplete="current-password" required minlength="8"></label>

@@ -13,7 +13,9 @@ const PAGINAS_ETAPA = {
 
 function etapaContinuacao(estado) {
     const total = (estado.convidados.adultos || 0) + (estado.convidados.criancas || 0);
-    if (total <= 0) return "planejamento";
+    // Sem tipo de evento a etapa 1 ainda não foi concluída (a home pode ter
+    // gravado só a quantidade de convidados).
+    if (total <= 0 || !estado.evento?.tipo) return "planejamento";
     if (!estado.carnes?.selecionadas?.length) return "carnes";
     return PAGINAS_ETAPA[estado.etapa_atual] ? estado.etapa_atual : "bebidas";
 }

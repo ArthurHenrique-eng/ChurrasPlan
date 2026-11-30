@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#a62210">
+<meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1c" media="(prefers-color-scheme: dark)">
 <meta name="description" content="Assinaturas ChurrasPlan Premium para usuários e planos para mercados parceiros.">
 <title>Planos e assinaturas — ChurrasPlan</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
   <div class="site-header__inner">
     <a class="brand-lockup planos-brand" href="index.html" aria-label="ChurrasPlan, página inicial">
       <img class="brand-lockup__icon planos-brand-icon" src="assets/logo-icon-96.webp" alt="" width="38" height="36">
-      <span class="planos-brand-name"><img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="" width="132" height="20"><span class="sr-only">ChurrasPlan</span></span>
+      <span class="planos-brand-name"><picture><source srcset="assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img class="brand-lockup__wordmark" src="assets/logo-wordmark-320.webp" alt="" width="132" height="20"></picture><span class="sr-only">ChurrasPlan</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><span class="nav-toggle__bars"></span><span class="sr-only">Abrir menu</span></button>
     <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
@@ -35,7 +35,7 @@
   <div class="container-page">
     <section class="commercial-hero pricing-hero" aria-labelledby="planos-titulo">
       <div>
-        <p class="eyebrow"><span></span>Planos e assinaturas</p>
+        
         <h1 id="planos-titulo">Escolha seu plano.</h1>
         <p class="commercial-lead">Planeje churrascos gratuitamente, experimente o Premium ou leve seu mercado para mais clientes.</p>
       </div>
@@ -54,7 +54,6 @@
       </div>
       <div class="planos-grid planos-grid--pessoa">
         <article class="plano-card">
-          <span class="plano-tag">Pessoal</span>
           <h3>Gratuito</h3>
           <div class="plano-valor">
             <p class="plano-preco">R$ 0</p>
@@ -71,7 +70,6 @@
           </div>
         </article>
         <article class="plano-card plano-card--destaque">
-          <span class="plano-tag">Pessoal</span>
           <h3>Premium</h3>
           <div class="plano-valor">
             <p class="plano-preco is-indisponivel" id="preco-premium">Carregando...</p>
@@ -98,7 +96,6 @@
       </div>
       <div class="planos-grid">
         <article class="plano-card">
-          <span class="plano-tag">Mercado</span>
           <h3>Pro</h3>
           <div class="plano-valor">
             <p class="plano-preco is-indisponivel" id="preco-pro">Carregando...</p>
@@ -113,7 +110,6 @@
           </div>
         </article>
         <article class="plano-card">
-          <span class="plano-tag">Mercado</span>
           <h3>Business</h3>
           <div class="plano-valor">
             <p class="plano-preco is-indisponivel" id="preco-business">Carregando...</p>
@@ -148,7 +144,7 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div class="site-footer__brand">
-      <img src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy">
+      <picture><source srcset="assets/logo-wordmark-escuro-320.webp" media="(prefers-color-scheme: dark)"><img src="assets/logo-wordmark-320.webp" alt="ChurrasPlan" width="150" height="23" loading="lazy"></picture>
       <p>Planejamento de churrasco com quantidades, orçamento e lista de compras, conectado a mercados e açougues da sua região.</p>
     </div>
     <nav class="site-footer__nav" aria-label="Rodapé">
