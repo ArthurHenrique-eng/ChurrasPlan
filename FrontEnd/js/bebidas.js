@@ -91,7 +91,7 @@ async function atualizarPreview() {
             ? `<div class="hero__aside-linha"><span>Cerveja</span><strong>${formatarNumero(resultado.alcool_litros_total)} L necessários → ${resultado.alcool_unidades_sugeridas} ${escaparHTML(resultado.alcool_unidade_venda)}(s)</strong></div>`
             : "";
         const linhaGelo = geloAtivo
-            ? `<div class="hero__aside-linha"><span>Gelo</span><strong>${formatarNumero(resultado.gelo_kg)} kg necessários → ${formatarNumero(resultado.gelo_compra_kg)} kg (${resultado.gelo_sacos} saco(s))</strong></div>`
+            ? `<div class="hero__aside-linha"><span>Gelo</span><strong>${formatarNumero(resultado.gelo_kg)} kg necessários → ${formatarNumero(resultado.gelo_compra_kg)} kg (${contar(resultado.gelo_sacos, "saco", "sacos")})</strong></div>`
             : "";
         document.getElementById("preview-bebidas-conteudo").innerHTML = linhas + linhaAlcool + linhaGelo;
     } catch {
@@ -109,7 +109,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const totalQueBebem = estadoAtual.convidados.adultos_bebem_alcool || 0;
     document.getElementById("resumo-quem-bebe").textContent = totalQueBebem > 0
-        ? `${totalQueBebem} adulto(s) marcados como consumidores de bebida alcoólica.`
+        ? `${contar(totalQueBebem, "adulto marcado como consumidor", "adultos marcados como consumidores")} de bebida alcoólica.`
         : "Nenhum adulto foi marcado como consumidor de álcool.";
 
     const campoAlcool = document.getElementById("campo-alcool-ativo");

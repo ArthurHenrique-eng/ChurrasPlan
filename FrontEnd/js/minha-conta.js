@@ -152,7 +152,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             const custo = c.custo_total_estimado == null
                 ? "sem preços cadastrados"
                 : `${formatarMoeda(c.custo_total_estimado)}${c.estimativa_precos_completa ? "" : " (parcial)"}`;
-            return `<article class="history-card"><div><h3>${escaparHTML(c.nome || "Churrasco")}</h3><p>${fmtData(c.data_evento)} · ${c.total_pessoas} pessoa(s) · ${custo}</p></div><div class="history-actions"><button class="btn btn--secondary btn--sm" type="button" data-open="${c.id}">Abrir</button><button class="btn btn--secondary btn--sm" type="button" data-repeat="${c.id}">Repetir</button></div></article>`;
+            return `<article class="history-card"><div><h3>${escaparHTML(c.nome || "Churrasco")}</h3><p>${fmtData(c.data_evento)} · ${contar(c.total_pessoas, "pessoa", "pessoas")} · ${custo}</p></div><div class="history-actions"><button class="btn btn--secondary btn--sm" type="button" data-open="${c.id}">Abrir</button><button class="btn btn--secondary btn--sm" type="button" data-repeat="${c.id}">Repetir</button></div></article>`;
         }).join("") : `<div class="empty-state">Você ainda não tem churrascos salvos. Quando criar um planejamento logado, ele aparecerá aqui.</div>`;
         lista.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => abrirHistorico(b.dataset.open).catch((e) => mostrarMensagem(document.getElementById("conta-mensagem"), e.message, "erro")));
         lista.querySelectorAll("[data-repeat]").forEach((b) => b.onclick = () => repetirHistorico(b.dataset.repeat, b));

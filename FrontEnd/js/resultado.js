@@ -78,7 +78,7 @@ function renderizarResumo(dados) {
             : `≈ ${formatarMoeda(dados.custo_por_pessoa)}`;
         custoPessoaEl.title = dados.estimativa_precos_completa
             ? "Estimativa completa com preço para todos os itens."
-            : `Estimativa parcial: ${dados.itens_sem_preco || 0} item(ns) ainda estão sem preço.`;
+            : `Estimativa parcial: ${contar(dados.itens_sem_preco, "item ainda está", "itens ainda estão")} sem preço.`;
     } else {
         custoPessoaEl.textContent = "sem preços";
         custoPessoaEl.title = "Ainda não há nenhuma oferta cadastrada para calcular o custo.";
@@ -183,7 +183,7 @@ function renderizarOrcamento(dados) {
     let status = "Ainda não há preços suficientes para comparar o orçamento.", classe = "budget-neutral";
     let rotuloEstimativa = "Estimativa atual";
     if (dados.orcamento_status === "estimativa_parcial") {
-        status = `${dados.itens_sem_preco || 0} item(ns) ainda estão sem preço. O subtotal conhecido não permite afirmar se o orçamento será suficiente.`;
+        status = `${contar(dados.itens_sem_preco, "item ainda está", "itens ainda estão")} sem preço. O subtotal conhecido não permite afirmar se o orçamento será suficiente.`;
         rotuloEstimativa = "Subtotal conhecido";
     }
     if (dados.orcamento_status === "dentro") { status = `Restante: ${formatarMoeda(Math.max(0, dados.orcamento_diferenca || 0))}`; classe = "budget-ok"; }
@@ -235,7 +235,7 @@ function renderizarTotaisLista(lista) {
     const rotuloEstimativa = lista.estimativa_completa ? "Estimativa original" : "Estimativa parcial";
     const statusReal = lista.valor_pago_completo ? "Valor real final" : `Valor informado (${lista.itens_com_valor_pago || 0}/${lista.itens_total || 0})`;
     const nota = !lista.estimativa_completa
-        ? `<p class="shopping-total-note">${lista.itens_sem_preco || 0} item(ns) ainda não possuem preço estimado. A economia só é calculada quando estimativa e valores pagos estão completos.</p>`
+        ? `<p class="shopping-total-note">${contar(lista.itens_sem_preco, "item ainda não possui", "itens ainda não possuem")} preço estimado. A economia só é calculada quando estimativa e valores pagos estão completos.</p>`
         : (!lista.valor_pago_completo && lista.itens_comprados === lista.itens_total && lista.itens_total > 0
             ? `<p class="shopping-total-note">Todos os itens foram marcados, mas ainda faltam valores pagos para fechar o custo real.</p>` : "");
     document.getElementById("lista-totais").innerHTML = `<div><span>${rotuloEstimativa}</span><strong>${formatarMoeda(lista.total_estimado)}</strong></div><div><span>${statusReal}</span><strong>${formatarMoeda(lista.total_pago)}</strong></div><div><span>Economia final</span><strong>${economia}</strong></div><div class="shopping-progress"><span style="width:${Math.max(0, Math.min(100, lista.progresso_percentual || 0))}%"></span></div>${nota}`;

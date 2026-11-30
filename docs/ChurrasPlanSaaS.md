@@ -681,6 +681,7 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 | `js/home-unificado.js` | folha de contas da página inicial: adultos e crianças (1 a 500 pessoas no total) reescrevem a regra e o total de cada item, com as bases do backend para almoço de 4 horas e perfil normal (objeto `REGRAS`, em gramas e mililitros, para a conta escrita sempre fechar). `BackEnd/Python/tests/test_regras_home.py` confere essas bases com as funções de cálculo do servidor. Os números só vão para o rascunho quando a pessoa clica em "Planejar para N pessoas" |
 | `fonts/newsreader-var.woff2`, `fonts/inter-var.woff2` | subconjunto latino, SIL OFL 1.1 (`Newsreader-LICENSE.txt`, `Inter-LICENSE.txt`). Substituem a Archivo, removida |
 | `assets/logo-wordmark-escuro-*.webp`, `.png` | logotipo com "Plan" claro, para o tema escuro |
+| `404.html` | novo: página "Esta página não existe." com cabeçalho e rodapé do site, o endereço aberto (preenchido pelo `ui.js`) e três saídas: início, planejador e guias. Usa só caminhos absolutos, porque a Vercel a serve no lugar de qualquer endereço inexistente, em qualquer pasta, com status 404; no Nginx do Docker, `error_page 404` no bloco `location /` faz o mesmo (arquivo estático ausente continua com a resposta curta) |
 | `DESIGN.md`, `.impeccable/design.json` | registro do design system como foi entregue (tokens, tipografia, componentes, movimento e regras), tirado do código de `FrontEnd/` |
 
 ### 21.3 Contratos preservados e mudanças
@@ -712,6 +713,9 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 - `carnes.js`: a barra de percentual usa `--texto-principal` e fica `--sucesso` em 100%.
 - `icons.js`: ícones `plus` e `minus`.
 - `minha-conta.js` e `onde-comprar.js`: saem os rótulos decorativos acima dos títulos.
+- Plurais: `script.js` ganha `contar(quantidade, singular, plural)` ("1 saco", "3 sacos", "0 itens"), usado no lugar de "saco(s)", "adulto(s)", "pessoa(s)", "item(ns)", "estabelecimento(s)", "cadastro(s) atribuído(s)", "tentativa(s)" e "rolo(s)" em `carnes.js`, `bebidas.js`, `extras.js`, `resultado.js`, `minha-conta.js`, `conta-retencao.js`, `onde-comprar.js` e `operacao.js`; o verbo concorda junto ("1 item ainda está sem preço"). `parceiro-equipe.js` tem a própria versão (`quantos`), porque roda isolado em `scripts/test_partner_organizations.mjs`.
+- Backend (`routers/churrascos.py`): os avisos de restrição ("1 convidado vegetariano", "2 convidados não consomem carne bovina") e o `aviso_precos` ("1 de 3 itens tem valor; 2 itens ainda não entraram no total") concordam com o número. `tests/test_plurais_avisos.py` fixa as frases.
+- `ui.js`: na 404, mostra o endereço aberto (`[data-endereco-atual]`, por `textContent`); sem script, a frase continua inteira sem ele.
 - `scripts/build_seo.py`: os guias ganham trilha de navegação (Início › Guias de churrasco) no lugar do rótulo acima do título, logotipo para o tema escuro e `theme-color` por tema.
 
 **Service worker `churrasplan-v8.0.0`:** pré-carrega as duas fontes novas, o logotipo escuro e `volume.js` no lugar da Archivo; a ativação apaga os caches `churrasplan-*` anteriores.
@@ -732,7 +736,7 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 
 ### 21.5 Evidências (30/11/2026, ambiente local)
 
-- `scripts/validate_frontend.py`: "OK: 35 HTML verificados". `node --check` em todos os `FrontEnd/js/*.js` e no `sw.js`, e os 9 `scripts/*.mjs` do CI: aprovados. `scripts/build_seo.py` regenera os guias sem diferença em relação aos arquivos do commit.
+- `scripts/validate_frontend.py`: "OK: 36 HTML verificados" (35 páginas e a 404). `node --check` em todos os `FrontEnd/js/*.js` e no `sw.js`, e os 9 `scripts/*.mjs` do CI: aprovados. `scripts/build_seo.py` regenera os guias sem diferença em relação aos arquivos do commit.
 - Ids, `name`, atributos `data-*` e a ordem dos scripts comparados com a `main` em todas as páginas por script: só os `demo-*` da página inicial saíram.
 - API e banco locais (PostgreSQL 16) com uma conta criada só para a verificação: fluxo completo do planejador até o resultado, com água, refrigerante, cerveja e gelo; painel de convite; minha conta, preferências, segurança, onde comprar, profissional, parceiro e, com papel de administrador nesse banco local, admin e operação. Capturas em 390 e 1440 px nos temas claro e escuro, sem erro de JavaScript.
 - Acessibilidade: axe-core 4.10 (WCAG 2.0/2.1/2.2 A e AA) em 15 páginas públicas, nas quatro etapas do planejador com o resultado e em 9 telas logadas (resultado com convite, minha conta, preferências, segurança, onde comprar, profissional, parceiro, admin e operação), a 1440 e 390 px, nos temas claro e escuro: nenhuma violação depois das correções. O axe não mede estados de hover; o contraste do botão discreto (`.btn--ghost`) no hover do tema escuro foi corrigido à parte (acento sobre o véu do acento dava 3,8:1; agora `--marca-acento-forte`, 5,1:1).
@@ -743,13 +747,12 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 - Revisão independente da folha de contas: a primeira rodada pediu 3 ajustes (nota curta para a folha fechar na primeira tela do celular, aviso de métricas fora da folha no computador, volumes legíveis em turmas pequenas); a segunda aprovou os dois primeiros e pediu que os volumes do celular voltassem a responder aos botões, o que levou o alvo do volume no celular a 32 × 52 px.
 - Depois dos ajustes finais: axe-core sem violações em 19 páginas, a 1440 e 390 px, nos dois temas; nenhuma página principal com rolagem lateral ou texto vazando a 360 px.
 - Todos os estilos carregam até o fim no navegador (contagem de regras de cada CSS conferida no Chromium).
+- Página 404 servida como a Vercel serve (status 404 para endereço inexistente), aberta em `/guias/nao-existe/abc`, em um endereço com espaço e em um de 121 caracteres: estilos, fontes e imagens carregam pelos caminhos absolutos, o endereço aparece decodificado e quebra sem rolagem lateral, e o axe-core não aponta violações a 1440, 390 e 320 px nos dois temas. Os testes do backend que cobrem os avisos (`test_fases_3_a_6.py`, `test_integracao_churrascos.py`, `test_regras_home.py` e `test_plurais_avisos.py`, 59 casos) e `scripts/test_partner_organizations.mjs` passam.
 - Limite: o CDN do MapLibre continua bloqueado neste ambiente, então o mapa real não foi verificado. Os testes E2E e o build do container rodam no CI do PR.
 
 ### 21.6 Pendências
 
-- Revisão visual do Arthur no PR e no preview da Vercel antes do merge.
+- Revisão visual do Arthur no site publicado: em 30/11/2026 ele autorizou o merge sem esperar a revisão, para conferir à noite, já no ar.
 - Decisão de produto: a divisão de despesas do resultado começa em 2 pagantes mesmo num churrasco de 14 (`resultado.js`, `Math.min(total, dados.dividir_entre || 2)`), porque o E2E fixa o valor inicial 2 (2 → 3 depois de um clique). A tela já deixa claro que é o valor por pagante; começar no total de convidados fica para o Arthur decidir.
-- O aviso de preços que vem da API (`aviso_precos`) ainda usa "item(ns)"; trocar no backend por singular e plural de verdade.
 - `verificar-email.html` mantém o título "Verificando..." depois de um erro; convém trocar o título junto com a mensagem. Situação anterior a esta revisão.
-- Plurais com parênteses ainda aparecem em `onde-comprar.js` ("estabelecimento(s)") e no orçamento parcial de `resultado.js` ("item(ns) ainda estão sem preço"); trocar por singular e plural de verdade.
 - As pendências de 20.6 (Política de Privacidade, nomes `STRIPE_PRICE_*` em `planos.js`, `apk upgrade` no Dockerfile, canônicos `localhost:8080` com `noindex`) continuam abertas.

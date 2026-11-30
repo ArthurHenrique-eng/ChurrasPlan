@@ -130,7 +130,7 @@ async function atualizarPreview() {
         previewEl.style.display = "flex";
         document.getElementById("preview-total-kg").textContent = `${formatarNumero(resultado.total_kg)} kg`;
         document.getElementById("preview-carvao-kg").textContent = carvaoAtivo
-            ? `${formatarNumero(resultado.carvao_necessario_kg)} kg necessários → ${formatarNumero(resultado.carvao_compra_kg)} kg para compra (${resultado.carvao_sacos} saco(s))`
+            ? `${formatarNumero(resultado.carvao_necessario_kg)} kg necessários → ${formatarNumero(resultado.carvao_compra_kg)} kg para compra (${contar(resultado.carvao_sacos, "saco", "sacos")})`
             : "não incluído";
     } catch {
         if (minhaSequencia === sequenciaPreview) previewEl.style.display = "none";
