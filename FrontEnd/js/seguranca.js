@@ -1,6 +1,7 @@
 let mfaAtivo = false;
-// Nome das páginas que redirecionam para cá quando a API responde MFA_NECESSARIO.
-// Outras páginas aparecem como "a página que você abriu".
+// Nome das páginas que mandam para cá com ?next= ("Ativar agora" no card de
+// segundo fator, para administrador sem autenticador). Outras páginas aparecem
+// como "a página que você abriu".
 const PAGINAS_PROTEGIDAS = {
     'minha-conta.html': 'Minha conta', 'profissional.html': 'Profissional', 'admin.html': 'Administração',
     'parceiro.html': 'a área do parceiro', 'operacao.html': 'Operação',
@@ -21,12 +22,13 @@ async function carregarMFA() {
     elStatus.textContent = textoStatusMFA(status);
     elStatus.classList.toggle('mfa-status--pendente', pendente);
     elStatus.classList.toggle('mfa-status--ok', status.ativo && !pendente);
-    // Contas de administrador precisam do segundo fator em toda a área logada:
-    // sem este aviso, cada botão da conta parecia "voltar para Segurança".
+    // Administrador sem autenticador chega aqui pelo card de segundo fator:
+    // o aviso diz qual página será reaberta depois do cadastro. Com autenticador,
+    // o código é pedido no card por cima da página, e este aviso não aparece.
     const contexto = document.getElementById('mfa-contexto');
     const destino = PAGINAS_PROTEGIDAS[mfaDestino().split(/[?#]/)[0]] || 'a página que você abriu';
-    contexto.textContent = `Para abrir ${destino}, conclua a verificação abaixo. Depois disso você volta para lá automaticamente.`;
-    contexto.hidden = !(pendente && mfaVeioDeRedirecionamento());
+    contexto.textContent = `Para abrir ${destino}, cadastre o autenticador abaixo. Depois de guardar os códigos de recuperação, você volta para lá.`;
+    contexto.hidden = !(pendente && !status.ativo && mfaVeioDeRedirecionamento());
     // Enquanto a verificação estiver pendente, "Minha conta" traria a pessoa de volta para cá.
     document.getElementById('seguranca-voltar').hidden = pendente;
     document.getElementById('mfa-configurar').hidden = status.ativo;

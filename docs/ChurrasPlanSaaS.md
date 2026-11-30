@@ -779,4 +779,6 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 
 **Comprovação (local, SQLite + Chromium, antes do Padrão 3d; refeita depois do merge com a `main` em 30/11/2026):** `pytest tests` 225 aprovados (2 testes novos de `verificacao_pendente`); checks do job Frontend static checks aprovados; roteiro no navegador: admin sem 2FA redirecionado com aviso, ativação e retorno a Minha conta, novo login com código de recuperação e retorno a Profissional, conta comum sem aviso, diálogo de exclusão, lembrete com e sem planejamento, exportações (PDF/CSV com resposta simulada e 403 real).
 
+**Depois do card de segundo fator (PR #59, 30/11/2026):** o código da sessão passou a ser pedido no card por cima da página, sem redirecionar para Segurança. O aviso `#mfa-contexto` ficou só no caminho que ainda chega com `?next=`: administrador sem autenticador que tocou em "Ativar agora". O texto diz para cadastrar o autenticador abaixo e que, depois de guardar os códigos de recuperação, a pessoa volta para a página de origem ("Guardei os códigos. Continuar").
+
 **Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.
