@@ -2535,6 +2535,11 @@ dialog::backdrop {
   line-height: 1.5;
 }
 
+/* "e-mails" não quebra no hífen */
+.analytics-choice .sem-quebra {
+  white-space: nowrap;
+}
+
 .analytics-choice button {
   flex: 1 1 auto;
   min-height: 44px;
@@ -2579,24 +2584,31 @@ body:has(#analytics-choice) {
   padding-bottom: 248px;
 }
 
-/* No celular, dentro do lugar reservado pela página (data-consent-slot):
-   no fluxo, sem cobrir a ação principal e sem animação de entrada */
-@media (max-width: 599px) {
-  .analytics-choice--inline {
-    position: static;
-    max-width: none;
-    box-shadow: none;
-    animation: none;
-  }
+/* Na primeira visita, dentro do lugar reservado pela página (data-consent-slot):
+   no fluxo, sem cobrir o conteúdo principal e sem animação de entrada */
+.analytics-choice--inline {
+  position: static;
+  max-width: none;
+  box-shadow: none;
+  animation: none;
+}
 
-  /* Um botão por linha: lado a lado, os rótulos quebravam em duas linhas */
+/* O id na regra de reserva pesa mais que a classe: repetir o id aqui */
+body:has(#analytics-choice.analytics-choice--inline) {
+  padding-bottom: 0;
+}
+
+/* Um botão por linha: lado a lado, os rótulos quebravam em duas linhas */
+@media (max-width: 599px) {
   .analytics-choice--inline button {
     flex: 1 1 100%;
   }
+}
 
-  /* O id na regra de reserva pesa mais que a classe: repetir o id aqui */
-  body:has(#analytics-choice.analytics-choice--inline) {
-    padding-bottom: 0;
+/* No computador, texto e botões dividem uma linha logo abaixo da folha */
+@media (min-width: 1000px) {
+  .analytics-choice--inline p {
+    flex: 1 1 0;
   }
 }
 

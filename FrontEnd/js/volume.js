@@ -24,6 +24,7 @@
     const RAZAO_ISO = 1 / Math.sqrt(3); // isometria de 30°
     const REFERENCIA_MINIMA = 20; // até 20 kg/L a escala fica fixa; acima, encolhe
     const ALTURA_MIN = 4;
+    const MENOR_MINIATURA = 3; // px do menor bloco das miniaturas em turmas pequenas
     const DURACAO_ENTRADA = 360;
     const DURACAO_RESPOSTA = 200;
 
@@ -314,9 +315,19 @@
             });
         }
 
+        // Mesma escala nas quatro linhas e altura proporcional ao valor. Fixa até
+        // 20 kg/L e encolhe acima, como no diagrama grande; em turmas pequenas
+        // cresce até o menor bloco ter MENOR_MINIATURA px, para os quatro não
+        // virarem a mesma lâmina, sem passar da altura do alvo.
         function destino() {
-            const fator = fatorEscala(m, itens);
-            return itens.map((item) => (Number(item.valor) || 0) * fator);
+            const valores = itens.map((item) => Number(item.valor) || 0);
+            const positivos = valores.filter((valor) => valor > 0);
+            let fator = fatorEscala(m, itens);
+            if (positivos.length) {
+                const teto = m.alturaMax / Math.max(...positivos);
+                fator = Math.max(fator, Math.min(MENOR_MINIATURA / Math.min(...positivos), teto));
+            }
+            return valores.map((valor) => valor * fator);
         }
 
         function animarPara(alvo, duracao) {

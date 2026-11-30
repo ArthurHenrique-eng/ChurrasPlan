@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T07:47:19+00:00",
+  "generatedAt": "2026-11-30T13:55:07+00:00",
   "title": "Design System: ChurrasPlan",
   "extensions": {
     "colorMeta": {
@@ -510,7 +510,7 @@
       {
         "name": "sombra-2",
         "value": "0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)",
-        "purpose": "Nota de resumo, prévia de cardápio, lista de exemplo. Escuro: 0 4px 12px rgba(0,0,0,0.36), 0 12px 28px rgba(0,0,0,0.24) com contorno de 1 px."
+        "purpose": "Nota de resumo, folha de contas da home, prévia de cardápio, lista de exemplo. Escuro: 0 4px 12px rgba(0,0,0,0.36), 0 12px 28px rgba(0,0,0,0.24) com contorno de 1 px."
       },
       {
         "name": "sombra-3",
@@ -598,7 +598,7 @@
         "value": "768px"
       },
       {
-        "name": "hero-duas-colunas",
+        "name": "home-folha-larga",
         "value": "1000px"
       },
       {
@@ -689,17 +689,25 @@
       "css": ".ds-nav{display:flex;align-items:center;gap:4px;min-height:72px;padding:0 24px;background:var(--superficie,#fffdf9);border-bottom:1px solid var(--borda,#d8d0c7);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:6px;color:var(--texto-secundario,#665f58);font-size:.9375rem;font-weight:500;text-decoration:none;transition:color 140ms cubic-bezier(.16,1,.3,1)} .ds-nav a[aria-current=page]{color:var(--texto-principal,#24211e);font-weight:600} @media (hover:hover) and (pointer:fine){.ds-nav a:hover{color:var(--texto-principal,#24211e)}} .ds-nav .ds-nav-cta{margin-left:auto;padding:0 18px;background:var(--marca-acento,#a64b32);color:var(--texto-sobre-acento,#fff)} .ds-nav a:focus-visible{outline:2px solid var(--marca-acento,#a64b32);outline-offset:2px}"
     },
     {
+      "name": "Folha de contas",
+      "kind": "card",
+      "refersTo": "folha-de-contas",
+      "description": "Primeira dobra da home: cada item com a regra escrita com os números da turma, o total à direita e um volume em miniatura na mesma escala.",
+      "html": "<section class=\"ds-folha\"><h3>A conta para 14 pessoas</h3><ul><li><svg viewBox=\"0 0 40 52\" width=\"40\" height=\"52\" aria-hidden=\"true\"><path class=\"e\" d=\"M5 37 L20 46 L20 37 L5 28Z\"/><path class=\"d\" d=\"M20 46 L35 37 L35 28 L20 37Z\"/><path class=\"t\" d=\"M5 28 L20 19 L35 28 L20 37Z\"/></svg><strong>Carne</strong><p><b>12</b> adultos × <b>0,40 kg</b> + <b>2</b> crianças × <b>0,20 kg</b></p><span class=\"ds-total\">5,2 kg</span></li></ul><footer><p>Regras de um almoço de 4 horas com perfil normal.</p><a href=\"#\">Planejar para 14 pessoas</a></footer></section>",
+      "css": ".ds-folha{border:1px solid var(--borda,#d8d0c7);border-radius:var(--raio-container,16px);background:var(--superficie-elevada,#fff);box-shadow:var(--sombra-2,0 4px 12px rgba(36,33,30,.08),0 12px 28px rgba(36,33,30,.06));color:var(--texto-principal,#24211e);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-folha h3{margin:0;padding:16px 24px;border-bottom:1px solid var(--borda,#d8d0c7);font-family:var(--font-serif,Newsreader,Georgia,serif);font-size:1.75rem;font-weight:600} .ds-folha ul{margin:0;padding:0;list-style:none} .ds-folha li{display:grid;grid-template-columns:40px 8rem 1fr auto;align-items:center;gap:16px;padding:8px 24px;border-bottom:1px solid var(--borda,#d8d0c7)} .ds-folha strong{font-family:var(--font-serif,Newsreader,Georgia,serif);font-size:1.5rem;font-weight:600} .ds-folha li p{margin:0;color:var(--texto-secundario,#665f58);font-size:.9375rem;font-variant-numeric:tabular-nums} .ds-folha li b{color:var(--texto-principal,#24211e);font-weight:600} .ds-total{font-size:1.875rem;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums} .ds-folha svg path{stroke:var(--superficie-elevada,#fff);stroke-width:1} .ds-folha .e{fill:var(--marca-acento,#a64b32)} .ds-folha .t{fill:color-mix(in oklab,var(--marca-acento,#a64b32) 74%,#fff)} .ds-folha .d{fill:color-mix(in oklab,var(--marca-acento,#a64b32) 78%,#000)} .ds-folha footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:16px 24px} .ds-folha footer p{margin:0;color:var(--texto-secundario,#665f58);font-size:.8125rem} .ds-folha footer a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:var(--raio-controle,6px);background:var(--marca-acento,#a64b32);color:var(--texto-sobre-acento,#fff);font-weight:500;text-decoration:none}"
+    },
+    {
       "name": "Volume isométrico",
       "kind": "custom",
-      "refersTo": "painel-hero",
-      "description": "Assinatura: blocos isométricos de 30° proporcionais a kg e litros, rotulados.",
+      "refersTo": "folha-de-contas",
+      "description": "Assinatura: blocos isométricos de 30° proporcionais a kg e litros, rotulados; na home, em miniatura, um por linha da folha de contas.",
       "html": "<figure class=\"ds-vol\"><svg viewBox=\"0 0 260 150\" width=\"260\" height=\"150\" role=\"img\" aria-label=\"Carne 5,2 kg, bebidas 17,5 L\"><line x1=\"10\" y1=\"128\" x2=\"250\" y2=\"128\" class=\"chao\"/><g class=\"carne\"><path class=\"e\" d=\"M40 100 L70 117 L70 137 L40 120Z\"/><path class=\"d\" d=\"M70 117 L100 100 L100 120 L70 137Z\"/><path class=\"t\" d=\"M40 100 L70 83 L100 100 L70 117Z\"/><text x=\"70\" y=\"76\" class=\"v\">5,2 kg</text></g><g class=\"beb\"><path class=\"e\" d=\"M150 50 L180 67 L180 137 L150 120Z\"/><path class=\"d\" d=\"M180 67 L210 50 L210 120 L180 137Z\"/><path class=\"t\" d=\"M150 50 L180 33 L210 50 L180 67Z\"/><text x=\"180\" y=\"26\" class=\"v\">17,5 L</text></g></svg><figcaption>Estimativa para 14 pessoas.</figcaption></figure>",
       "css": ".ds-vol{margin:0;padding:16px;border:1px solid var(--borda,#d8d0c7);border-radius:var(--raio-container,16px);background:var(--superficie,#fffdf9);font-family:var(--font-sans,Inter,system-ui,sans-serif)} .ds-vol .chao{stroke:var(--borda,#d8d0c7)} .ds-vol path{stroke:var(--superficie,#fffdf9);stroke-width:1;stroke-linejoin:round} .ds-vol .carne{--cor:var(--marca-acento,#a64b32)} .ds-vol .beb{--cor:var(--informacao,#376b86)} .ds-vol .e{fill:var(--cor)} .ds-vol .t{fill:color-mix(in oklab,var(--cor) 74%,#fff)} .ds-vol .d{fill:color-mix(in oklab,var(--cor) 78%,#000)} .ds-vol .v{fill:var(--texto-principal,#24211e);font-size:16px;font-weight:600;text-anchor:middle;font-variant-numeric:tabular-nums} .ds-vol figcaption{margin-top:12px;color:var(--texto-secundario,#665f58);font-size:.8125rem}"
     }
   ],
   "narrative": {
     "northStar": "A Conta à Mostra",
-    "overview": "O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.\n\nA assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem (a primeira dobra da página inicial e o resumo do resultado).\n\nA densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.",
+    "overview": "O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.\n\nA assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem: em miniatura, um por linha da folha de contas na primeira dobra da página inicial, e grande no resumo do resultado.\n\nA densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.",
     "keyCharacteristics": [
       "Neutro quente com um só acento terracota, usado em ação, link, seleção e foco.",
       "Newsreader 600 nos títulos; Inter na interface e nos números tabulares.",

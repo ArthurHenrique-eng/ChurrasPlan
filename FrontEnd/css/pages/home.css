@@ -31,9 +31,10 @@
   gap: var(--space-12);
 }
 
+/* Abaixo de 384 px o título encolhe com a tela para continuar em duas linhas */
 .hero-titulo {
   max-width: 12ch;
-  font-size: var(--tipo-display);
+  font-size: min(var(--tipo-display), 12.5vw);
   line-height: var(--lh-display);
   letter-spacing: -0.02em;
 }
@@ -91,20 +92,22 @@
 }
 
 /* Volume pequeno centrado à esquerda; nome, total e regra alinham pela
-   linha de base do texto, num grupo próprio */
+   linha de base do texto, num grupo próprio. No celular o alvo do volume é
+   estreito e alto (32 × 52): a linha continua com 68 px e o bloco mais alto
+   chega a 33 px, para os volumes ainda responderem à turma a partir de 9 pessoas */
 .conta-linha {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   align-items: center;
   column-gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
+  padding: var(--space-8) var(--space-16);
   border-bottom: 1px solid var(--borda);
 }
 
 .conta-linha__volume {
   display: block;
   width: 32px;
-  height: 44px;
+  height: 52px;
 }
 
 .conta-linha__texto {
@@ -166,6 +169,18 @@
   color: var(--texto-secundario);
   font-size: var(--fs-13);
   line-height: var(--lh-legenda);
+}
+
+/* No celular a nota fica em duas linhas, para o botão fechar a folha na
+   primeira tela; o que o planejador oferece aparece a partir de 600 px */
+.conta-folha__nota-resto {
+  display: none;
+}
+
+/* Com um planejamento em andamento, o atalho para continuar ocupa o lugar da
+   nota no celular; a partir de 600 px os dois cabem */
+.conta-folha__pe:has(#link-continuar:not([hidden])) .conta-folha__nota {
+  display: none;
 }
 
 .hero-acoes {
@@ -230,6 +245,14 @@
 
   .conta-linha__curto {
     display: none;
+  }
+
+  .conta-folha__nota-resto {
+    display: inline;
+  }
+
+  .conta-folha__pe:has(#link-continuar:not([hidden])) .conta-folha__nota {
+    display: block;
   }
 
   .conta-folha__pe {

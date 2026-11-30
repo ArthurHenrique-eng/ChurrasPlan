@@ -180,8 +180,9 @@ components:
     textColor: "{colors.texto-principal}"
     rounded: "{rounded.card}"
     padding: "24px"
-  painel-hero:
-    backgroundColor: "{colors.superficie}"
+  folha-de-contas:
+    backgroundColor: "{colors.superficie-elevada}"
+    textColor: "{colors.texto-principal}"
     rounded: "{rounded.container}"
   badge:
     textColor: "{colors.texto-secundario}"
@@ -211,7 +212,7 @@ components:
 
 O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.
 
-A assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem (a primeira dobra da página inicial e o resumo do resultado).
+A assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem: em miniatura, um por linha da folha de contas na primeira dobra da página inicial, e grande no resumo do resultado.
 
 A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.
 
@@ -233,7 +234,7 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 ### Neutral
 - **Papel de Toalha** (fundo-principal): fundo de todas as páginas e cor da barra de rolagem.
-- **Papel Quente** (superficie): cabeçalho do site, barra do app, faixas de seção na home, painel do herói, campos somente leitura.
+- **Papel Quente** (superficie): cabeçalho do site, barra do app, faixas de seção na home, campos somente leitura.
 - **Branco de Prato** (superficie-elevada): cartões, notas de resumo, campos, botões secundários, diálogos.
 - **Papel Recuado** (superficie-recuada): hover de botões secundários, campos desabilitados, fundo de código; derivada por mistura de borda e fundo.
 - **Tinta de Carvão** (texto-principal): texto, títulos e o botão inverso.
@@ -277,7 +278,7 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 Contêiner de 1200 px com margem lateral fluida (20 px no celular, 32 px a partir de 768, 48 a partir de 1200, 64 a partir de 1440). As áreas do app usam 1120 px e, a partir de 1080 px, um índice de seções fixo de 208 px à esquerda. Texto longo fica em 720 px.
 
-O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é uma grade 5/7 a partir de 1000 px: título, frase, seletor e ação à esquerda, volume dentro de um painel à direita; no celular, seletor e volume dividem o mesmo painel e o botão vem logo depois. Cartões no app empilham com 24 px de intervalo.
+O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é a folha de contas: o título em Newsreader e uma frase (lado a lado em 7/5 a partir de 1000 px) sobre uma folha elevada na largura do conteúdo, com cabeçalho (título e contadores de adultos e crianças), quatro linhas (volume em miniatura, nome, regra escrita com os números da turma e total) e pé com a nota das regras e a ação. A 1440 × 900 a folha cabe inteira na primeira tela e a seção seguinte começa no ritmo de 96 px, sem espremer o respiro para aparecer na dobra. No celular a regra curta vai para baixo de cada total, a nota fica em duas linhas e o botão fecha a folha na primeira tela (390 × 844); com um planejamento em andamento, o atalho para continuar ocupa o lugar da nota. Na primeira visita, o aviso de métricas entra no fluxo logo abaixo da folha, nunca por cima dela. Cartões no app empilham com 24 px de intervalo.
 
 Telas são conferidas em 320, 390 e 1440 px sem rolagem horizontal; abaixo de 380 px os rótulos de botão quebram linha em vez de alargar a página. Conteúdo montado por script reserva a altura antes (etapas, palco do volume) para não empurrar o que já está na tela.
 
@@ -287,7 +288,7 @@ Híbrido e contido. Superfícies de trabalho (cartões do app, seções de conta
 
 ### Shadow Vocabulary
 - **Leve** (`box-shadow: 0 1px 2px rgba(36,33,30,0.06), 0 2px 8px rgba(36,33,30,0.04)`): cabeçalho do site rolado.
-- **Média** (`box-shadow: 0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)`): nota de resumo, prévias da home.
+- **Média** (`box-shadow: 0 4px 12px rgba(36,33,30,0.08), 0 12px 28px rgba(36,33,30,0.06)`): nota de resumo, folha de contas e prévias da home.
 - **Forte** (`box-shadow: 0 8px 24px rgba(36,33,30,0.12), 0 24px 48px rgba(36,33,30,0.08)`): diálogos, sobre um véu de rgba(23,22,20,0.48).
 
 ### Named Rules
@@ -297,7 +298,7 @@ Híbrido e contido. Superfícies de trabalho (cartões do app, seções de conta
 
 ## Shapes
 
-Cantos discretos e hierárquicos: 4 px em selos, fichas, caixas de seleção e números das etapas; 6 px em botões, campos, contadores e itens de navegação; 10 px em cartões, notas e alertas; 16 px no painel do herói e na borda superior do diálogo em folha no celular. A pílula (999 px) aparece só no interruptor e o círculo só no rádio e no indicador do interruptor. Divisórias são sempre de 1 px; trilhos de progresso têm 4 px com pontas de 2 px. Ícones são de traço, desenhados em SVG, sem ladrilho de fundo.
+Cantos discretos e hierárquicos: 4 px em selos, fichas, caixas de seleção e números das etapas; 6 px em botões, campos, contadores e itens de navegação; 10 px em cartões, notas e alertas; 16 px na folha de contas da home e na borda superior do diálogo em folha no celular. A pílula (999 px) aparece só no interruptor e o círculo só no rádio e no indicador do interruptor. Divisórias são sempre de 1 px; trilhos de progresso têm 4 px com pontas de 2 px. Ícones são de traço, desenhados em SVG, sem ladrilho de fundo.
 
 ## Components
 
@@ -315,9 +316,10 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 - **State:** neutro em fumaça, sucesso, atenção e erro (o selo "Pago" da lista de compras usa sucesso); fichas de restrição usam contorno de controle e texto principal.
 
 ### Cards / Containers
-- **Corner Style:** 10 px (cartão), 16 px (painel do herói).
-- **Background:** superfície elevada; painel do herói na superfície.
-- **Shadow Strategy:** cartões planos; nota de resumo com sombra média (ver Elevation & Depth).
+- **Corner Style:** 10 px (cartão), 16 px (folha de contas da home).
+- **Background:** superfície elevada.
+- **Shadow Strategy:** cartões planos; nota de resumo e folha de contas com sombra média (ver Elevation & Depth).
+- **Folha de contas (home):** linhas separadas por divisória de 1 px; nome do item em Newsreader, regra em Inter 13 a 15 px com os números da turma em tinta 600 tabular, total em Inter 600 tabular alinhado à direita (20 px no celular, 30 px no desktop).
 - **Border:** 1 px na cor da borda.
 - **Internal Padding:** fluido de 16 a 32 px no cartão, 24 px na nota; cabeçalho de cartão com ícone de traço de 22 px, título 1.375rem e selo à direita.
 
@@ -336,7 +338,7 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 Véu e contorno da cor do estado, ícone de traço de 18 px à esquerda na cor do estado, texto principal 0.9375rem, raio 10; entram com deslocamento de 4 px em 320 ms.
 
 ### Volume isométrico
-A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê.
+A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê. Na home ele aparece em miniatura (alvos de 32 × 52 px no celular, 40 × 52 px no tablet e 56 × 60 px no desktop, sem rótulos, porque o nome e o total estão na linha), um por linha da folha e todos na mesma escala: fixa até 20 kg/L, encolhe acima e, em turmas pequenas, cresce até o menor bloco ter 3 px, sem passar da altura do alvo; em qualquer turma a altura segue proporcional ao valor.
 
 ## Do's and Don'ts
 
