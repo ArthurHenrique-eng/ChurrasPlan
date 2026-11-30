@@ -7,10 +7,15 @@ on:
     branches: ["main", "Saas-ChurrasPlan"]
   schedule:
     - cron: "23 6 * * 2"
+  workflow_dispatch:
 
 permissions:
   contents: read
   security-events: write
+
+concurrency:
+  group: codeql-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:
