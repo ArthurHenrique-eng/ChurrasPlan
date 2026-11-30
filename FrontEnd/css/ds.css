@@ -2588,8 +2588,9 @@ body:has(#analytics-choice) {
     animation: none;
   }
 
+  /* Um botão por linha: lado a lado, os rótulos quebravam em duas linhas */
   .analytics-choice--inline button {
-    flex: 1 1 40%;
+    flex: 1 1 100%;
   }
 
   /* O id na regra de reserva pesa mais que a classe: repetir o id aqui */

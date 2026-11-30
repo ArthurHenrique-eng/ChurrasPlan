@@ -4,8 +4,15 @@
    destaca só pelo contorno em tinta e pela elevação, nunca por cor de fundo.
    Na página de parceiros, a oferta aparece dentro da lista de quem planeja. */
 
+/* Mesmo respiro do fim da página inicial: 80 px no celular, 96 px a partir de 1000 px */
 .commercial-main {
-  padding-bottom: var(--space-96);
+  padding-bottom: var(--space-80);
+}
+
+@media (min-width: 1000px) {
+  .commercial-main {
+    padding-bottom: var(--space-96);
+  }
 }
 
 /* O respiro do fim já vem do main; o rodapé não soma outro */
@@ -242,12 +249,16 @@
   white-space: normal;
 }
 
-/* As notas podem citar variáveis longas (STRIPE_PRICE_...) */
 .plano-nota {
   color: var(--texto-secundario);
   font-size: var(--fs-13);
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+
+/* Sem nada a acrescentar ao preço, a nota some (planos.js) */
+.plano-nota:empty {
+  display: none;
 }
 
 /* Premium: mesmo card, contorno em tinta e elevação */

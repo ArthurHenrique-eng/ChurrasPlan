@@ -155,11 +155,21 @@ function renderizarItens(itens) {
 
 function renderizarCustos(dados) {
     const temEstimativa = dados.custo_total_estimado != null;
-    const rotuloTotal = dados.estimativa_precos_completa ? "Custo da compra estimada" : "Subtotal com preços disponíveis";
-    const rotuloPessoa = dados.estimativa_precos_completa ? "Custo por pessoa" : "Custo por pessoa (parcial)";
-    const custoPessoa = dados.custo_por_pessoa != null ? formatarMoeda(dados.custo_por_pessoa) : "sem preços cadastrados";
+    const rotuloTotal = dados.estimativa_precos_completa ? "Total estimado" : "Subtotal com preços disponíveis";
     const total = temEstimativa ? formatarMoeda(dados.custo_total_estimado) : "sem preços cadastrados";
-    document.getElementById("bloco-custos").innerHTML = `<div class="custos-linha"><span>${rotuloTotal}</span><span>${total}</span></div><div class="custos-linha total"><span>${rotuloPessoa}</span><span>${custoPessoa}</span></div>`;
+    // Quanto vai em cada categoria, na ordem da tabela de itens. O custo por
+    // pessoa fica só no resumo do topo, para o mesmo número não aparecer duas vezes.
+    const porCategoria = {};
+    (dados.itens || []).forEach((item) => {
+        const soma = (porCategoria[item.categoria] ||= { valor: 0, comPreco: 0, semPreco: 0 });
+        if (item.subtotal_estimado != null) { soma.valor += Number(item.subtotal_estimado); soma.comPreco += 1; }
+        else soma.semPreco += 1;
+    });
+    const linhas = Object.entries(porCategoria).map(([categoria, soma]) => {
+        const nome = escaparHTML(NOMES_CATEGORIA[categoria] || categoria) + (soma.comPreco && soma.semPreco ? " (parcial)" : "");
+        return `<div class="custos-linha"><span>${nome}</span><span>${soma.comPreco ? formatarMoeda(soma.valor) : "sem preço"}</span></div>`;
+    }).join("");
+    document.getElementById("bloco-custos").innerHTML = `${linhas}<div class="custos-linha total"><span>${rotuloTotal}</span><span>${total}</span></div>`;
     const avisoEl = document.getElementById("mensagem-precos");
     dados.aviso_precos ? mostrarMensagem(avisoEl, dados.aviso_precos, "aviso") : mostrarMensagem(avisoEl, null);
 }
@@ -287,12 +297,12 @@ async function obterResultado(estado) {
 
 function obterBaseDivisao(dados) {
     if (listaComprasAtual?.valor_pago_completo) {
-        return { valor: Number(listaComprasAtual.total_pago), rotulo: "valor real registrado" };
+        return { valor: Number(listaComprasAtual.total_pago), rotulo: "o valor real registrado" };
     }
     if (dados.custo_total_estimado != null) {
         return {
             valor: Number(dados.custo_total_estimado),
-            rotulo: dados.estimativa_precos_completa ? "estimativa completa" : "subtotal estimado (parcial)",
+            rotulo: dados.estimativa_precos_completa ? "a estimativa completa" : "o subtotal estimado (parcial)",
         };
     }
     return { valor: null, rotulo: "sem preços cadastrados" };
@@ -306,8 +316,13 @@ function atualizarValorDivisao(dados) {
     input.value = n;
     const base = obterBaseDivisao(dados);
     document.getElementById("divisao-valor").textContent = base.valor == null ? "indisponível" : formatarMoeda(base.valor / n);
+    // Quem paga pode ser menos gente do que quem come: o texto diz entre quantas
+    // das pessoas a conta foi dividida, para não confundir com o custo por pessoa.
     const baseEl = document.getElementById("divisao-base");
-    if (baseEl) baseEl.textContent = base.rotulo;
+    if (baseEl) {
+        const entre = n >= total ? `as ${total} pessoas` : `${n} das ${total} pessoas`;
+        baseEl.textContent = base.valor == null ? base.rotulo : `Dividido entre ${entre}, sobre ${base.rotulo}.`;
+    }
 }
 
 async function configurarDivisao(dados) {
