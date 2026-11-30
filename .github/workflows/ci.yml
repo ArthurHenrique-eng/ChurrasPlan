@@ -2,17 +2,24 @@ name: ChurrasPlan CI
 
 on:
   push:
-    branches: ["main", "master", "develop", "Saas-ChurrasPlan"]
+    branches: ["main", "Saas-ChurrasPlan"]
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Um novo push no mesmo PR cancela a execução anterior; pushes na main e na
+# Saas-ChurrasPlan sempre terminam, para cada commit integrado ter resultado.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   backend-unit:
     name: Backend unit/integration (SQLite)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: BackEnd/Python
@@ -25,7 +32,12 @@ jobs:
           cache-dependency-path: BackEnd/Python/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: python -m compileall -q .
-      - run: pytest -q tests
+      - name: Python lint (erros reais - sintaxe, nomes indefinidos)
+        run: |
+          pip install ruff==0.16.9
+          ruff check --select E9,F63,F7,F82 --output-format github . ../../scripts ../../e2e
+      - name: Unit, integration and API contract tests
+        run: pytest -q tests
       - name: Validate deterministic SEO generation
         run: python ../../scripts/build_seo.py --base-url https://churrasplan.example.com
       - name: ORM x schema.sql parity
@@ -36,6 +48,7 @@ jobs:
   postgres-real:
     name: PostgreSQL real + Alembic
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:18
@@ -88,6 +101,7 @@ jobs:
   mysql-real:
     name: MySQL 8 real + Alembic (compatibilidade)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       mysql:
         image: mysql:8.4
@@ -137,6 +151,7 @@ jobs:
   frontend-static:
     name: Frontend static checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -171,6 +186,7 @@ jobs:
   security-static:
     name: Security audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
@@ -179,14 +195,17 @@ jobs:
           cache: pip
           cache-dependency-path: BackEnd/Python/requirements.txt
       - run: pip install -r BackEnd/Python/requirements.txt pip-audit bandit
-      - name: Dependency vulnerabilities
-        run: pip-audit -r BackEnd/Python/requirements.txt
+      - name: Dependency vulnerabilities (runtime and test tooling)
+        run: |
+          pip-audit -r BackEnd/Python/requirements.txt
+          pip-audit -r BackEnd/Python/requirements-dev.txt
       - name: Static Python security scan
         run: bandit -q -r BackEnd/Python -x BackEnd/Python/tests,BackEnd/Python/tests_banco_real -lll
 
   docker-build:
     name: Docker configuration and images
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       APP_DOMAIN: churrasplan.example.com
       TLS_EMAIL: devnull@example.com
@@ -222,6 +241,7 @@ jobs:
   e2e:
     name: E2E Chromium + PostgreSQL
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     needs: [backend-unit, postgres-real, mysql-real, frontend-static, security-static, docker-build]
     services:
       postgres:
@@ -275,3 +295,20 @@ jobs:
           path: |
             /tmp/churrasplan-api.log
             /tmp/churrasplan-web.log
+
+  # Check único para o ruleset da main: passa só quando todos os jobs acima
+  # passaram. Assim a regra não precisa listar cada job, e um job novo entra
+  # na exigência ao ser adicionado aqui.
+  ci-ok:
+    name: CI ok
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [backend-unit, postgres-real, mysql-real, frontend-static, security-static, docker-build, e2e]
+    steps:
+      - name: Todos os jobs obrigatórios passaram
+        env:
+          RESULTADOS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTADOS"
+          echo "$RESULTADOS" | python3 -c "import json,sys; r=json.load(sys.stdin); sys.exit(0 if r and all(x == 'success' for x in r) else 1)"
