@@ -312,7 +312,7 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 
 ### Chips
 - **Style:** selos de 24 px com contorno na cor do estado e texto da mesma cor, fundo transparente, caption 0.75rem.
-- **State:** neutro em fumaça, sucesso, atenção, erro e marca; fichas de restrição usam contorno de controle e texto principal.
+- **State:** neutro em fumaça, sucesso, atenção e erro (o selo "Pago" da lista de compras usa sucesso); fichas de restrição usam contorno de controle e texto principal.
 
 ### Cards / Containers
 - **Corner Style:** 10 px (cartão), 16 px (painel do herói).

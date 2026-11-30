@@ -21,7 +21,7 @@ Momento memorável: as quantidades do churrasco aparecem como volumes isométric
 
 THESIS: O churrasco medido em volume. A home mostra quanto pesa e ocupa a compra de N pessoas, em blocos isométricos rotulados que mudam com a entrada. Recusa a hero de foto de picanha com formulário ao lado, três cards de benefício e depoimentos.
 
-OWN-WORLD: Padrão 3d fixado pelo Arthur: fundo neutro quente #F8F5F0 (escuro #171614), superfícies #FFFDF9 e #FFFFFF, acento terracota #A64B32 só em ação, link, seleção, foco e pequenos selos de atenção. Newsreader nos títulos, Inter na interface e nos números tabulares. Controles com raio 6, cards 10, contêineres 16, sombras macias em duas camadas no tema claro (no escuro, a profundidade vem sobretudo da superfície elevada e do contorno de 1 px), divisórias de 1 px. Assinatura: volumes isométricos em acento, tinta e superfície sobre uma linha de base.
+OWN-WORLD: Padrão 3d fixado pelo Arthur: fundo neutro quente #F8F5F0 (escuro #171614), superfícies #FFFDF9 e #FFFFFF, acento terracota #A64B32 só em ação, link, seleção e foco ("Reserve `marca-acento` para ações primárias, links, indicadores selecionados e pequenos pontos de foco", README do Padrão 3d). Newsreader nos títulos, Inter na interface e nos números tabulares. Controles com raio 6, cards 10, contêineres 16, sombras macias em duas camadas no tema claro (no escuro, a profundidade vem sobretudo da superfície elevada e do contorno de 1 px), divisórias de 1 px. Assinatura: volumes isométricos em acento, tinta e superfície sobre uma linha de base.
 
 STORY: O visitante vê o tamanho real da compra, acredita porque os números respondem ao que ele digita e começa o plano completo.
 

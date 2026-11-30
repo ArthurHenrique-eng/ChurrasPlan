@@ -1946,9 +1946,10 @@ details[open]::details-content {
   color: var(--erro);
 }
 
-.paid-tag,
-.badge--brand {
-  color: var(--marca-acento);
+/* "Pago: R$ …" na lista de compras é estado concluído: cor de sucesso, como
+   os outros selos (o Badge do Padrão 3d só tem cores semânticas) */
+.paid-tag {
+  color: var(--sucesso);
 }
 
 .restriction-chips {
