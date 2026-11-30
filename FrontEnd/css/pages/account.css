@@ -786,7 +786,10 @@
   gap: var(--s-3);
 }
 
+/* A partir de 860 px o lembrete divide a largura com a indicação: os dois
+   campos ficam um embaixo do outro para a data e a hora caberem inteiras. */
 #lembrete-form .grade-campos {
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3) var(--s-4);
 }
 
