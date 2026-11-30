@@ -7,7 +7,7 @@ from database.connection import get_db
 from models import CredencialMFA, RecuperacaoMFA, Usuario
 from services.auth import usuario_atual, usuario_atual_com_csrf, verificar_senha, _buscar_sessao, agora
 from services.criptografia import cifrar
-from services.mfa import consumir_codigo, gerar_recuperacao
+from services.mfa import consumir_codigo, gerar_recuperacao, mfa_pendente
 from services.seguranca import registrar_auditoria, verificar_limite, registrar_evento
 
 router = APIRouter(prefix="/api/auth/mfa", tags=["MFA"])
@@ -33,6 +33,8 @@ def status_mfa(usuario: Usuario = Depends(usuario_atual), db: Session = Depends(
     return {"ativo": bool(credencial and credencial.ativo),
             "obrigatorio": usuario.papel == "admin" and settings.MFA_REQUIRED_ADMIN,
             "verificado_em": sessao.mfa_verificado_em,
+            # True enquanto as rotas protegidas responderem MFA_NECESSARIO.
+            "verificacao_pendente": mfa_pendente(db, sessao),
             "codigos_restantes": db.query(RecuperacaoMFA).filter_by(usuario_id=usuario.id, usado_em=None).count()}
 
 

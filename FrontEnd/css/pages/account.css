@@ -770,13 +770,16 @@
   font-size: var(--fs-14);
 }
 
-#indicacao-aviso {
+#indicacao-aviso,
+#lembrete-aviso {
+  margin: 0;
   color: var(--text-2);
   font-size: var(--fs-14);
   overflow-wrap: anywhere;
 }
 
 #indicacao-aviso:empty,
+#lembrete-aviso:empty,
 #lembretes-lista:empty {
   display: none;
 }
@@ -888,14 +891,29 @@
   background: var(--borda-controle);
 }
 
-.mfa-card:has(#mfa-configurar[hidden]) .mfa-status {
+/* Estado definido por js/seguranca.js a partir de /api/auth/mfa/status. */
+.mfa-status--ok {
   background: var(--sucesso-veu);
   color: var(--sucesso);
 }
 
-.mfa-card:has(#mfa-configurar[hidden]) .mfa-status::before {
+.mfa-status--ok::before {
   background: var(--sucesso);
   box-shadow: 0 0 0 3px var(--sucesso-veu);
+}
+
+.mfa-status--pendente {
+  background: var(--atencao-veu);
+  color: var(--atencao);
+}
+
+.mfa-status--pendente::before {
+  background: var(--atencao);
+  box-shadow: 0 0 0 3px var(--atencao-veu);
+}
+
+.mfa-contexto {
+  margin: var(--s-4) 0 0;
 }
 
 .mfa-step {

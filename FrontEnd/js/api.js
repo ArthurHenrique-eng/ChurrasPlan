@@ -89,7 +89,8 @@ function aguardarApiDisponivel() {
 
 async function requisitarUmaVez(caminho, opcoes = {}) {
     const controller = new AbortController();
-    const { headers: headersInformados = {}, signal: sinalExterno, ...restante } = opcoes;
+    // comoArquivo: devolve o corpo como Blob (PDF/CSV); erros continuam vindo em JSON.
+    const { headers: headersInformados = {}, signal: sinalExterno, comoArquivo = false, ...restante } = opcoes;
     const timer = window.setTimeout(() => controller.abort(), TEMPO_LIMITE_API_MS);
     const metodo = String(restante.method || "GET").toUpperCase();
 
@@ -99,7 +100,7 @@ async function requisitarUmaVez(caminho, opcoes = {}) {
     }
 
     const headers = {
-        Accept: "application/json",
+        Accept: comoArquivo ? "*/*" : "application/json",
         ...(restante.body != null ? { "Content-Type": "application/json" } : {}),
         ...headersInformados,
     };
@@ -115,6 +116,11 @@ async function requisitarUmaVez(caminho, opcoes = {}) {
             credentials: "include",
             signal: controller.signal,
         });
+
+        if (comoArquivo && resposta.ok) {
+            apiRespondeuEm = Date.now();
+            return await resposta.blob();
+        }
 
         let corpo = null;
         try { corpo = await resposta.json(); } catch { /* resposta sem JSON */ }
@@ -197,6 +203,9 @@ const ChurrasPlanAPI = {
     meusChurrascos(opcoes = {}) { return requisitar("/api/churrascos/meus", opcoes); },
     meusBeneficios(opcoes = {}) { return requisitar("/api/planos/meus-beneficios", opcoes); },
     analiseCustosPremium(id, opcoes = {}) { return requisitar(`/api/churrascos/${id}/analise-custos`, opcoes); },
+    exportarPlanejamento(id, formato, opcoes = {}) {
+        return requisitar(`/api/churrascos/${id}/exportar${queryString({ formato })}`, { ...opcoes, comoArquivo: true });
+    },
     comparacaoAvancadaPremium(id, opcoes = {}) {
         return requisitar(`/api/onde-comprar/churrasco/${id}/comparacao-avancada`, {
             ...opcoes, method: "POST", body: JSON.stringify({ modo: "equilibrio" }),

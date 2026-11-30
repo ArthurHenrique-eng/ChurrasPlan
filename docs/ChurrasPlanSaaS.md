@@ -475,7 +475,7 @@ Estes documentos foram retirados da pasta ativa, mas **não foram perdidos**: os
 
 ### 19.2 Contratos novos e comportamento
 
-MFA: `GET /api/auth/mfa/status`; `POST /configurar` (senha), `/ativar` (TOTP), `/verificar` (TOTP/recuperação), `/substituir` (senha+segundo fator), `/revogar` (não permitido ao admin quando MFA é obrigatório). As mutações exigem CSRF. As demais APIs falham com `MFA_NECESSARIO` antes da verificação. A UI guia o usuário para `seguranca.html`, inclusive no login privilegiado.
+MFA: `GET /api/auth/mfa/status`; `POST /configurar` (senha), `/ativar` (TOTP), `/verificar` (TOTP/recuperação), `/substituir` (senha+segundo fator), `/revogar` (não permitido ao admin quando MFA é obrigatório). As mutações exigem CSRF. As demais APIs falham com `MFA_NECESSARIO` antes da verificação. A UI guia o usuário para `seguranca.html`, inclusive no login privilegiado. O status devolve `verificacao_pendente` (mesma regra de `services/mfa.py::mfa_pendente` que gera o `MFA_NECESSARIO`); a página de Segurança usa esse campo para explicar o bloqueio e qual página será reaberta depois da verificação.
 
 Growth: `POST /api/growth/leads` retorna resposta genérica; honeypot e limites não expõem existência de contato. `POST /api/growth/eventos` aceita somente eventos públicos allowlisted e consentimento explícito. `POST /indicacoes` fornece link de aquisição sem dados privados de eventos. `GET/PATCH /api/admin/growth/leads`, `/dashboard`, `POST /custos` exigem admin e MFA quando aplicável.
 
@@ -765,3 +765,20 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 - Decisão de produto: a divisão de despesas do resultado começa em 2 pagantes mesmo num churrasco de 14 (`resultado.js`, `Math.min(total, dados.dividir_entre || 2)`), porque o E2E fixa o valor inicial 2 (2 → 3 depois de um clique). A tela já deixa claro que é o valor por pagante; começar no total de convidados fica para o Arthur decidir.
 - `verificar-email.html` mantém o título "Verificando..." depois de um erro; convém trocar o título junto com a mensagem. Situação anterior a esta revisão.
 - As pendências de 20.6 (Política de Privacidade, nomes `STRIPE_PRICE_*` em `planos.js`, `apk upgrade` no Dockerfile, canônicos `localhost:8080` com `noindex`) continuam abertas.
+
+## 22. Correções dos botões da área de conta (28/11/2026)
+
+**Problema relatado:** em produção, depois da migração para o Neon, os botões da conta (Minha conta, Profissional, Abrir, planos) levavam sempre para Segurança. Os logs do Render mostraram `/api/auth/me` 200 e todas as outras rotas da conta 403, o padrão de `MFA_NECESSARIO`: conta de administrador sem segundo fator confirmado na sessão. A exigência (`MFA_REQUIRED_ADMIN=true` em produção, validada na inicialização) foi mantida; o que faltava era a página explicar o bloqueio.
+
+**O que mudou:**
+- `GET /api/auth/mfa/status` ganhou `verificacao_pendente` (campo novo; os demais não mudaram). `exigir_mfa` e o status usam a mesma função `mfa_pendente`.
+- `seguranca.html`/`seguranca.js`: o status diz o que fazer ("Sua conta é de administrador…" ou "Digite o código do seu aplicativo autenticador para continuar."), fica em âmbar enquanto houver pendência e verde só com a sessão verificada (classes `.mfa-status--pendente`/`--ok`, com os tokens `--atencao`/`--sucesso` do Padrão 3d, no lugar do `:has(#mfa-configurar[hidden])`). Quando a pessoa chega por redirecionamento (`?next=`), o aviso `#mfa-contexto` diz qual página será reaberta. "Voltar para minha conta" fica oculto enquanto a verificação estiver pendente, porque levava de volta para Segurança.
+- `minha-conta.js`: "Cancelar" e "×" do diálogo de exclusão de conta ganharam `formnovalidate`; antes, os campos obrigatórios impediam o fechamento (só Esc fechava).
+- `conta-retencao.js`: o lembrete tem aviso próprio (`#lembrete-aviso`); antes, "Lembrete agendado" e os erros apareciam no quadro "Indicar o ChurrasPlan". Sem planejamento salvo, o seletor e "Agendar lembrete" ficam desabilitados com a instrução.
+- `b2c-fase1.js`: "Exportar PDF/CSV" baixa por `ChurrasPlanAPI.exportarPlanejamento` (respeita `API_BASE_URL`; erro aparece na página em vez de navegar para JSON cru). `requisitar` aceita `comoArquivo: true` e devolve `Blob`. O download usa `baixarArquivo` (`script.js`), também usado por "Exportar meus dados".
+
+**Comprovação (local, SQLite + Chromium, antes do Padrão 3d; refeita depois do merge com a `main` em 30/11/2026):** `pytest tests` 225 aprovados (2 testes novos de `verificacao_pendente`); checks do job Frontend static checks aprovados; roteiro no navegador: admin sem 2FA redirecionado com aviso, ativação e retorno a Minha conta, novo login com código de recuperação e retorno a Profissional, conta comum sem aviso, diálogo de exclusão, lembrete com e sem planejamento, exportações (PDF/CSV com resposta simulada e 403 real).
+
+**Depois do card de segundo fator (PR #59, 30/11/2026):** o código da sessão passou a ser pedido no card por cima da página, sem redirecionar para Segurança. O aviso `#mfa-contexto` ficou só no caminho que ainda chega com `?next=`: administrador sem autenticador que tocou em "Ativar agora". O texto diz para cadastrar o autenticador abaixo e que, depois de guardar os códigos de recuperação, a pessoa volta para a página de origem ("Guardei os códigos. Continuar").
+
+**Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.

@@ -56,6 +56,36 @@ def test_admin_exige_mfa_e_recuperacao_nao_pode_ser_reutilizada(client,monkeypat
     assert client.post('/api/auth/mfa/revogar',json={'senha':'SenhaMfaTeste123','codigo':codigos[1]},headers=csrf(client)).status_code==409
 
 
+def test_status_mfa_informa_verificacao_pendente_igual_ao_bloqueio(client,monkeypatch):
+    # A página de Segurança usa este campo para explicar por que a conta
+    # foi redirecionada; ele precisa acompanhar exatamente o MFA_NECESSARIO.
+    monkeypatch.setattr(settings,'MFA_REQUIRED_ADMIN',True)
+    with db_atual() as db:
+        db.add(Usuario(nome='Admin Status',email='mfa-status@example.com',senha_hash=hash_senha('SenhaMfaTeste123'),papel='admin'));db.commit()
+    client.post('/api/auth/login',json={'email':'mfa-status@example.com','senha':'SenhaMfaTeste123'})
+    status=client.get('/api/auth/mfa/status').json()
+    assert (status['obrigatorio'],status['ativo'],status['verificacao_pendente'])==(True,False,True)
+    assert client.get('/api/churrascos/meus').json()['detail']['codigo']=='MFA_NECESSARIO'
+    segredo=client.post('/api/auth/mfa/configurar',json={'senha':'SenhaMfaTeste123'},headers=csrf(client)).json()['segredo']
+    codigos=client.post('/api/auth/mfa/ativar',json={'codigo':pyotp.TOTP(segredo).now()},headers=csrf(client)).json()['codigos_recuperacao']
+    assert client.get('/api/auth/mfa/status').json()['verificacao_pendente'] is False
+    assert client.get('/api/churrascos/meus').status_code==200
+    client.post('/api/auth/logout',headers=csrf(client))
+    client.post('/api/auth/login',json={'email':'mfa-status@example.com','senha':'SenhaMfaTeste123'})
+    status=client.get('/api/auth/mfa/status').json()
+    assert (status['ativo'],status['verificacao_pendente'])==(True,True)
+    assert client.get('/api/churrascos/meus').status_code==403
+    assert client.post('/api/auth/mfa/verificar',json={'codigo':codigos[0]},headers=csrf(client)).status_code==200
+    assert client.get('/api/auth/mfa/status').json()['verificacao_pendente'] is False
+    assert client.get('/api/churrascos/meus').status_code==200
+
+
+def test_status_mfa_conta_comum_sem_mfa_nao_fica_pendente(client):
+    cadastro_login(client,'mfa-comum@example.com')
+    status=client.get('/api/auth/mfa/status').json()
+    assert (status['obrigatorio'],status['ativo'],status['verificacao_pendente'])==(False,False,False)
+
+
 def test_totp_replay_na_ativacao_e_segundo_login(client):
     cadastro_login(client,'totp@example.com');h=csrf(client)
     segredo=client.post('/api/auth/mfa/configurar',json={'senha':'SenhaForte123'},headers=h)

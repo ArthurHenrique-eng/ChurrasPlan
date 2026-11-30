@@ -1,9 +1,36 @@
 let mfaAtivo = false;
+// Nome das páginas que mandam para cá com ?next= ("Ativar agora" no card de
+// segundo fator, para administrador sem autenticador). Outras páginas aparecem
+// como "a página que você abriu".
+const PAGINAS_PROTEGIDAS = {
+    'minha-conta.html': 'Minha conta', 'profissional.html': 'Profissional', 'admin.html': 'Administração',
+    'parceiro.html': 'a área do parceiro', 'operacao.html': 'Operação',
+};
 function mfaMensagem(texto) { document.getElementById('saas-msg').textContent = texto; }
 function mfaDestino() { return ChurrasPlanAuth.destinoSeguro(new URLSearchParams(location.search).get('next'), 'minha-conta.html'); }
+function mfaVeioDeRedirecionamento() { return new URLSearchParams(location.search).has('next'); }
+function textoStatusMFA(status) {
+    if (status.verificacao_pendente && status.ativo) return 'Digite o código do seu aplicativo autenticador para continuar.';
+    if (status.verificacao_pendente) return 'Sua conta é de administrador. Para usar a área logada, ative a verificação em duas etapas.';
+    if (status.ativo) return `Proteção ativa. ${status.codigos_restantes} códigos de recuperação disponíveis.`;
+    return 'Ative a proteção para sua conta.';
+}
 async function carregarMFA() {
     const status = await requisitar('/api/auth/mfa/status'); mfaAtivo = status.ativo;
-    document.getElementById('mfa-status').textContent = status.ativo ? `Proteção ativa. ${status.codigos_restantes} códigos de recuperação disponíveis.` : (status.obrigatorio ? 'Ative o segundo fator para acessar as funções administrativas.' : 'Ative a proteção para sua conta.');
+    const pendente = status.verificacao_pendente === true;
+    const elStatus = document.getElementById('mfa-status');
+    elStatus.textContent = textoStatusMFA(status);
+    elStatus.classList.toggle('mfa-status--pendente', pendente);
+    elStatus.classList.toggle('mfa-status--ok', status.ativo && !pendente);
+    // Administrador sem autenticador chega aqui pelo card de segundo fator:
+    // o aviso diz qual página será reaberta depois do cadastro. Com autenticador,
+    // o código é pedido no card por cima da página, e este aviso não aparece.
+    const contexto = document.getElementById('mfa-contexto');
+    const destino = PAGINAS_PROTEGIDAS[mfaDestino().split(/[?#]/)[0]] || 'a página que você abriu';
+    contexto.textContent = `Para abrir ${destino}, cadastre o autenticador abaixo. Depois de guardar os códigos de recuperação, você volta para lá.`;
+    contexto.hidden = !(pendente && !status.ativo && mfaVeioDeRedirecionamento());
+    // Enquanto a verificação estiver pendente, "Minha conta" traria a pessoa de volta para cá.
+    document.getElementById('seguranca-voltar').hidden = pendente;
     document.getElementById('mfa-configurar').hidden = status.ativo;
     document.getElementById('mfa-revogar').hidden = !status.ativo;
     // O código desta sessão é pedido no card por cima da página, como nas outras
