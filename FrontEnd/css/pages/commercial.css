@@ -8,6 +8,11 @@
   padding-bottom: var(--space-96);
 }
 
+/* O respiro do fim já vem do main; o rodapé não soma outro */
+.commercial-main + .site-footer {
+  margin-top: 0;
+}
+
 /* A marca do cabeçalho de planos mantém o texto "ChurrasPlan" para leitores
    de tela e testes (o logotipo é decorativo dentro do link rotulado). */
 .planos-brand-name {

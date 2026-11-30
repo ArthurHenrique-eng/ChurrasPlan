@@ -2578,6 +2578,26 @@ body:has(#analytics-choice) {
   padding-bottom: 248px;
 }
 
+/* No celular, dentro do lugar reservado pela página (data-consent-slot):
+   no fluxo, sem cobrir a ação principal e sem animação de entrada */
+@media (max-width: 599px) {
+  .analytics-choice--inline {
+    position: static;
+    max-width: none;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .analytics-choice--inline button {
+    flex: 1 1 40%;
+  }
+
+  /* O id na regra de reserva pesa mais que a classe: repetir o id aqui */
+  body:has(#analytics-choice.analytics-choice--inline) {
+    padding-bottom: 0;
+  }
+}
+
 @media (min-width: 640px) {
   body:has(#analytics-choice) {
     padding-bottom: 152px;
@@ -2591,13 +2611,14 @@ body:has(#analytics-choice) {
   }
 }
 
-/* Instalação do app (js/pwa.js) */
+/* Instalação do app (js/pwa.js): botão no rodapé, no fluxo da página, para
+   nunca cobrir o CTA nem a barra fixa do planejamento no celular. */
 .pwa-install {
-  position: fixed;
-  right: var(--space-16);
-  bottom: calc(var(--space-16) + env(safe-area-inset-bottom, 0px));
-  z-index: 55;
-  box-shadow: var(--sombra-2);
+  margin-top: var(--space-24);
+}
+
+.app-footer-mini .pwa-install {
+  margin-top: 0;
 }
 
 .connection-status {
@@ -2901,15 +2922,17 @@ body:has(#analytics-choice) {
 /* Volumes isométricos (js/volume.js) -------------------------------------
    Assinatura do Padrão 3d no ChurrasPlan: cada quantidade vira um bloco
    cuja altura é proporcional ao número (kg ou litros), na cor do próprio
-   material: carne no acento, bebidas em azul, carvão em tinta e gelo quase
-   branco. Luz vinda da esquerda: topo mais claro, face direita mais escura.
+   material: carne no acento, carvão em tinta e gelo na superfície; bebidas
+   usam o azul de --informacao, uma adaptação para o líquido ser reconhecido
+   de relance (o Padrão 3d não tem cor de material para água).
+   Todas derivam dos tokens da paleta. Luz vinda da esquerda: topo mais claro, face direita mais escura.
    Com script, o palco reserva a altura antes do desenho, então nada é
    empurrado; sem script, a lista .volume__fallback mostra os números. */
 .volume {
   --volume-carne: var(--marca-acento);
   --volume-bebidas: var(--informacao);
-  --volume-carvao: #4d4743;
-  --volume-gelo: color-mix(in oklab, var(--informacao) 9%, #ffffff);
+  --volume-carvao: color-mix(in oklab, var(--texto-principal) 35%, var(--texto-secundario));
+  --volume-gelo: color-mix(in oklab, var(--informacao) 9%, var(--superficie-elevada));
   --volume-traco: var(--superficie);
   --volume-sombra: rgba(36, 33, 30, 0.09);
   container-type: inline-size;
@@ -2918,8 +2941,8 @@ body:has(#analytics-choice) {
 
 @media (prefers-color-scheme: dark) {
   .volume {
-    --volume-carvao: #645c56;
-    --volume-gelo: #cad3d7;
+    --volume-carvao: color-mix(in oklab, var(--borda-controle) 50%, var(--borda));
+    --volume-gelo: color-mix(in oklab, var(--informacao) 40%, var(--texto-principal));
     --volume-sombra: rgba(0, 0, 0, 0.42);
   }
 }

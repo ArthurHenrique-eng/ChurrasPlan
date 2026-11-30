@@ -35,9 +35,13 @@
             } else if (catalogoFalhou[publico]) {
                 nota.textContent = erroCatalogo[publico] || "Falha ao validar os preços Stripe Test. Consulte os logs da API.";
             } else {
+                // Para quem visita, uma frase pública; o detalhe de configuração fica no console
                 nota.textContent = periodicidade() === "anual"
-                    ? "Preço anual ainda não homologado. Configure a Price ID e STRIPE_EXPECTED_*_YEARLY_CENTS no backend."
-                    : "Configuração pendente no backend: confira " + variaveisPreco[plano][periodicidade()] + " no .env.";
+                    ? "Plano anual indisponível no momento."
+                    : "Assinatura indisponível no momento.";
+                console.warn(periodicidade() === "anual"
+                    ? "Preço anual sem Price ID ou STRIPE_EXPECTED_*_YEARLY_CENTS no backend: " + plano
+                    : "Preço sem configuração no backend: confira " + variaveisPreco[plano][periodicidade()] + " no .env.");
             }
         }
     }

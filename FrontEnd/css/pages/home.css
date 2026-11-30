@@ -146,6 +146,21 @@
   font-size: var(--fs-13);
 }
 
+/* Lugar do aviso de métricas no celular (js/analytics.js), logo abaixo da ação */
+.hero-consentimento {
+  grid-column: 1 / -1;
+  margin-top: var(--space-24);
+}
+
+.hero-consentimento:empty {
+  display: none;
+}
+
+/* A última seção já tem o respiro de baixo; o rodapé não soma outro */
+.home-main + .site-footer {
+  margin-top: 0;
+}
+
 /* No celular o botão precisa caber na primeira tela, logo abaixo do diagrama */
 @media (max-width: 599px) {
   .hero-acoes {
@@ -663,19 +678,19 @@
   border-radius: var(--raio-pequeno);
 }
 
-.audience-card__who {
-  color: var(--texto-secundario);
-  font-size: var(--fs-14);
-  font-weight: 500;
-}
-
-.audience-card strong {
-  max-width: 26ch;
+.audience-card__titulo {
   font-family: var(--font-display);
   font-size: var(--tipo-h3);
   font-weight: 600;
   line-height: var(--lh-h3);
-  text-wrap: balance;
+}
+
+.audience-card__texto {
+  max-width: 44ch;
+  color: var(--texto-secundario);
+  font-size: var(--tipo-corpo);
+  line-height: var(--lh-corpo);
+  text-wrap: pretty;
 }
 
 .audience-card__link {

@@ -693,6 +693,15 @@ QA adicional do painel do fundador: quatro funis e retenção renderizados em 14
 - Unidades em litro aparecem como "L" na tabela, na lista de compras e nas bebidas (`bebidas.js`).
 - A linha abaixo do título e os selos de restrição usam singular e plural de verdade ("1 adulto", "12 adultos", "2 vegetarianos") no lugar de "adulto(s)".
 - O campo com o link do convite ganhou `aria-label` ("Link do convite para os convidados"); antes não tinha nome acessível.
+- Em tela grande (a partir de 1000 px), "Pessoas" e "Custo por pessoa" formam um único painel alinhado ao topo do diagrama.
+
+**Ajustes da revisão final de acabamento:**
+- Aviso de métricas (`analytics.js`): no celular (até 599 px), a página inicial reserva um lugar no fluxo logo abaixo do botão "Planejar para N pessoas" (`[data-consent-slot]`), e o aviso entra ali em vez de flutuar sobre a primeira tela. Nas outras páginas e em telas maiores, continua fixo na parte de baixo da tela.
+- Botão "Instalar ChurrasPlan" (`pwa.js`): sai do canto da tela e vai para o rodapé (coluna da marca nas páginas públicas, rodapé curto nas áreas de app), como botão secundário. Flutuando, cobria o botão principal da página inicial no celular e a barra fixa "Continuar" do planejamento.
+- Cards "Para negócios" da página inicial: título e texto no lugar do rótulo pequeno.
+- `planos.js`: sem preço do Stripe configurado, a página mostra "Assinatura indisponível no momento." ou "Plano anual indisponível no momento."; o detalhe de configuração vai só para o console.
+- Página inicial e parceiros terminam a última seção direto no rodapé, sem espaço extra. O título principal de parceiros usa o tamanho h1 do sistema, com até 20 caracteres por linha.
+- Diagrama: carvão e gelo usam cores derivadas dos tokens (`--volume-carvao`, `--volume-gelo`) nos dois temas.
 
 **Outras mudanças de JavaScript:**
 - `index.js`: "Continuar planejamento" só pula a etapa 1 quando o rascunho já tem tipo de evento, porque a página inicial pode gravar só a quantidade de convidados.
@@ -723,13 +732,16 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 - Ids, `name`, atributos `data-*` e a ordem dos scripts comparados com a `main` em todas as páginas por script: só os `demo-*` da página inicial saíram.
 - API e banco locais (PostgreSQL 16) com uma conta criada só para a verificação: fluxo completo do planejador até o resultado, com água, refrigerante, cerveja e gelo; painel de convite; minha conta, preferências, segurança, onde comprar, profissional, parceiro e, com papel de administrador nesse banco local, admin e operação. Capturas em 390 e 1440 px nos temas claro e escuro, sem erro de JavaScript.
 - Acessibilidade: axe-core 4.10 (WCAG 2.0/2.1/2.2 A e AA) em 15 páginas públicas, nas quatro etapas do planejador com o resultado e em 9 telas logadas (resultado com convite, minha conta, preferências, segurança, onde comprar, profissional, parceiro, admin e operação), a 1440 e 390 px, nos temas claro e escuro: nenhuma violação depois das correções. O axe não mede estados de hover; o contraste do botão discreto (`.btn--ghost`) no hover do tema escuro foi corrigido à parte (acento sobre o véu do acento dava 3,8:1; agora `--marca-acento-forte`, 5,1:1).
-- Primeira tela da página inicial (`impeccable first-viewport`, 390×844 e 1440×900): o diagrama aparece inteiro e o botão "Planejar para N pessoas" cabe na primeira tela nos dois tamanhos. Em telas mais baixas, como 375×667, o botão fica logo abaixo da dobra.
+- Primeira tela da página inicial (`impeccable first-viewport`, 390×844 e 1440×900): o diagrama aparece inteiro e o botão "Planejar para N pessoas" cabe na primeira tela nos dois tamanhos, sem nada flutuando por cima. Em telas mais baixas, como 375×667, o botão fica logo abaixo da dobra.
+- Revisão independente de acabamento sobre as capturas: pediu 8 ajustes, 7 aplicados (21.3). O oitavo, a divisão de despesas começar no total de convidados, ficou para decisão (21.6).
+- Depois dos ajustes finais: axe-core sem violações em 19 páginas, a 1440 e 390 px, nos dois temas; nenhuma página principal com rolagem lateral ou texto vazando a 360 px.
 - Todos os estilos carregam até o fim no navegador (contagem de regras de cada CSS conferida no Chromium).
 - Limite: o CDN do MapLibre continua bloqueado neste ambiente, então o mapa real não foi verificado. Os testes E2E e o build do container rodam no CI do PR.
 
 ### 21.6 Pendências
 
 - Revisão visual do Arthur no PR e no preview da Vercel antes do merge.
+- Decisão de produto: a divisão de despesas do resultado começa em 2 pessoas mesmo num churrasco de 14 (`resultado.js`, `Math.min(total, dados.dividir_entre || 2)`). A revisão de design sugeriu começar no total de convidados, mas o E2E fixa o valor inicial 2 (2 → 3 depois de um clique), então a mudança fica para o Arthur decidir.
 - `verificar-email.html` mantém o título "Verificando..." depois de um erro; convém trocar o título junto com a mensagem. Situação anterior a esta revisão.
 - Plurais com parênteses ainda aparecem em `onde-comprar.js` ("estabelecimento(s)") e no orçamento parcial de `resultado.js` ("item(ns) ainda estão sem preço"), e "Continuar planejamento (1 pessoas)" em `index.js`; trocar por singular e plural de verdade.
 - As pendências de 20.6 (Política de Privacidade, nomes `STRIPE_PRICE_*` em `planos.js`, `apk upgrade` no Dockerfile, canônicos `localhost:8080` com `noindex`) continuam abertas.
