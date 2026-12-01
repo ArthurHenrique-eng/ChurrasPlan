@@ -87,6 +87,18 @@ function aguardarApiDisponivel() {
     return esperaApiAcordar;
 }
 
+// Planejamento feito sem login só abre com a chave aleatória que este
+// navegador gerou ao criá-lo; o número do planejamento sozinho não basta.
+const ROTAS_COM_CHAVE_PLANEJAMENTO = /^\/api\/(churrascos\/\d+(\/divisao)?|lista-compras\/(\d+|item\/\d+))(\?|$)/;
+
+function chavePlanejamentoAtual() {
+    try {
+        if (typeof EstadoChurrasco === "undefined") return null;
+        const chave = EstadoChurrasco.obter()?.planejamento_id;
+        return typeof chave === "string" && chave.length >= 8 && chave.length <= 64 ? chave : null;
+    } catch { return null; }
+}
+
 async function requisitarUmaVez(caminho, opcoes = {}) {
     const controller = new AbortController();
     // comoArquivo: devolve o corpo como Blob (PDF/CSV); erros continuam vindo em JSON.
@@ -104,6 +116,10 @@ async function requisitarUmaVez(caminho, opcoes = {}) {
         ...(restante.body != null ? { "Content-Type": "application/json" } : {}),
         ...headersInformados,
     };
+    if (ROTAS_COM_CHAVE_PLANEJAMENTO.test(caminho) && !headers["X-Chave-Planejamento"]) {
+        const chave = chavePlanejamentoAtual();
+        if (chave) headers["X-Chave-Planejamento"] = chave;
+    }
     if (!["GET", "HEAD", "OPTIONS"].includes(metodo)) {
         const csrf = lerCookie("churrasplan_csrf");
         if (csrf && !headers["X-CSRF-Token"]) headers["X-CSRF-Token"] = csrf;

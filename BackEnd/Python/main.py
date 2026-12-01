@@ -39,6 +39,10 @@ app = FastAPI(
     description="API do ChurrasPlan: planejamento, orçamento, convidados/RSVP, lista de compras, "
                  "preços reais, parceiros e otimização de onde comprar.",
     version="6.10.0",
+    # Em produção a documentação interativa fica fechada (API_DOCS_ENABLED).
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if settings.API_DOCS_ENABLED else None,
 )
 
 

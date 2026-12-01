@@ -74,9 +74,16 @@ class Settings:
     SESSION_COOKIE_NAME: str = os.getenv("SESSION_COOKIE_NAME", "churrasplan_session")
     CSRF_COOKIE_NAME: str = os.getenv("CSRF_COOKIE_NAME", "churrasplan_csrf")
     SESSION_DAYS: int = int(os.getenv("SESSION_DAYS", "30"))
+    # Sessão sem uso por este número de dias expira, mesmo antes de SESSION_DAYS.
+    SESSION_IDLE_DAYS: int = int(os.getenv("SESSION_IDLE_DAYS", "7"))
+    # O frontend chama /api pelo mesmo domínio (rewrite da Vercel), então Lax
+    # basta. "none" só se a API for chamada direto por outra origem.
+    COOKIE_SAMESITE: str = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
     COOKIE_SECURE: bool = os.getenv("COOKIE_SECURE", "true" if APP_ENV == "production" else "false").lower() in {"1", "true", "yes"}
     REQUIRE_EMAIL_VERIFICATION: bool = os.getenv("REQUIRE_EMAIL_VERIFICATION", "true" if APP_ENV == "production" else "false").lower() in {"1", "true", "yes"}
     PUBLIC_APP_URL: str = os.getenv("PUBLIC_APP_URL", "http://127.0.0.1:5500")
+    # /docs, /redoc e /openapi.json ficam fechados em produção, salvo opt-in.
+    API_DOCS_ENABLED: bool = os.getenv("API_DOCS_ENABLED", "false" if APP_ENV == "production" else "true").lower() in {"1", "true", "yes"}
 
     # SMTP é opcional em desenvolvimento. Em produção, configure um provedor
     # para verificação de e-mail e recuperação de senha.
@@ -137,6 +144,14 @@ class Settings:
     RATE_LIMIT_REGISTER_ATTEMPTS: int = int(os.getenv("RATE_LIMIT_REGISTER_ATTEMPTS", "8"))
     RATE_LIMIT_PUBLIC_ATTEMPTS: int = int(os.getenv("RATE_LIMIT_PUBLIC_ATTEMPTS", "30"))
     RATE_LIMIT_WINDOW_SECONDS: int = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "900"))
+    # Limites por conta, independentes do IP: o IP de quem chama direto o host
+    # do Render pode ser forjado em X-Forwarded-For, a conta não.
+    RATE_LIMIT_LOGIN_ACCOUNT_FAILURES: int = int(os.getenv("RATE_LIMIT_LOGIN_ACCOUNT_FAILURES", "20"))
+    RATE_LIMIT_MFA_ACCOUNT_FAILURES: int = int(os.getenv("RATE_LIMIT_MFA_ACCOUNT_FAILURES", "10"))
+    RATE_LIMIT_REAUTH_ACCOUNT_FAILURES: int = int(os.getenv("RATE_LIMIT_REAUTH_ACCOUNT_FAILURES", "5"))
+    RATE_LIMIT_FORGOT_PASSWORD_PER_ACCOUNT: int = int(os.getenv("RATE_LIMIT_FORGOT_PASSWORD_PER_ACCOUNT", "5"))
+    # Teto somado de todos os IPs para escritas públicas (sem login), por minuto.
+    RATE_LIMIT_GLOBAL_PUBLIC_WRITES_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_GLOBAL_PUBLIC_WRITES_PER_MINUTE", "300"))
     SECURITY_EVENT_RETENTION_DAYS: int = int(os.getenv("SECURITY_EVENT_RETENTION_DAYS", "7"))
 
     # Documentos legais versionados. Mudanças materiais devem gerar nova versão.
@@ -326,6 +341,8 @@ def validar_configuracao_producao(configuracao: Settings = settings) -> None:
     erros: list[str] = []
     if not configuracao.COOKIE_SECURE:
         erros.append("COOKIE_SECURE deve ser true em produção")
+    if getattr(configuracao, "COOKIE_SAMESITE", "lax") not in {"lax", "strict", "none"}:
+        erros.append("COOKIE_SAMESITE deve ser lax, strict ou none")
     if configuracao.REQUIRE_EMAIL_VERIFICATION and not configuracao.SMTP_HOST:
         erros.append("SMTP_HOST é obrigatório quando a verificação de e-mail está habilitada")
     if not configuracao.PUBLIC_APP_URL.lower().startswith("https://"):

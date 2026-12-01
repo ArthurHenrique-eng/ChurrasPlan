@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 from config import settings
 from database.connection import get_db
 from models import CredencialMFA, RecuperacaoMFA, Usuario
-from services.auth import usuario_atual, usuario_atual_com_csrf, verificar_senha, _buscar_sessao, agora
+from services.auth import usuario_atual, usuario_atual_com_csrf, _buscar_sessao, agora
 from services.criptografia import cifrar
 from services.mfa import consumir_codigo, gerar_recuperacao, mfa_pendente
-from services.seguranca import registrar_auditoria, verificar_limite, registrar_evento
+from services.seguranca import confirmar_senha_atual, registrar_auditoria, verificar_limite, registrar_evento
 
 router = APIRouter(prefix="/api/auth/mfa", tags=["MFA"])
 
@@ -40,8 +40,7 @@ def status_mfa(usuario: Usuario = Depends(usuario_atual), db: Session = Depends(
 
 @router.post("/configurar")
 def configurar(payload: SenhaMFA, usuario: Usuario = Depends(usuario_atual_com_csrf), db: Session = Depends(get_db)):
-    if not verificar_senha(payload.senha, usuario.senha_hash):
-        raise HTTPException(401, detail="Senha inválida.")
+    confirmar_senha_atual(db, usuario, payload.senha)
     credencial = db.query(CredencialMFA).filter_by(usuario_id=usuario.id).with_for_update().first()
     if credencial and credencial.ativo:
         raise HTTPException(409, detail="MFA já configurado. Revogue antes de cadastrar outro autenticador.")
@@ -57,9 +56,15 @@ def configurar(payload: SenhaMFA, usuario: Usuario = Depends(usuario_atual_com_c
 
 def _confirmar(db: Session, request: Request, usuario: Usuario, codigo: str, *, ativar: bool = False):
     chave = verificar_limite(db, request, tipo="mfa", limite=5, adicional=str(usuario.id))
+    # Também por conta, sem IP: trocar de IP não dá novas chances de adivinhar o código.
+    chave_conta = verificar_limite(
+        db, request, tipo="mfa_conta", limite=settings.RATE_LIMIT_MFA_ACCOUNT_FAILURES,
+        adicional=str(usuario.id), por_ip=False, apenas_falhas=True,
+    )
     credencial = db.query(CredencialMFA).filter_by(usuario_id=usuario.id).with_for_update().first()
     if not credencial or (not ativar and not credencial.ativo) or not consumir_codigo(db, credencial, codigo, recuperacao=not ativar):
         registrar_evento(db, tipo="mfa", chave_hash=chave, sucesso=False)
+        registrar_evento(db, tipo="mfa_conta", chave_hash=chave_conta, sucesso=False)
         db.commit()
         raise HTTPException(401, detail="Código inválido, expirado ou já utilizado.")
     registrar_evento(db, tipo="mfa", chave_hash=chave, sucesso=True)
@@ -101,8 +106,7 @@ def verificar(payload: CodigoMFA, request: Request, usuario: Usuario = Depends(u
 def revogar(payload: RevogarMFA, request: Request, usuario: Usuario = Depends(usuario_atual_com_csrf), db: Session = Depends(get_db)):
     if usuario.papel == "admin" and settings.MFA_REQUIRED_ADMIN:
         raise HTTPException(409, detail="MFA é obrigatório para administradores. Cadastre um novo autenticador por recuperação assistida.")
-    if not verificar_senha(payload.senha, usuario.senha_hash):
-        raise HTTPException(401, detail="Senha inválida.")
+    confirmar_senha_atual(db, usuario, payload.senha)
     _confirmar(db, request, usuario, payload.codigo)
     db.query(RecuperacaoMFA).filter_by(usuario_id=usuario.id).delete()
     db.query(CredencialMFA).filter_by(usuario_id=usuario.id).delete()
@@ -116,8 +120,7 @@ def revogar(payload: RevogarMFA, request: Request, usuario: Usuario = Depends(us
 @router.post("/substituir")
 def substituir(payload: RevogarMFA, request: Request, usuario: Usuario = Depends(usuario_atual_com_csrf),
                db: Session = Depends(get_db), cookie: str | None = Cookie(None, alias=settings.SESSION_COOKIE_NAME)):
-    if not verificar_senha(payload.senha, usuario.senha_hash):
-        raise HTTPException(401, detail="Senha inválida.")
+    confirmar_senha_atual(db, usuario, payload.senha)
     credencial = _confirmar(db, request, usuario, payload.codigo)
     segredo = pyotp.random_base32()
     credencial.segredo_cifrado, credencial.ativo, credencial.ultimo_passo = cifrar(segredo), False, -1

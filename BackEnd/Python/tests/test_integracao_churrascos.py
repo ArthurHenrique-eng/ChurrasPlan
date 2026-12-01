@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -14,6 +14,18 @@ from models import Categoria, Estabelecimento, Preco, Produto
 @pytest.fixture()
 def client():
     engine = create_engine("sqlite:///:memory:", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+
+    # O driver sqlite3 não abre transação antes de SELECT; um SAVEPOINT como
+    # primeiro comando vira commit ao ser liberado. Receita do SQLAlchemy para
+    # BEGIN explícito, como PostgreSQL e MySQL fazem em produção.
+    @event.listens_for(engine, "connect")
+    def _sem_transacao_implicita(conexao_dbapi, _registro):
+        conexao_dbapi.isolation_level = None
+
+    @event.listens_for(engine, "begin")
+    def _begin_explicito(conexao):
+        conexao.exec_driver_sql("BEGIN")
+
     Session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     Base.metadata.create_all(bind=engine)
 
@@ -61,9 +73,14 @@ def client():
     app.dependency_overrides.clear()
 
 
+CHAVE_PADRAO = "planejamento-teste-0001"
+# Planejamentos sem login só abrem com a chave de quem os criou.
+COM_CHAVE = {"X-Chave-Planejamento": CHAVE_PADRAO}
+
+
 def payload(**overrides):
     p={
-        "chave_cliente":"planejamento-teste-0001",
+        "chave_cliente":CHAVE_PADRAO,
         "tipo_evento":"almoco","duracao_horas":4,"perfil_consumo":"normal",
         "homens":6,"mulheres":5,"criancas":3,"homens_bebem_alcool":3,"mulheres_bebem_alcool":2,
         "carnes":[{"nome":"Picanha","produto_slug":"picanha","percentual":100}],
@@ -101,7 +118,7 @@ def test_custo_total_usa_compra_e_nao_necessidade(client):
 
 def test_lista_de_compras_usa_quantidade_compra(client):
     d=client.post("/api/churrascos",json=payload(bebidas_nao_alcoolicas_ativas=[],bebida_alcoolica_ativa=False)).json()
-    lista=client.get(f"/api/lista-compras/{d['id']}").json()
+    lista=client.get(f"/api/lista-compras/{d['id']}",headers=COM_CHAVE).json()
     carvao=next(i for i in lista["itens"] if i["descricao"]=="Carvão")
     assert carvao["quantidade"]==pytest.approx(3)
     assert carvao["quantidade_embalagens"]==1
@@ -111,7 +128,7 @@ def test_lista_de_compras_usa_quantidade_compra(client):
 
 def test_post_e_get_possuem_mesma_semantica(client):
     post=client.post("/api/churrascos",json=payload()).json()
-    get=client.get(f"/api/churrascos/{post['id']}").json()
+    get=client.get(f"/api/churrascos/{post['id']}",headers=COM_CHAVE).json()
     def normalizar(d):
         return sorted([(i["produto_slug"],i["quantidade_necessaria"],i["quantidade_compra"],i["unidade_necessaria"],i["unidade_compra"],i["subtotal_estimado"]) for i in d["itens"]])
     assert normalizar(post)==normalizar(get)
@@ -168,7 +185,7 @@ def test_carvao_desativado(client):
 
 def test_put_recalcula_sem_duplicar(client):
     criado=client.post("/api/churrascos",json=payload()).json()
-    atualizado=client.put(f"/api/churrascos/{criado['id']}",json=payload(carvao_ativo=False)).json()
+    atualizado=client.put(f"/api/churrascos/{criado['id']}",json=payload(carvao_ativo=False),headers=COM_CHAVE).json()
     assert atualizado["id"]==criado["id"]
     assert "carvao" not in [i["produto_slug"] for i in atualizado["itens"]]
 
@@ -189,8 +206,8 @@ def test_alcool_maior_que_adultos_rejeitado(client):
 
 def test_lista_pode_marcar_comprado(client):
     d=client.post("/api/churrascos",json=payload()).json()
-    lista=client.get(f"/api/lista-compras/{d['id']}").json()
+    lista=client.get(f"/api/lista-compras/{d['id']}",headers=COM_CHAVE).json()
     item=lista["itens"][0]
-    assert client.put(f"/api/lista-compras/item/{item['id']}",json={"comprado":True}).status_code==200
-    atualizado=client.get(f"/api/lista-compras/{d['id']}").json()
+    assert client.put(f"/api/lista-compras/item/{item['id']}",json={"comprado":True},headers=COM_CHAVE).status_code==200
+    atualizado=client.get(f"/api/lista-compras/{d['id']}",headers=COM_CHAVE).json()
     assert next(x for x in atualizado["itens"] if x["id"]==item["id"])["comprado"] is True
