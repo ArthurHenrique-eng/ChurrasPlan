@@ -8,6 +8,7 @@ from models import Churrasco, Estabelecimento, ListaCompras, ListaComprasItem, U
 from schemas.lista_compras import ListaComprasItemOut, ListaComprasItemUpdate, ListaComprasOut
 from services.auth import usuario_opcional, usuario_opcional_com_csrf
 from services.precos_referencia import obter_preco_referencia
+from services.acesso_planejamento import chave_planejamento, verificar_acesso_planejamento
 
 router = APIRouter(prefix="/api/lista-compras", tags=["lista-compras"])
 
@@ -52,10 +53,9 @@ def _item_out(item: ListaComprasItem) -> ListaComprasItemOut:
     )
 
 
-def _acesso(lista: ListaCompras, usuario: Usuario | None):
-    dono = lista.churrasco.usuario_id
-    if dono is not None and (not usuario or (usuario.id != dono and usuario.papel != "admin")):
-        raise HTTPException(status_code=403, detail="Esta lista pertence a outra conta.")
+def _acesso(lista: ListaCompras, usuario: Usuario | None, chave: str | None, nao_encontrado: str):
+    verificar_acesso_planejamento(lista.churrasco, usuario, chave, nao_encontrado=nao_encontrado,
+                                  outra_conta="Esta lista pertence a outra conta.")
 
 
 def _out(lista: ListaCompras) -> ListaComprasOut:
@@ -88,20 +88,22 @@ def _out(lista: ListaCompras) -> ListaComprasOut:
 
 
 @router.get("/{churrasco_id}", response_model=ListaComprasOut)
-def obter_lista_compras(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional)):
+def obter_lista_compras(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional),
+                        chave: str | None = Depends(chave_planejamento)):
     lista = db.query(ListaCompras).filter(ListaCompras.churrasco_id == churrasco_id).first()
     if not lista:
         raise HTTPException(status_code=404, detail="Lista de compras não encontrada para este churrasco")
-    _acesso(lista, usuario)
+    _acesso(lista, usuario, chave, "Lista de compras não encontrada para este churrasco")
     return _out(lista)
 
 
 @router.put("/item/{item_id}", response_model=ListaComprasItemOut)
-def atualizar_item(item_id: int, payload: ListaComprasItemUpdate, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf)):
+def atualizar_item(item_id: int, payload: ListaComprasItemUpdate, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf),
+                   chave: str | None = Depends(chave_planejamento)):
     item = db.get(ListaComprasItem, item_id)
     if not item:
         raise HTTPException(status_code=404, detail="Item não encontrado")
-    _acesso(item.lista, usuario)
+    _acesso(item.lista, usuario, chave, "Item não encontrado")
     if payload.estabelecimento_compra_id is not None and not db.get(Estabelecimento, payload.estabelecimento_compra_id):
         raise HTTPException(status_code=404, detail="Estabelecimento não encontrado")
     item.comprado = payload.comprado

@@ -1,3 +1,4 @@
+import secrets
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
@@ -19,6 +20,11 @@ from services.seguranca import registrar_evento, verificar_limite
 
 router = APIRouter(prefix="/api/auth", tags=["autenticacao"])
 
+MENSAGEM_CADASTRO_VERIFICACAO = "Conta criada. Verifique seu e-mail antes de entrar."
+# Hash Argon2id válido de uma senha aleatória descartada; só equaliza o tempo
+# do login quando o e-mail não existe.
+HASH_FICTICIO = hash_senha("descartavel-" + secrets.token_urlsafe(24) + "-9")
+
 
 @router.post("/register", response_model=AuthOut, status_code=201)
 def registrar(payload: RegistroUsuarioIn, request: Request, response: Response, db: Session = Depends(get_db)):
@@ -34,7 +40,26 @@ def registrar(payload: RegistroUsuarioIn, request: Request, response: Response, 
         registrar_evento(db, tipo="register", chave_hash=chave_rate, sucesso=False)
         db.commit()
         raise HTTPException(status_code=422, detail="Informe um e-mail válido.")
-    if db.query(Usuario).filter(Usuario.email == email).first():
+    existente = db.query(Usuario).filter(Usuario.email == email).first()
+    if existente and settings.REQUIRE_EMAIL_VERIFICATION:
+        # Mesma resposta de um cadastro novo: a tela não revela quais e-mails
+        # já têm conta. O dono do e-mail é avisado por mensagem.
+        try:
+            hash_senha(payload.senha)  # mesmo custo de Argon2 do cadastro real
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+        registrar_evento(db, tipo="register", chave_hash=chave_rate, sucesso=False)
+        enviar_email(
+            email, "Tentativa de cadastro no ChurrasPlan",
+            f"Olá, {existente.nome}!\n\nAlguém tentou criar uma conta com este e-mail, que já está cadastrado.\n"
+            f"Se foi você, entre em {settings.PUBLIC_APP_URL}/login.html ou recupere a senha em "
+            f"{settings.PUBLIC_APP_URL}/recuperar-senha.html.\nSe não foi você, ignore esta mensagem.\n",
+            db=db,
+        )
+        db.commit()
+        response.status_code = 201
+        return AuthOut(usuario=None, mensagem=MENSAGEM_CADASTRO_VERIFICACAO)
+    if existente:
         registrar_evento(db, tipo="register", chave_hash=chave_rate, sucesso=False)
         db.commit()
         raise HTTPException(status_code=409, detail="Já existe uma conta com este e-mail.")
@@ -63,13 +88,15 @@ def registrar(payload: RegistroUsuarioIn, request: Request, response: Response, 
     if not settings.REQUIRE_EMAIL_VERIFICATION:
         criar_sessao(db, usuario, request, response)
     db.commit()
+    if settings.REQUIRE_EMAIL_VERIFICATION:
+        # Sem dados da conta na resposta, para ficar igual à do e-mail já usado.
+        return AuthOut(
+            usuario=None, mensagem=MENSAGEM_CADASTRO_VERIFICACAO,
+            dev_verification_token=token if settings.APP_ENV != "production" else None,
+        )
     return AuthOut(
         usuario=UsuarioOut.model_validate(usuario),
-        mensagem=(
-            "Conta criada. Verifique seu e-mail antes de entrar."
-            if settings.REQUIRE_EMAIL_VERIFICATION
-            else "Conta criada. Você já pode usar sua conta; verifique o e-mail quando possível."
-        ),
+        mensagem="Conta criada. Você já pode usar sua conta; verifique o e-mail quando possível.",
         dev_verification_token=token if settings.APP_ENV != "production" else None,
     )
 
@@ -80,9 +107,23 @@ def login(payload: LoginIn, request: Request, response: Response, db: Session = 
     chave_rate = verificar_limite(
         db, request, tipo="login", limite=settings.RATE_LIMIT_LOGIN_ATTEMPTS, adicional=email
     )
+    # Limite pela conta, sem IP: trocar de IP (ou forjar X-Forwarded-For) não
+    # dá novas tentativas contra o mesmo e-mail.
+    chave_conta = verificar_limite(
+        db, request, tipo="login_conta", limite=settings.RATE_LIMIT_LOGIN_ACCOUNT_FAILURES,
+        adicional=email, por_ip=False, apenas_falhas=True,
+    )
     usuario = db.query(Usuario).filter(Usuario.email == email).first()
-    if not usuario or not usuario.ativo or not verificar_senha(payload.senha, usuario.senha_hash):
+    if usuario:
+        senha_ok = verificar_senha(payload.senha, usuario.senha_hash)
+    else:
+        # Mesmo custo de Argon2 para e-mail inexistente: o tempo de resposta
+        # não revela se a conta existe.
+        verificar_senha(payload.senha, HASH_FICTICIO)
+        senha_ok = False
+    if not usuario or not usuario.ativo or not senha_ok:
         registrar_evento(db, tipo="login", chave_hash=chave_rate, sucesso=False)
+        registrar_evento(db, tipo="login_conta", chave_hash=chave_conta, sucesso=False)
         db.commit()
         raise HTTPException(status_code=401, detail="E-mail ou senha inválidos.")
     if settings.REQUIRE_EMAIL_VERIFICATION and usuario.email_verificado_em is None:
@@ -132,6 +173,11 @@ def esqueci_senha(payload: EsqueciSenhaIn, request: Request, db: Session = Depen
     chave_rate = verificar_limite(
         db, request, tipo="forgot_password", limite=settings.RATE_LIMIT_PUBLIC_ATTEMPTS, adicional=email
     )
+    # Teto por e-mail, venha de qualquer IP: evita encher a caixa de alguém.
+    chave_conta = verificar_limite(
+        db, request, tipo="forgot_password_conta", limite=settings.RATE_LIMIT_FORGOT_PASSWORD_PER_ACCOUNT,
+        adicional=email, por_ip=False,
+    )
     usuario = db.query(Usuario).filter(Usuario.email == email).first()
     dev_token = None
     if usuario and usuario.ativo:
@@ -141,6 +187,7 @@ def esqueci_senha(payload: EsqueciSenhaIn, request: Request, db: Session = Depen
         dev_token = token if settings.APP_ENV != "production" else None
         db.commit()
     registrar_evento(db, tipo="forgot_password", chave_hash=chave_rate, sucesso=True)
+    registrar_evento(db, tipo="forgot_password_conta", chave_hash=chave_conta, sucesso=True)
     db.commit()
     return MensagemOut(mensagem="Se o e-mail existir, enviaremos as instruções de recuperação.", dev_token=dev_token)
 

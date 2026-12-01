@@ -17,6 +17,7 @@ from services.calculo_precos import obter_melhor_oferta_atual
 from services.precos_referencia import obter_preco_referencia
 from services.entitlements_usuario import exigir_vaga_planejamento, exigir_premium_usuario
 from services.relatorios_usuario import detalhar_custos, exportar_csv, exportar_pdf
+from services.acesso_planejamento import chave_confere, chave_planejamento, verificar_acesso_planejamento
 
 router = APIRouter(prefix="/api/churrascos", tags=["churrascos"])
 
@@ -39,9 +40,8 @@ def _decimal(valor: float | None, casas="0.001"):
     return Decimal(str(valor)).quantize(Decimal(casas))
 
 
-def _verificar_acesso(churrasco: Churrasco, usuario: Usuario | None):
-    if churrasco.usuario_id is not None and (not usuario or (usuario.id != churrasco.usuario_id and usuario.papel != "admin")):
-        raise HTTPException(status_code=403, detail="Este churrasco pertence a outra conta.")
+def _verificar_acesso(churrasco: Churrasco, usuario: Usuario | None, chave: str | None):
+    verificar_acesso_planejamento(churrasco, usuario, chave)
 
 
 def _financeiro(db: Session, produto: ProdutoComercial, compra):
@@ -414,7 +414,7 @@ def vincular_churrasco(
     usuario: Usuario = Depends(usuario_atual_com_csrf), db: Session = Depends(get_db),
 ):
     churrasco = db.get(Churrasco, churrasco_id)
-    if not churrasco or churrasco.chave_cliente != payload.chave_cliente:
+    if not churrasco or not chave_confere(churrasco, payload.chave_cliente):
         raise HTTPException(status_code=404, detail="Planejamento não encontrado para esta chave.")
     if churrasco.usuario_id not in {None, usuario.id}:
         raise HTTPException(status_code=409, detail="Este planejamento já pertence a outra conta.")
@@ -429,10 +429,11 @@ def vincular_churrasco(
 def atualizar_divisao(
     churrasco_id: int, payload: DivisaoChurrascoIn, db: Session = Depends(get_db),
     usuario: Usuario | None = Depends(usuario_opcional_com_csrf),
+    chave: str | None = Depends(chave_planejamento),
 ):
     churrasco = db.get(Churrasco, churrasco_id)
     if not churrasco: raise HTTPException(status_code=404, detail="Churrasco não encontrado")
-    _verificar_acesso(churrasco, usuario)
+    _verificar_acesso(churrasco, usuario, chave)
     if payload.dividir_entre is not None and payload.dividir_entre > churrasco.total_pessoas:
         raise HTTPException(status_code=422, detail="A divisão não pode superar o total de convidados.")
     churrasco.dividir_entre = payload.dividir_entre
@@ -445,7 +446,7 @@ def criar_churrasco(payload: ChurrascoCreate, db: Session = Depends(get_db), usu
     try:
         churrasco = db.query(Churrasco).filter(Churrasco.chave_cliente == payload.chave_cliente).first() if payload.chave_cliente else None
         if churrasco:
-            _verificar_acesso(churrasco, usuario)
+            _verificar_acesso(churrasco, usuario, payload.chave_cliente)
             _limpar_itens(db, churrasco)
         else:
             if usuario:
@@ -461,7 +462,7 @@ def criar_churrasco(payload: ChurrascoCreate, db: Session = Depends(get_db), usu
         if not payload.chave_cliente: raise
         churrasco = db.query(Churrasco).filter(Churrasco.chave_cliente == payload.chave_cliente).first()
         if not churrasco: raise
-        _verificar_acesso(churrasco, usuario)
+        _verificar_acesso(churrasco, usuario, payload.chave_cliente)
         if usuario and churrasco.usuario_id is None:
             exigir_vaga_planejamento(db, usuario)
             churrasco.usuario_id = usuario.id
@@ -498,18 +499,20 @@ def exportar_planejamento_premium(
 
 
 @router.get("/{churrasco_id}", response_model=ChurrascoOut)
-def obter_churrasco(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional)):
+def obter_churrasco(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional),
+                    chave: str | None = Depends(chave_planejamento)):
     churrasco = db.get(Churrasco, churrasco_id)
     if not churrasco: raise HTTPException(status_code=404, detail="Churrasco não encontrado")
-    _verificar_acesso(churrasco, usuario)
+    _verificar_acesso(churrasco, usuario, chave)
     return _montar_out(churrasco, _itens_persistidos(churrasco))
 
 
 @router.put("/{churrasco_id}", response_model=ChurrascoOut)
-def atualizar_churrasco(churrasco_id: int, payload: ChurrascoCreate, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf)):
+def atualizar_churrasco(churrasco_id: int, payload: ChurrascoCreate, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf),
+                        chave: str | None = Depends(chave_planejamento)):
     churrasco = db.get(Churrasco, churrasco_id)
     if not churrasco: raise HTTPException(status_code=404, detail="Churrasco não encontrado")
-    _verificar_acesso(churrasco, usuario)
+    _verificar_acesso(churrasco, usuario, chave)
     try:
         _limpar_itens(db, churrasco); resposta = _recalcular(db, churrasco, payload); db.commit(); return resposta
     except ValueError as exc:
@@ -517,8 +520,9 @@ def atualizar_churrasco(churrasco_id: int, payload: ChurrascoCreate, db: Session
 
 
 @router.delete("/{churrasco_id}", status_code=204)
-def excluir_churrasco(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf)):
+def excluir_churrasco(churrasco_id: int, db: Session = Depends(get_db), usuario: Usuario | None = Depends(usuario_opcional_com_csrf),
+                      chave: str | None = Depends(chave_planejamento)):
     churrasco = db.get(Churrasco, churrasco_id)
     if not churrasco: raise HTTPException(status_code=404, detail="Churrasco não encontrado")
-    _verificar_acesso(churrasco, usuario)
+    _verificar_acesso(churrasco, usuario, chave)
     db.delete(churrasco); db.commit()

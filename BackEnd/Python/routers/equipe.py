@@ -17,6 +17,7 @@ from services.equipe_organizacao import (
     registrar_acao, resumo_equipe,
 )
 from services.organizacoes import selecionar_organizacao
+from services.seguranca import confirmar_senha_atual
 
 router = APIRouter(prefix="/api/parceiro", tags=["equipe-organizacao"])
 
@@ -256,13 +257,14 @@ class TransferirPropriedadeIn(BaseModel):
 def transferir_propriedade(payload: TransferirPropriedadeIn,
         usuario: Usuario = Depends(exigir_papeis('parceiro', 'admin', mutacao=True)),
         db: Session = Depends(get_db), organizacao_id: int | None = Header(None, alias='X-Organizacao-ID')):
-    from services.auth import verificar_senha
     org = selecionar_organizacao(db, usuario, organizacao_id)
     if org is None:
         raise HTTPException(409, detail='Selecione a organização.')
     org, ator = exigir_gestao(db, usuario, org.id)
-    if ator.papel != 'proprietario' or not verificar_senha(payload.senha, usuario.senha_hash):
-        raise HTTPException(403, detail='Somente o proprietário com senha confirmada pode transferir a organização.')
+    mensagem = 'Somente o proprietário com senha confirmada pode transferir a organização.'
+    if ator.papel != 'proprietario':
+        raise HTTPException(403, detail=mensagem)
+    confirmar_senha_atual(db, usuario, payload.senha, status_erro=403, mensagem=mensagem)
     if payload.novo_usuario_id == usuario.id:
         raise HTTPException(422, detail='Escolha outro membro ativo.')
     alvo = db.query(OrganizacaoMembro).join(Usuario).filter(OrganizacaoMembro.organizacao_id == org.id,
@@ -287,15 +289,15 @@ class EncerrarOrganizacaoIn(BaseModel):
 def encerrar_organizacao(payload: EncerrarOrganizacaoIn,
         usuario: Usuario = Depends(exigir_papeis('parceiro','admin',mutacao=True)),
         db: Session = Depends(get_db), organizacao_id: int | None = Header(None,alias='X-Organizacao-ID')):
-    from services.auth import verificar_senha
     from models import AssinaturaOrganizacao, Estabelecimento, Produto
     from services.billing import stripe_request
     from urllib.parse import quote
     org=selecionar_organizacao(db,usuario,organizacao_id)
     if org is None:raise HTTPException(409,detail='Selecione uma organização.')
     org,ator=exigir_gestao(db,usuario,org.id)
-    if ator.papel!='proprietario' or not verificar_senha(payload.senha,usuario.senha_hash):
+    if ator.papel!='proprietario':
         raise HTTPException(403,detail='Proprietário e senha confirmada são necessários.')
+    confirmar_senha_atual(db,usuario,payload.senha,status_erro=403,mensagem='Proprietário e senha confirmada são necessários.')
     assinatura=db.query(AssinaturaOrganizacao).filter_by(organizacao_id=org.id).first()
     if assinatura and assinatura.stripe_subscription_id:
         remoto=stripe_request('GET','/v1/subscriptions/'+quote(assinatura.stripe_subscription_id,safe=''))

@@ -86,6 +86,8 @@ def test_convite_publico_rsvp_e_aplicar(client):
 
 def test_checklist_registra_valor_real(client):
     c=client.post("/api/churrascos",json=payload_novo(chave_cliente="lista-real-00001")).json()
+    # Planejamento sem login: o navegador que o criou apresenta a chave.
+    client.headers["X-Chave-Planejamento"]="lista-real-00001"
     lista=client.get(f"/api/lista-compras/{c['id']}").json()
     item=lista["itens"][0]
     r=client.put(f"/api/lista-compras/item/{item['id']}",json={"comprado":True,"valor_pago_total":123.45})
@@ -157,6 +159,7 @@ def test_divisao_funciona_com_precos_de_referencia(client):
     )
     assert criado.status_code == 201, criado.text
     d = criado.json()
+    client.headers["X-Chave-Planejamento"] = "divisao-referencia-0001"
     assert d["estimativa_precos_completa"] is True
     assert d["custo_total_estimado"] is not None
     assert d["base_divisao"] == "estimado"
@@ -176,6 +179,7 @@ def test_checklist_nao_calcula_economia_com_pagamento_real_incompleto(client):
     c = client.post("/api/churrascos", json=payload_novo(
         chave_cliente="lista-referencia-00001", extras_ativos=["copos"]
     )).json()
+    client.headers["X-Chave-Planejamento"] = "lista-referencia-00001"
     lista = client.get(f"/api/lista-compras/{c['id']}").json()
     assert lista["estimativa_completa"] is True
     assert lista["itens_sem_preco"] == 0
@@ -198,6 +202,7 @@ def test_divisao_prioriza_valor_real_quando_checklist_esta_completo(client):
     c = client.post("/api/churrascos", json=payload_novo(
         chave_cliente="divisao-real-00001", dividir_entre=2
     )).json()
+    client.headers["X-Chave-Planejamento"] = "divisao-real-00001"
     lista = client.get(f"/api/lista-compras/{c['id']}").json()
     assert lista["estimativa_completa"] is True
     for item in lista["itens"]:

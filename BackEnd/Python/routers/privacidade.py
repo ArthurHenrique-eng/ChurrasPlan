@@ -14,7 +14,8 @@ from models import (
     Usuario,
 )
 from schemas.privacidade import ExclusaoContaIn, PreferenciaMarketingIn
-from services.auth import limpar_cookies, usuario_atual, usuario_atual_com_csrf, verificar_senha
+from services.auth import limpar_cookies, usuario_atual, usuario_atual_com_csrf
+from services.seguranca import confirmar_senha_atual
 from services.billing import stripe_request
 
 router = APIRouter(prefix="/api/privacidade", tags=["privacidade-lgpd"])
@@ -152,8 +153,7 @@ def excluir_minha_conta(
 ):
     if payload.confirmacao.strip().upper() != "EXCLUIR":
         raise HTTPException(status_code=422, detail="Digite EXCLUIR para confirmar a exclusão definitiva.")
-    if not verificar_senha(payload.senha, usuario.senha_hash):
-        raise HTTPException(status_code=403, detail="Senha incorreta.")
+    confirmar_senha_atual(db, usuario, payload.senha, status_erro=403, mensagem="Senha incorreta.")
 
     # Remover o usuário antes de encerrar a assinatura remota poderia deixar
     # cobrança em aberto e perder a referência de titularidade. Falhe fechado.
