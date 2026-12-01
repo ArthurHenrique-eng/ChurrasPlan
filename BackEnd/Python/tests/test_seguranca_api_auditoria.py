@@ -253,3 +253,20 @@ def test_preco_publico_nao_expoe_id_de_quem_cadastrou(client):
         produto_id = preco.produto_id
     fontes = {p["fonte"] for p in client.get(f"/api/precos?produto_id={produto_id}").json()}
     assert "painel-parceiro:42" not in fontes and "painel-parceiro" in fontes
+
+
+def test_limite_do_historico_conta_so_precos_publicos(client):
+    # Registros mais novos que não são públicos não podem esconder o histórico público.
+    with db_atual() as db:
+        publico = db.query(Preco).first()
+        produto_id, estabelecimento_id = publico.produto_id, publico.estabelecimento_id
+        mais_novo = max(p.coletado_em for p in db.query(Preco).filter_by(produto_id=produto_id)) + timedelta(days=1)
+        db.add_all([
+            Preco(produto_id=produto_id, estabelecimento_id=estabelecimento_id, preco=10 + n,
+                  origem="referencia_planejamento", coletado_em=mais_novo, data_atualizacao=mais_novo)
+            for n in range(3)
+        ])
+        db.commit()
+    resposta = client.get(f"/api/precos?produto_id={produto_id}&limite=2").json()
+    assert len(resposta) == 2
+    assert all(p["origem"] != "referencia_planejamento" for p in resposta)
