@@ -8,6 +8,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
+<script src="js/core/tema.js" data-palco></script>
 <link rel="stylesheet" href="css/ds.css">
 <link rel="stylesheet" href="css/pages/home.css">
 <!-- SEO_INICIO --><meta name="description" content="Planeje quantidades, listas e orçamento; conecte seu churrasco a mercados, açougues e profissionais locais."><link rel="canonical" href="http://localhost:8080/index.html"><meta property="og:title" content="ChurrasPlan — Planejamento e compra de churrascos"><meta property="og:description" content="Planeje quantidades, listas e orçamento; conecte seu churrasco a mercados, açougues e profissionais locais."><meta property="og:url" content="http://localhost:8080/index.html"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="robots" content="noindex,nofollow"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "ChurrasPlan", "url": "http://localhost:8080/"}</script><!-- SEO_FIM --></head>
@@ -31,14 +32,16 @@
   </div>
 </header>
 
-<main id="main" class="home-main">
+<main id="main" class="home-main" data-palco-cena="home">
 
 <section class="home-hero" id="inicio" aria-labelledby="hero-titulo">
   <div class="container-page">
     <div class="hero-topo">
-      <h1 id="hero-titulo" class="hero-titulo">Menos conta.<br>Mais churrasco.</h1>
+      <h1 id="hero-titulo" class="hero-titulo texto-cinetico"><span class="linha"><span class="palavra" style="--i:0">Menos</span> <span class="palavra" style="--i:1">conta.</span></span> <span class="linha"><span class="palavra" style="--i:2">Mais</span> <span class="palavra" style="--i:3">churrasco.</span></span></h1>
       <p class="hero-lead">Toda quantidade tem uma conta. Aqui ela fica à mostra<span class="hero-lead__resto">, com as mesmas regras do cálculo completo, e muda quando você muda a turma</span>.</p>
     </div>
+
+    <div class="palco-janela palco-janela--hero" data-palco-foco="churrasco" data-palco-arrastar aria-hidden="true"></div>
 
     <form class="conta-folha" id="hero-convidados" action="planejamento.html" method="get" aria-labelledby="conta-titulo">
       <div class="conta-folha__cabeca">
@@ -112,34 +115,9 @@
   </div>
 </section>
 
-<section class="how-section" id="como-funciona" aria-labelledby="como-titulo">
-  <div class="container-page">
-    <div class="section-head">
-      <h2 id="como-titulo">Do convite à compra em três etapas</h2>
-      <p>O cálculo começa por quem estará à mesa e termina numa lista que você leva ao mercado.</p>
-    </div>
-    <ol class="how-steps">
-      <li>
-        <span class="how-number">1</span>
-        <h3>Conte sobre o encontro</h3>
-        <p>Adultos, crianças, ocasião, duração e perfil de consumo. Restrições alimentares entram aqui também.</p>
-      </li>
-      <li>
-        <span class="how-number">2</span>
-        <h3>Monte a grelha</h3>
-        <p>Escolha os cortes e divida os percentuais. Inclua bebidas, carvão, gelo e acompanhamentos.</p>
-      </li>
-      <li>
-        <span class="how-number">3</span>
-        <h3>Leve a lista pronta</h3>
-        <p>Veja a necessidade, a quantidade de compra em embalagens, o custo estimado e quanto cada pessoa paga.</p>
-      </li>
-    </ol>
-  </div>
-</section>
-
 <section class="menu-section" id="seu-cardapio" aria-labelledby="cardapio-titulo">
   <div class="container-page menu-layout">
+    <div class="palco-janela" data-palco-foco="ingredientes" aria-hidden="true"></div>
     <div class="menu-copy">
       <h2 id="cardapio-titulo">Um plano do seu jeito, com a conta à mostra</h2>
       <div class="benefits">
@@ -166,8 +144,36 @@
   </div>
 </section>
 
+<section class="how-section" id="como-funciona" aria-labelledby="como-titulo">
+  <div class="container-page">
+    <div class="section-head">
+      <h2 id="como-titulo">Do convite à compra em três etapas</h2>
+      <p>O cálculo começa por quem estará à mesa e termina numa lista que você leva ao mercado.</p>
+    </div>
+    <div class="palco-janela" data-palco-foco="planejamento" aria-hidden="true"></div>
+    <ol class="how-steps">
+      <li>
+        <span class="how-number">1</span>
+        <h3>Conte sobre o encontro</h3>
+        <p>Adultos, crianças, ocasião, duração e perfil de consumo. Restrições alimentares entram aqui também.</p>
+      </li>
+      <li>
+        <span class="how-number">2</span>
+        <h3>Monte a grelha</h3>
+        <p>Escolha os cortes e divida os percentuais. Inclua bebidas, carvão, gelo e acompanhamentos.</p>
+      </li>
+      <li>
+        <span class="how-number">3</span>
+        <h3>Leve a lista pronta</h3>
+        <p>Veja a necessidade, a quantidade de compra em embalagens, o custo estimado e quanto cada pessoa paga.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
 <section class="shopping-section" id="lista-compras" aria-labelledby="lista-titulo">
   <div class="container-page shopping-layout">
+    <div class="palco-janela" data-palco-foco="lista" aria-hidden="true"></div>
     <div class="shopping-copy">
       <h2 id="lista-titulo">Uma lista feita para usar no mercado</h2>
       <p>Marque os itens enquanto compra, informe o preço pago e veja quanto economizou em relação à estimativa.</p>
@@ -185,7 +191,7 @@
         <li><span>Refrigerante</span><strong>4 garrafas de 2 L</strong></li>
         <li><span>Gelo</span><strong>2 sacos de 5 kg</strong></li>
       </ul>
-      <p class="shopping-demo__total"><span>Estimativa</span><strong>R$ 412,80</strong></p>
+      <p class="shopping-demo__total"><span>Estimativa</span><strong data-contar>R$ 412,80</strong></p>
     </div>
   </div>
 </section>
@@ -193,6 +199,7 @@
 <section class="audience-section" aria-labelledby="negocios-titulo">
   <div class="container-page">
     <h2 id="negocios-titulo" class="audience-title">Para negócios</h2>
+    <div class="palco-janela" data-palco-foco="estabelecimentos" aria-hidden="true"></div>
     <div class="audience-grid">
       <a class="audience-card" href="profissional.html">
         <strong class="audience-card__titulo">Churrasqueiros e buffets</strong>
@@ -228,4 +235,5 @@
 <script src="js/pwa.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/vercel-analytics.js"></script>
+<script src="js/core/movimento.js" defer></script>
 </body></html>

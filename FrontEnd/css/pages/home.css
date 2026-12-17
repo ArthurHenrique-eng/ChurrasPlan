@@ -295,8 +295,7 @@
   }
 }
 
-/* Desktop: uma linha por item, como num livro-caixa. Nome, regra e total
-   em colunas; a cabeça leva o título à esquerda e os seletores à direita. */
+/* Desktop: título e frase lado a lado */
 @media (min-width: 1000px) {
   .home-hero {
     padding: var(--space-32) 0 var(--space-64);
@@ -311,7 +310,18 @@
   .hero-titulo {
     font-size: clamp(3rem, 5vw, var(--tipo-display));
   }
+}
 
+/* Folha larga: uma linha por item, como num livro-caixa. Nome, regra e total
+   em colunas; a cabeça leva o título à esquerda e os seletores à direita.
+   Vale pela largura da própria folha (consulta de contêiner), não da tela:
+   com o palco 3D ao lado, a folha fica em meia coluna e usa o arranjo de
+   tablet. Navegadores sem consulta de contêiner também ficam no de tablet. */
+.conta-folha {
+  container: conta-folha / inline-size;
+}
+
+@container conta-folha (min-width: 880px) {
   .conta-folha__cabeca {
     display: flex;
     flex-wrap: wrap;
@@ -383,6 +393,11 @@
 .how-section {
   padding: var(--space-64) 0;
   border-top: 1px solid var(--borda);
+}
+
+/* O cardápio vem antes e já fecha com uma linha */
+.menu-section + .how-section {
+  border-top: 0;
 }
 
 .how-steps {
@@ -566,6 +581,7 @@
 
 .shopping-section {
   padding: var(--space-64) 0;
+  border-top: 1px solid var(--borda);
 }
 
 .shopping-layout {
@@ -604,16 +620,9 @@
 }
 
 .shopping-demo {
-  --marca-feito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffdf9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .shopping-demo {
-    --marca-feito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171614' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
-  }
 }
 
 .shopping-demo li {
@@ -824,5 +833,136 @@
   .audience-grid {
     margin-top: var(--space-48);
     column-gap: var(--space-64);
+  }
+}
+
+/* Palco 3D (js/3d/cenas/home.js) ------------------------------------------
+   Cada capítulo tem uma janela (.palco-janela, data-palco-foco) por onde se
+   vê a cena, desenhada num canvas fixo atrás da página. As janelas só ocupam
+   espaço com <html data-palco="sim">, que js/core/tema.js grava antes da
+   primeira pintura; sem 3D (efeitos reduzidos, sem WebGL, economia de dados)
+   a página fica exatamente como antes. Enquanto a cena carrega, um brilho
+   quente marca o lugar. */
+.palco-janela {
+  display: none;
+}
+
+html[data-palco="sim"] .palco-janela {
+  position: relative;
+  display: block;
+  height: clamp(200px, 30svh, 260px);
+  touch-action: pan-y;
+}
+
+html[data-palco="sim"] .palco-janela::before {
+  content: "";
+  position: absolute;
+  inset: 12% 18%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--luz-quente), transparent);
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+}
+
+html.palco-pronto .palco-janela::before {
+  opacity: 0;
+}
+
+html[data-palco="sim"] .palco-janela--hero {
+  margin-top: var(--space-8);
+  cursor: grab;
+}
+
+html[data-palco="sim"] .palco-janela--hero:active {
+  cursor: grabbing;
+}
+
+/* A faixa de superfície do cardápio esconderia o palco */
+html[data-palco="sim"] .menu-section {
+  background: transparent;
+}
+
+html[data-palco="sim"] .menu-layout > .palco-janela,
+html[data-palco="sim"] .shopping-layout > .palco-janela {
+  grid-column: 1 / -1;
+}
+
+html[data-palco="sim"] .how-section .palco-janela {
+  margin-top: var(--space-24);
+}
+
+html[data-palco="sim"] .audience-section .palco-janela {
+  margin-top: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  html[data-palco="sim"] .palco-janela {
+    height: clamp(280px, 38vh, 400px);
+  }
+}
+
+/* Desktop: a primeira dobra vira duas colunas, folha à esquerda e a
+   churrasqueira à direita, da altura do título até o pé da folha */
+@media (min-width: 1000px) {
+  html[data-palco="sim"] .home-hero > .container-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "topo    palco"
+      "folha   palco"
+      "consent palco";
+    column-gap: var(--space-48);
+  }
+
+  html[data-palco="sim"] .hero-topo {
+    grid-area: topo;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  html[data-palco="sim"] .palco-janela--hero {
+    grid-area: palco;
+    height: auto;
+    min-height: 520px;
+    margin: 0;
+  }
+
+  /* Em meia coluna a folha fica mais estreita e alta; linhas e pé mais
+     justos e a nota curta do celular mantêm a folha inteira, com o botão,
+     na primeira tela a 1440 × 900 */
+  html[data-palco="sim"] .home-hero .conta-folha {
+    grid-area: folha;
+    margin-top: var(--space-24);
+  }
+
+  html[data-palco="sim"] .home-hero .conta-folha__cabeca {
+    padding-bottom: var(--space-16);
+  }
+
+  html[data-palco="sim"] .home-hero .conta-linha {
+    padding-block: var(--space-4);
+  }
+
+  html[data-palco="sim"] .home-hero .conta-folha__nota-resto {
+    display: none;
+  }
+
+  html[data-palco="sim"] .home-hero .conta-folha__pe {
+    padding-bottom: var(--space-16);
+  }
+
+  html[data-palco="sim"] .hero-consentimento {
+    grid-area: consent;
+  }
+
+  html[data-palco="sim"] .shopping-layout {
+    grid-template-areas:
+      "palco palco"
+      "nota  texto";
+  }
+
+  html[data-palco="sim"] .shopping-layout > .palco-janela {
+    grid-area: palco;
   }
 }

@@ -18,6 +18,8 @@ python scripts/validate_schema.py
 python scripts/validate_frontend.py
 find FrontEnd/js -name '*.js' -print0 | xargs -0 -n1 node --check
 node --check FrontEnd/sw.js
+node scripts/test_tema.mjs
+node scripts/test_palco_3d.mjs
 
 if [[ "$RUN_DB" == "1" ]]; then
   DB_TEST_URL="${DB_TEST_URL:-${MYSQL_TEST_URL:-}}"
