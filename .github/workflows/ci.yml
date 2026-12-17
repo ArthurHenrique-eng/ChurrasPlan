@@ -181,6 +181,15 @@ jobs:
         run: node scripts/test_partner_billing.mjs
       - name: Frontend CSP security contract
         run: node scripts/test_frontend_csp.mjs
+      - name: Hybrid theme, effects and 3D stage reservation
+        run: node scripts/test_tema.mjs
+      - name: 3D stage assets, caching and CSP contract
+        run: node scripts/test_palco_3d.mjs
+      - name: 3D vendor bundle and GLB models are reproducible
+        working-directory: scripts/3d
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run verificar
 
 
   security-static:

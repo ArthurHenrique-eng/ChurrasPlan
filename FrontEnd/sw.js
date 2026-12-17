@@ -1,4 +1,4 @@
-const VERSION = "churrasplan-v8.0.0";
+const VERSION = "churrasplan-v9.0.0";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 // Tudo o que as páginas de SAFE_PAGES precisam para abrir sem rede.
@@ -26,7 +26,9 @@ const STATIC_ASSETS = [
   "/js/icons.js",
   "/js/volume.js",
   "/js/ui.js",
-  "/js/pwa.js"
+  "/js/pwa.js",
+  "/js/core/tema.js",
+  "/js/core/movimento.js"
 ];
 const SAFE_PAGES = new Set([
   "/", "/index.html", "/planejamento.html", "/carnes.html", "/bebidas.html", "/extras.html",
@@ -46,8 +48,12 @@ self.addEventListener("activate", (event) => {
 });
 
 function isApi(requestUrl) { return requestUrl.pathname.startsWith("/api/"); }
-function isStatic(requestUrl) { return /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2?|webmanifest)$/.test(requestUrl.pathname); }
-function isApplicationCode(requestUrl) { return /\.(?:js|css)$/.test(requestUrl.pathname); }
+function isStatic(requestUrl) { return /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2?|webmanifest|glb)$/.test(requestUrl.pathname); }
+// Bibliotecas e modelos 3D levam a versão no caminho (vendor/three-0.187.0/,
+// assets/3d/v1/): o mesmo endereço nunca muda de conteúdo, então podem vir do
+// cache primeiro, mesmo sendo .js. Uma versão nova chega com outro endereço.
+function isVersioned(requestUrl) { return /^\/(?:vendor\/[a-z0-9-]+-\d[\w.]*\/|assets\/3d\/v\d+\/)/.test(requestUrl.pathname); }
+function isApplicationCode(requestUrl) { return /\.(?:js|css)$/.test(requestUrl.pathname) && !isVersioned(requestUrl); }
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;

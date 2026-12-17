@@ -102,6 +102,23 @@
         return nos;
     }
 
+    // A cena 3D (js/3d/cenas/home.js) desenha a turma com estes mesmos números.
+    // Só apresentação: nenhuma conta sai daqui além da que a folha já mostra.
+    function avisarConta(itens, { adultos, criancas }) {
+        const detalhe = Object.freeze({
+            adultos,
+            criancas,
+            pessoas: adultos + criancas,
+            itens: Object.freeze(itens.map((item) => Object.freeze({ ...item }))),
+        });
+        global.ChurrasPlanContaHome = detalhe;
+        try {
+            document.dispatchEvent(new CustomEvent("churrasplan:conta", { detail: detalhe }));
+        } catch {
+            /* Navegador sem CustomEvent: o 3D lê ChurrasPlanContaHome ao iniciar */
+        }
+    }
+
     function convidadosSalvos() {
         try {
             if (typeof EstadoChurrasco === "undefined" || EstadoChurrasco.totalPessoas() <= 0) return null;
@@ -160,6 +177,7 @@
             });
             if (volumes) volumes.atualizar(itens, { animar });
             atualizarLimites();
+            avisarConta(itens, atual);
 
             // Leitores de tela ouvem um resumo quando a pessoa para de ajustar
             global.clearTimeout(timerResumo);

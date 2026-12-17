@@ -32,6 +32,8 @@ colors:
   atencao-escuro: "#e7b866"
   erro-escuro: "#f08383"
   informacao-escuro: "#83b9d5"
+  brasa-brilho: "#f2a25c"
+  brasa-brilho-escuro: "#ffb070"
 typography:
   display:
     fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
@@ -222,7 +224,9 @@ O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base �
 
 A assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem: em miniatura, um por linha da folha de contas na primeira dobra da página inicial, e grande no resumo do resultado.
 
-A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema escuro segue o aparelho e troca a profundidade por superfície mais clara e contorno.
+A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema segue o aparelho ou a escolha da pessoa no botão Aparência (automático, claro ou escuro); o escuro troca a profundidade por superfície mais clara e contorno.
+
+Na página inicial, um palco 3D atrás do texto conta o churrasco em cinco capítulos, da churrasqueira acesa à loja do bairro, com os números da folha: espetos pela carne, pratos pela turma, blocos pelos totais. A cena é luz e matéria, não informação: toda quantidade continua escrita na folha, e sem 3D (efeitos desligados, movimento reduzido, aparelho sem WebGL 2 acelerado) a página é a mesma, sem as janelas do palco.
 
 **Key Characteristics:**
 - Neutro quente com um só acento terracota, usado em ação, link, seleção e foco.
@@ -230,11 +234,12 @@ A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem so
 - Raios em quatro degraus: 4 (selos), 6 (controles), 10 (cartões), 16 (contêineres).
 - Divisórias de 1 px em vez de caixas; sombra só onde algo fica sobre a mesa.
 - Volume isométrico de 30° como assinatura, sempre rotulado com número e unidade.
-- Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido.
+- Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido ou com os efeitos desligados.
+- Palco 3D na página inicial, atrás do texto, com os números da folha; a página funciona igual sem ele.
 
 ## Colors
 
-Paleta de papel e tinta quentes com um acento terracota controlado e quatro cores de estado sóbrias; cada cor tem par no tema escuro (sufixo `-escuro`), que entra por `prefers-color-scheme`.
+Paleta de papel e tinta quentes com um acento terracota controlado e quatro cores de estado sóbrias; cada cor tem par no tema escuro (sufixo `-escuro`), que entra pela escolha no botão Aparência ou, no automático, por `prefers-color-scheme`.
 
 ### Primary
 - **Terracota de Brasa** (marca-acento): botão primário, links, caixa marcada, rádio, trilho do controle deslizante, etapa atual, indicador da aba atual na barra do app, anel de foco e cursor de texto. No tema escuro vira um terracota claro, e o texto sobre ele passa a ser a tinta escura.
@@ -252,6 +257,9 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 ### Estados
 - **Verde Sálvia** (sucesso), **Mostarda** (atencao), **Vermelho Tijolo** (erro), **Azul Ardósia** (informacao): selos, alertas e erro de campo. Cada um tem um véu (mistura de 8 a 14% sobre a superfície elevada) para o fundo do alerta. O azul de informação também pinta o bloco de bebidas no volume.
+
+### Luz
+- **Brilho de Brasa** (brasa-brilho): só luz. Marca o lugar do palco 3D enquanto a cena carrega e é a luz quente que segue o mouse nos cartões da home (mistura de 16 a 22% sobre transparente). Nunca em texto, controle, borda ou fundo de seção.
 
 ### Named Rules
 **A Regra do Acento Escasso.** O terracota marca o que se clica, o que está selecionado e onde está o foco. Título, ícone de seção e superfície nunca ficam no acento; o único material pintado de acento é a carne no volume.
@@ -286,9 +294,9 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 Contêiner de 1200 px com margem lateral fluida (20 px no celular, 32 px a partir de 768, 48 a partir de 1200, 64 a partir de 1440). As áreas do app usam 1120 px e, a partir de 1080 px, um índice de seções fixo de 208 px à esquerda. Texto longo fica em 720 px.
 
-O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é a folha de contas: o título em Newsreader e uma frase (lado a lado em 7/5 a partir de 1000 px) sobre uma folha elevada na largura do conteúdo, com cabeçalho (título e contadores de adultos e crianças), quatro linhas (volume em miniatura, nome, regra escrita com os números da turma e total) e pé com a nota das regras e a ação. A 1440 × 900 a folha cabe inteira na primeira tela e a seção seguinte começa no ritmo de 96 px, sem espremer o respiro para aparecer na dobra. No celular a regra curta vai para baixo de cada total, a nota fica em duas linhas e o botão fecha a folha na primeira tela (390 × 844); com um planejamento em andamento, o atalho para continuar ocupa o lugar da nota. Na primeira visita, o aviso de métricas entra no fluxo logo abaixo da folha, nunca por cima dela. Cartões no app empilham com 24 px de intervalo.
+O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é a folha de contas: o título em Newsreader e uma frase (lado a lado em 7/5 a partir de 1000 px) sobre uma folha elevada na largura do conteúdo, com cabeçalho (título e contadores de adultos e crianças), quatro linhas (volume em miniatura, nome, regra escrita com os números da turma e total) e pé com a nota das regras e a ação. A 1440 × 900 a folha cabe inteira na primeira tela e a seção seguinte começa no ritmo de 96 px, sem espremer o respiro para aparecer na dobra. No celular a regra curta vai para baixo de cada total, a nota fica em duas linhas e o botão fecha a folha na primeira tela (390 × 844); com um planejamento em andamento, o atalho para continuar ocupa o lugar da nota. Com o palco 3D, a partir de 1000 px a primeira dobra vira duas colunas iguais (título, frase e folha à esquerda; a churrasqueira à direita, da altura do título ao pé da folha), a folha usa o arranjo de tablet com linhas mais justas e a nota curta, e continua inteira na primeira tela a 1440 × 900; no celular, uma janela de 200 a 260 px com a churrasqueira fica entre a frase e a folha, e o botão passa para baixo da primeira tela. Na primeira visita, o aviso de métricas entra no fluxo logo abaixo da folha, nunca por cima dela. Cartões no app empilham com 24 px de intervalo.
 
-Telas são conferidas em 320, 390 e 1440 px sem rolagem horizontal; abaixo de 380 px os rótulos de botão quebram linha em vez de alargar a página. Conteúdo montado por script reserva a altura antes (etapas, palco do volume) para não empurrar o que já está na tela.
+Telas são conferidas em 320, 390 e 1440 px sem rolagem horizontal; abaixo de 380 px os rótulos de botão quebram linha em vez de alargar a página. Conteúdo montado por script reserva a altura antes (etapas, palco do volume, janelas do palco 3D) para não empurrar o que já está na tela.
 
 ## Elevation & Depth
 
@@ -352,6 +360,15 @@ Superfície elevada com contorno de 1 px, raio 16 e sombra forte sobre o véu; a
 ### Volume isométrico
 A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê. Na home ele aparece em miniatura (alvos de 32 × 52 px no celular, 40 × 52 px no tablet e 56 × 60 px no desktop, sem rótulos, porque o nome e o total estão na linha), um por linha da folha e todos na mesma escala: fixa até 20 kg/L, encolhe acima e, em turmas pequenas, cresce até o menor bloco ter 3 px, sem passar da altura do alvo; em qualquer turma a altura segue proporcional ao valor.
 
+### Aparência
+Botão de 40 a 44 px com ícone de traço (meio círculo no automático, sol no claro, lua no escuro), no fim do cabeçalho do site, no início da barra do app e ao lado de "Voltar ao site" nas páginas de conta. Abre um menu (popover) com o tema em três rádios (Automático, "Segue o aparelho"; Claro; Escuro) e uma caixa "Efeitos 3D e animações", que fica desabilitada e explica quando o aparelho pede movimento reduzido. A troca de tema revela o novo tema em círculo a partir do botão (560 ms) quando os efeitos estão ligados; Esc fecha e devolve o foco ao botão.
+
+### Movimento
+Três intensidades pela página. **Intensa** (home, guias, páginas comerciais e convite): blocos que começam fora da tela entram ao rolar com opacidade e 28 px em 720 ms, escalonados de 80 ms entre irmãos; o foco do teclado revela na hora. O título da home entra palavra por palavra, subindo 0,32 em e saindo de um desfoque de 10 px em 1 s, sem esconder o texto. Cartões da home recebem a luz quente que segue o mouse e inclinam até 4° em perspectiva de 900 px; botões primários grandes são atraídos até 6 px na horizontal e 4 px na vertical, com mola de 260 ms. O total de exemplo conta até o valor escrito. **Contextual** (planejador e resultado): só a entrada de 12 px em 420 ms. **Discreta** (conta, painéis, login, pagamento): só as transições de interface. Entre páginas, uma View Transition de documento mantém o cabeçalho parado. Tudo some com movimento reduzido ou efeitos desligados, e o conteúdo nunca depende do movimento para aparecer.
+
+### Palco 3D
+Um canvas fixo atrás da página, sem receber cliques, por onde a cena aparece nas janelas reservadas de cada seção da home (200 a 260 px no celular, 280 a 400 px a partir de 768 px e a coluna inteira da primeira dobra no desktop). Os materiais seguem os tokens: o acento pinta lata, rótulos, toldo e pinos; bebidas, carvão e gelo usam as cores do volume isométrico. No claro, luz de tarde e sombra macia sobre o papel; no escuro, a brasa vira a luz principal, com contraluz frio. Os objetos entram e saem de cada capítulo com atraso escalonado, a churrasqueira gira com arrasto horizontal e balança de leve no toque, e a câmera acompanha o mouse em poucos graus. Enquanto a cena carrega, um brilho de brasa marca o lugar e some em 900 ms quando ela aparece.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -362,6 +379,8 @@ A assinatura. Um SVG em isometria de 30° com um bloco por material, altura prop
 - **Do** separe seções com divisórias de 1 px ou faixas de superfície antes de recorrer a caixas.
 - **Do** rotule cada bloco do volume com nome e valor e acompanhe o diagrama com a legenda de estimativa.
 - **Do** dê a cada cor de estado um texto que diga o estado.
+- **Do** reserve o espaço do palco 3D antes da primeira pintura e deixe a página idêntica ao layout sem 3D quando ele não vier.
+- **Do** leve para a cena 3D só números que a página já mostra escritos.
 
 ### Don't:
 - **Don't** pinte títulos, ícones de seção ou fundos de seção no acento.
@@ -370,3 +389,5 @@ A assinatura. Um SVG em isometria de 30° com um bloco por material, altura prop
 - **Don't** use rótulos em maiúsculas espaçadas nem rótulo pequeno acima do título.
 - **Don't** troque o rótulo do volume por perspectiva nem incline o diagrama fora da isometria de 30°.
 - **Don't** anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido.
+- **Don't** ponha conteúdo, rótulo ou ação só dentro do 3D, nem 3D e movimento intenso em painéis de trabalho, conta, login e pagamento.
+- **Don't** use o brilho de brasa em texto, controle ou fundo; ele é luz.

@@ -577,7 +577,32 @@
       {
         "name": "movimento-reduzido",
         "value": "prefers-reduced-motion: reduce",
-        "purpose": "Transições e animações caem para 0.01ms; o volume desenha direto no destino."
+        "purpose": "Transições e animações caem para 0.01ms; o volume desenha direto no destino; sem palco 3D."
+      },
+      {
+        "name": "ease-mola",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "purpose": "Botões magnéticos da home (260 ms)."
+      },
+      {
+        "name": "t-revelar",
+        "value": "720ms",
+        "purpose": "Entrada de blocos ao rolar nas páginas públicas, escalonada em 80 ms; 420 ms e 12 px no planejador e no resultado."
+      },
+      {
+        "name": "t-tema",
+        "value": "560ms",
+        "purpose": "Revelação circular do novo tema a partir do botão Aparência."
+      },
+      {
+        "name": "texto-cinetico",
+        "value": "1000ms, ease-out, 90 ms entre palavras",
+        "purpose": "Título da home: palavras sobem 0,32 em e saem de um desfoque de 10 px, sem esconder o texto."
+      },
+      {
+        "name": "efeitos-reduzidos",
+        "value": "data-efeitos=\"reduzidos\"",
+        "purpose": "Escolha no botão Aparência; desliga revelações, magnetismo, inclinação, contadores, View Transitions e o palco 3D, como o movimento reduzido do sistema."
       }
     ],
     "breakpoints": [
@@ -714,7 +739,8 @@
       "Raios em quatro degraus: 4 (selos), 6 (controles), 10 (cartões), 16 (contêineres).",
       "Divisórias de 1 px em vez de caixas; sombra só onde algo fica sobre a mesa.",
       "Volume isométrico de 30° como assinatura, sempre rotulado com número e unidade.",
-      "Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido."
+      "Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido ou com os efeitos desligados.",
+      "Palco 3D na página inicial, atrás do texto, com os números da folha; a página funciona igual sem ele."
     ],
     "rules": [
       {
@@ -755,7 +781,9 @@
       "Do coloque todo hover dentro de `(hover: hover) and (pointer: fine)` e dê ao toque uma resposta de pressão de 100 ms.",
       "Do separe seções com divisórias de 1 px ou faixas de superfície antes de recorrer a caixas.",
       "Do rotule cada bloco do volume com nome e valor e acompanhe o diagrama com a legenda de estimativa.",
-      "Do dê a cada cor de estado um texto que diga o estado."
+      "Do dê a cada cor de estado um texto que diga o estado.",
+      "Do reserve o espaço do palco 3D antes da primeira pintura e deixe a página idêntica ao layout sem 3D quando ele não vier.",
+      "Do leve para a cena 3D só números que a página já mostra escritos."
     ],
     "donts": [
       "Don't pinte títulos, ícones de seção ou fundos de seção no acento.",
@@ -763,7 +791,9 @@
       "Don't use a Newsreader para números, rótulos ou botões.",
       "Don't use rótulos em maiúsculas espaçadas nem rótulo pequeno acima do título.",
       "Don't troque o rótulo do volume por perspectiva nem incline o diagrama fora da isometria de 30°.",
-      "Don't anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido."
+      "Don't anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido.",
+      "Don't ponha conteúdo, rótulo ou ação só dentro do 3D, nem 3D e movimento intenso em painéis de trabalho, conta, login e pagamento.",
+      "Don't use o brilho de brasa em texto, controle ou fundo; ele é luz."
     ]
   }
 }
