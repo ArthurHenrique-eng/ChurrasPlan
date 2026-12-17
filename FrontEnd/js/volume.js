@@ -28,8 +28,11 @@
     const DURACAO_ENTRADA = 360;
     const DURACAO_RESPOSTA = 200;
 
+    // "Efeitos 3D e animações" desligado em Aparência (js/core/tema.js grava
+    // data-efeitos="reduzidos") vale como movimento reduzido do sistema.
     const reduzirMovimento = () =>
-        Boolean(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        global.document.documentElement.getAttribute("data-efeitos") === "reduzidos"
+        || Boolean(global.matchMedia && global.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     function formatar(valor, unidade) {
         const numero = Number(valor) || 0;

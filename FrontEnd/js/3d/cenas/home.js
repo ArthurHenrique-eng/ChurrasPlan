@@ -525,6 +525,10 @@ export class CenaHome {
                 if (o.isMesh) o.castShadow = false;
             });
         }
+        // Menos partículas: as nuvens já existem, então só as primeiras são
+        // desenhadas. As posições foram sorteadas, e o recorte continua espalhado.
+        if (this.brasas) this.brasas.geometry.setDrawRange(0, qualidade.brasas);
+        if (this.fumaca) this.fumaca.geometry.setDrawRange(0, qualidade.fumaca);
     }
 
     // ------------------------------------------------------------ página -> h

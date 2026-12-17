@@ -219,4 +219,20 @@ r = rodar({ palco: true, busca: "?efeitos3d=forcar", memoria: 1 });
 assert.equal(r.attr("data-palco"), "nao", "?efeitos3d=forcar não vale fora de localhost");
 assert.equal(r.window.ChurrasPlanCapacidade.forcar3d, false);
 
+// Scripts que respeitam o movimento reduzido do sistema também respeitam
+// "Efeitos 3D e animações" desligado em Aparência (data-efeitos="reduzidos")
+function scripts(dir) {
+    return readdirSync(dir).flatMap((nome) => {
+        const caminho = join(dir, nome);
+        if (statSync(caminho).isDirectory()) return scripts(caminho);
+        return nome.endsWith(".js") ? [caminho] : [];
+    });
+}
+for (const arquivo of scripts("FrontEnd/js")) {
+    if (arquivo === join("FrontEnd/js/core/tema.js")) continue; // é quem decide data-efeitos
+    const fonte = readFileSync(arquivo, "utf8");
+    if (!fonte.includes("prefers-reduced-motion")) continue;
+    assert.ok(fonte.includes('"data-efeitos"'), arquivo + ": movimento reduzido deve valer também para data-efeitos=\"reduzidos\"");
+}
+
 console.log("Tema Hybrid, efeitos e reserva do palco 3D: OK (" + lista.length + " páginas).");

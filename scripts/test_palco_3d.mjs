@@ -101,6 +101,28 @@ for (const nome of acento[1].match(/"([a-z-]+)"/g)) {
     assert.ok(todosMateriais.has(nome.slice(1, -1)), `material de acento ${nome} não existe nos kits`);
 }
 
+// Cada degrau de reduzirQualidade chega à cena: densidade e sombras no palco
+// (motor.js), quantidade de partículas nas nuvens já montadas (aoReduzir).
+const qualidadeJs = readFileSync(join(RAIZ_3D, "qualidade.js"), "utf8").replace(/^export /gm, "");
+const contextoQualidade = { window: { devicePixelRatio: 2 } };
+vm.runInNewContext(qualidadeJs, contextoQualidade);
+for (const nivel of ["alto", "medio"]) {
+    const q = contextoQualidade.escolherQualidade(nivel);
+    const inicial = { brasas: q.brasas, fumaca: q.fumaca };
+    let degraus = 0;
+    while (contextoQualidade.reduzirQualidade(q)) {
+        degraus += 1;
+        assert.ok(degraus <= 10, `nível ${nivel}: reduzirQualidade deve chegar ao último degrau`);
+    }
+    assert.ok(q.brasas < inicial.brasas && q.fumaca < inicial.fumaca, `nível ${nivel}: a redução deve chegar às partículas`);
+}
+const inicioAoReduzir = cena.indexOf("aoReduzir(qualidade) {");
+assert.ok(inicioAoReduzir > 0, "CenaHome.aoReduzir não encontrado");
+const aoReduzir = cena.slice(inicioAoReduzir, cena.indexOf("\n    }\n", inicioAoReduzir));
+for (const nuvem of ["brasas", "fumaca"]) {
+    assert.ok(aoReduzir.includes(`this.${nuvem}.geometry.setDrawRange(0, qualidade.${nuvem})`), `aoReduzir deve aplicar qualidade.${nuvem} à nuvem já montada`);
+}
+
 // ---------------------------------------------------------------- cache
 // Pastas versionadas são imutáveis: o SW serve do cache sem ir à rede; o
 // código da aplicação (inclusive js/3d) continua indo à rede a cada visita.
