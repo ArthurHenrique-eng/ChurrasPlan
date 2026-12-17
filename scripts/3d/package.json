@@ -1,15 +1,21 @@
 {
   "name": "churrasplan-3d-build",
   "private": true,
-  "description": "Gera as bibliotecas hospedadas em FrontEnd/vendor/ e os modelos GLB de FrontEnd/assets/3d/. Não faz parte do deploy.",
+  "description": "Gera as bibliotecas hospedadas em FrontEnd/vendor/ e os modelos 3D de FrontEnd/assets/3d/ (v1 desenhados em código, v2 objetos reais). Não faz parte do deploy.",
   "type": "module",
   "scripts": {
     "vendor": "node construir-vendor.mjs",
     "modelos": "node gerar-modelos.mjs",
+    "reais": "node preparar-reais.mjs",
     "verificar": "node construir-vendor.mjs --verificar && node gerar-modelos.mjs --verificar"
   },
   "devDependencies": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
     "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6",
     "three": "0.187.0"
   }
 }

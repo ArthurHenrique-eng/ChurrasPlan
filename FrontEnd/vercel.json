@@ -46,7 +46,12 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
-        },
+        }
+      ]
+    },
+    {
+      "source": "/assets/3d/(.*)\\.glb",
+      "headers": [
         {
           "key": "Content-Type",
           "value": "model/gltf-binary"

@@ -52,8 +52,8 @@
 }
 
 .auth-copy h1 {
-  max-width: 14ch;
-  font-size: clamp(2.375rem, 1.3rem + 3.6vw, 4rem);
+  max-width: 17ch;
+  font-size: clamp(2.25rem, 1.2rem + 2.8vw, 3.25rem);
   font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.02em;
@@ -1009,7 +1009,8 @@
   border-radius: var(--r-sm);
   background: var(--surface);
   color: var(--texto-principal);
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-15);
   line-height: 1.9;
   white-space: pre-wrap;

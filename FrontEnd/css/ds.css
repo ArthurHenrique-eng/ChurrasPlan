@@ -1,7 +1,7 @@
 /* ==========================================================================
    ChurrasPlan — Design system "Padrão 3d"
    Sóbrio, editorial, humano e preciso: base neutra quente e acento
-   controlado. Títulos em Newsreader, interface e números em Inter. A
+   controlado. Uma só família (Archivo) em títulos, interface e números. A
    assinatura são volumes isométricos que mostram quantidades (js/volume.js).
 
    Organização
@@ -22,63 +22,52 @@
 
 /* 1. Fontes e tokens ===================================================== */
 
-/* Newsreader variável (peso 400–600, tamanho óptico 12–72) e Inter variável
-   (peso 100–900), só o subconjunto latino que o português usa. Nenhuma das
-   duas é pré-carregada: as faces "Fallback" abaixo têm as métricas medidas
-   no texto real, então a troca não muda a quebra das linhas. */
+/* Uma família só no site inteiro: Archivo variável (peso 400–800, largura
+   100–125%), só o subconjunto latino que o português usa. O texto e a
+   interface usam a largura normal; os títulos, a semiexpandida (112,5%),
+   que dá o tom de letreiro. Não é pré-carregada: as faces "Archivo
+   Fallback" abaixo têm as larguras medidas no texto real das páginas
+   (Arial / Liberation Sans), então a troca não muda a quebra das linhas.
+   Alturas: as da Archivo (878/210 por 1000) divididas pelo ajuste. */
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Archivo";
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
   font-display: swap;
-  src: url("../fonts/newsreader-var.woff2") format("woff2");
+  src: url("../fonts/archivo-var.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("../fonts/inter-var.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Inter Fallback";
+  font-family: "Archivo Fallback";
   font-weight: 100 549;
+  font-stretch: 50% 105%;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
-  size-adjust: 106.4%;
-  ascent-override: 91%;
-  descent-override: 22.7%;
+  size-adjust: 97.2%;
+  ascent-override: 90.3%;
+  descent-override: 21.6%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Inter Fallback";
+  font-family: "Archivo Fallback";
   font-weight: 550 900;
+  font-stretch: 50% 105%;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
-  size-adjust: 101.2%;
-  ascent-override: 95.7%;
-  descent-override: 23.8%;
+  size-adjust: 93.8%;
+  ascent-override: 93.6%;
+  descent-override: 22.4%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Newsreader Fallback";
-  font-weight: 100 549;
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Tinos");
-  size-adjust: 106%;
-  ascent-override: 69.3%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Newsreader Fallback";
-  font-weight: 550 900;
-  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("Tinos Bold");
-  size-adjust: 104.4%;
-  ascent-override: 70.4%;
-  descent-override: 25.4%;
+  font-family: "Archivo Fallback";
+  font-weight: 100 900;
+  font-stretch: 105.1% 200%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 112.4%;
+  ascent-override: 78.1%;
+  descent-override: 18.7%;
   line-gap-override: 0%;
 }
 
@@ -131,11 +120,14 @@
   --volume-sombra: rgba(36, 33, 30, 0.09);
 
   /* Tipografia */
-  --font-display: "Newsreader", "Newsreader Fallback", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Uma família para tudo; os três nomes continuam para os estilos que já
+     os usam. --largura-titulo é a largura (font-stretch) dos títulos. */
+  --font-sans: "Archivo", "Archivo Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --largura-titulo: 112.5%;
   /* Escala do Padrão 3d: valores de celular; a partir de 768 px, os de tela grande */
-  --tipo-display: 3rem;
+  --tipo-display: 2.625rem;
   --tipo-h1: 2.5rem;
   --tipo-h2: 2rem;
   --tipo-h3: 1.5rem;
@@ -254,7 +246,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --tipo-display: 4.5rem;
+    --tipo-display: 4rem;
     --tipo-h1: 3.5rem;
     --tipo-h2: 2.5rem;
     --tipo-h3: 1.75rem;
@@ -392,7 +384,6 @@ body {
   font-weight: 400;
   line-height: var(--lh-corpo);
   font-synthesis-weight: none;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -407,7 +398,8 @@ h6 {
   margin: 0;
   color: var(--texto-principal);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: var(--largura-titulo);
   text-wrap: balance;
 }
 
@@ -430,6 +422,8 @@ h3 {
 
 h4 {
   font-family: var(--font-sans);
+  font-weight: 600;
+  font-stretch: 100%;
   font-size: var(--fs-15);
   line-height: 1.35;
 }
@@ -493,6 +487,7 @@ li::marker {
 code,
 kbd {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.875em;
   background: var(--superficie-recuada);
   border: 1px solid var(--borda);

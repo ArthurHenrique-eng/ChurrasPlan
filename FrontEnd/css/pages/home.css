@@ -31,10 +31,10 @@
   gap: var(--space-12);
 }
 
-/* Abaixo de 384 px o título encolhe com a tela para continuar em duas linhas */
+/* Abaixo de 420 px o título encolhe com a tela para continuar em duas linhas */
 .hero-titulo {
-  max-width: 12ch;
-  font-size: min(var(--tipo-display), 12.5vw);
+  max-width: 15ch;
+  font-size: min(var(--tipo-display), 10vw);
   line-height: var(--lh-display);
   letter-spacing: -0.02em;
 }
@@ -308,7 +308,7 @@
   }
 
   .hero-titulo {
-    font-size: clamp(3rem, 5vw, var(--tipo-display));
+    font-size: clamp(2.625rem, 4.5vw, var(--tipo-display));
   }
 }
 
@@ -509,7 +509,8 @@
   color: var(--texto-principal);
   font-family: var(--font-display);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: var(--largura-titulo);
 }
 
 .preview-option {
@@ -783,7 +784,8 @@
 .audience-card__titulo {
   font-family: var(--font-display);
   font-size: var(--tipo-h3);
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: var(--largura-titulo);
   line-height: var(--lh-h3);
 }
 
@@ -875,6 +877,22 @@ html[data-palco="sim"] .palco-janela--hero {
 
 html[data-palco="sim"] .palco-janela--hero:active {
   cursor: grabbing;
+}
+
+/* Texto e cena ligados (data-palco-alvo): a linha que fala do objeto
+   apontado na cena, ou que recebe o ponteiro ou o foco, ganha um véu quente
+   (os cartões, um contorno de acento). Só fundo e contorno: nada muda de
+   tamanho nem de lugar. A classe só existe com a cena carregada. */
+html.palco-pronto [data-palco-alvo] {
+  transition: background-color var(--t-hover) var(--ease-out), box-shadow var(--t-hover) var(--ease-out);
+}
+
+html.palco-pronto :is(.conta-linha, .preview-option, .shopping-demo li, .how-steps li).palco-ligado {
+  background-color: var(--luz-hover);
+}
+
+html.palco-pronto .audience-card.palco-ligado {
+  box-shadow: inset 0 0 0 1px var(--marca-acento);
 }
 
 /* A faixa de superfície do cardápio esconderia o palco */

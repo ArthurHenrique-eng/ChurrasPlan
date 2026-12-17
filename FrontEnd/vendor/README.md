@@ -29,5 +29,8 @@ Para usar um nome novo do Three.js: acrescente-o em `js/3d/three.js`, rode
 `npm run vendor` e grave o arquivo gerado. O CI roda `npm run verificar` e
 `scripts/test_palco_3d.mjs`, que falham se a lista e o arquivo divergirem.
 
-Os modelos de `assets/3d/v<n>/` seguem a mesma regra (pasta versionada,
-gerada por `npm run modelos`). Veja `docs/ChurrasPlanSaaS.md`, seção 24.
+Os modelos de `assets/3d/v<n>/` seguem a mesma regra (pasta versionada).
+`v1` é gerada por `npm run modelos` (desenhos em código); `v2`, a que a home
+usa, por `npm run reais` (objetos reais, CC BY 4.0, lista e créditos em
+`scripts/3d/modelos-reais.json`). Veja `docs/ChurrasPlanSaaS.md`, seções 24
+e 25.
