@@ -18,7 +18,7 @@ const versao = exportacao[2];
 const pastaVendor = `FrontEnd/vendor/three-${versao}`;
 const recorte = readFileSync(join(pastaVendor, "three.min.js"), "utf8");
 assert.ok(existsSync(join(pastaVendor, "LICENSE")), "licença MIT do Three.js deve acompanhar o recorte");
-assert.match(recorte.slice(0, 300), new RegExp(`three\\.js r${versao.split(".")[1]} \\(${versao.replace(/\./g, "\\.")}\\) \\| MIT License`), "cabeçalho com versão e licença");
+assert.ok(recorte.slice(0, 300).includes(`three.js r${versao.split(".")[1]} (${versao}) | MIT License`), "cabeçalho com versão e licença");
 const final = recorte.match(/export\{([^}]+)\};?\s*$/);
 assert.ok(final, "recorte deve ser um módulo ES com export no final");
 const exportados = final[1].split(",").map((par) => par.trim().split(/\s+as\s+/).pop());
