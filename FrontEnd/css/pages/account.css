@@ -30,6 +30,33 @@
   gap: var(--s-4);
 }
 
+/* Celular: "Voltar ao site" e "Voltar ao login" cabem numa linha ao lado da
+   marca e do botão Aparência; abaixo de 360 px a marca fica só no ícone. */
+@media (max-width: 480px) {
+  .auth-topbar__inner {
+    gap: 10px;
+  }
+
+  .auth-topbar .brand-lockup__icon {
+    width: 34px;
+    height: 32px;
+  }
+
+  .auth-topbar .brand-lockup__wordmark {
+    width: clamp(96px, 30vw - 12px, 118px);
+  }
+
+  .auth-topbar__inner > .text-button {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 359px) {
+  .auth-topbar .brand-lockup__wordmark {
+    display: none;
+  }
+}
+
 .auth-main {
   flex: 1 0 auto;
   width: min(1080px, 100% - 2 * var(--gutter));

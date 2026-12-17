@@ -987,8 +987,11 @@ export class CenaHome {
         const calor = (this.calor || 1) * (1 + this.chama * 0.7);
         if (this.brasas) this.brasas.atualizar(tempo, this.palco.renderizador.domElement.height, presencaFogo * calor);
         if (this.fumaca) this.fumaca.atualizar(tempo, this.palco.renderizador.domElement.height, presencaFogo);
+        // Sem fogo, a luz da brasa fica com intensidade 0, mas continua visível:
+        // ligar e desligar `visible` muda o número de luzes da cena, e o three.js
+        // recompila os shaders de todo material na tela (travadas de 200 a
+        // 600 ms no meio da rolagem, medidas em 17/12/2026).
         this.luzes.atualizar(dt, tempo, presencaFogo * calor);
-        this.luzes.brasa.visible = presencaFogo > 0.01;
         // Apontar o carvão no tambor aviva a brasa (o tambor não se mexe)
         const avivar = 1 + 0.6 * ((this.atorBrasas && this.atorBrasas.realce) || 0);
         if (this.materialBrasa) this.materialBrasa.emissiveIntensity = (this.materialBrasa.userData.forca || 1.6) * this.luzes.tremor * calor * avivar;

@@ -886,7 +886,7 @@ O 3D começa depois do evento `load`, quando o navegador fica ocioso, e não ent
 
 ## 25. Frontend: objetos reais no 3D, página inicial ligada à cena e fonte única (17/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 25.6. Não está em produção. Pedido do Arthur: trocar os desenhos do 3D por objetos reais (carne, carrinho, churrasqueira; só a loja do último capítulo pode continuar desenhada), fazer o conteúdo da página inicial interagir com o 3D e deixar uma só fonte no site. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #69, squash `4a47432`; ajuste dos pratos no PR #70, `4d834bd`). Validado localmente conforme 25.6 e conferido no ar (seção 26). Pedido do Arthur: trocar os desenhos do 3D por objetos reais (carne, carrinho, churrasqueira; só a loja do último capítulo pode continuar desenhada), fazer o conteúdo da página inicial interagir com o 3D e deixar uma só fonte no site. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
 
 ### 25.1 Modelos reais
 
@@ -947,3 +947,44 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 - **Peso do 3D:** a home com 3D baixa cerca de 487 KB de modelos e texturas no primeiro kit (antes 144 KB) e mais 464 KB na rolagem. Não entra no LCP, mas pesa em rede móvel lenta; não foi medido em aparelho real.
 - **Quadro em renderização por software:** no SwiftShader com CPU 4× mais lenta, o quadro médio ficou em cerca de 52 ms (antes, abaixo de 50 ms), quase todo no desenho nativo. Não representa aparelho com GPU, que ainda não foi testado (mesma pendência de 24.8).
 - Erro de console já existente em produção: no redirecionamento de `minha-conta.html` para `login.html` sem sessão, o Chrome às vezes registra "Transition was aborted because of invalid state" (View Transition entre documentos). Sem efeito visível; uma tentativa de correção em `tema.js` não reduziu o erro e foi desfeita.
+
+## 26. Frontend: revisão no ar do design 3D e da fonte única (17/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 26.4. As seções 24 e 25 estão em produção; esta revisão ainda não. Pedido do Arthur: colocar o resultado no ar e verificar fluidez, encaixe dos textos, posição e funcionamento de tudo, usando plugins e skills. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+
+### 26.1 Revisão no ar
+
+- As 37 páginas de `churrasplan.vercel.app` em 320 × 700 (claro), 390 × 844 (escuro), 1024 × 768 (claro) e 1440 × 900 (escuro), com consentimento de análise recusado para não enviar telemetria: nenhuma rolagem lateral, nenhuma imagem quebrada, 5.825 elementos de texto todos em Archivo, redirecionamentos sem sessão como esperado.
+- O alerta de contraste do axe em `.benefit p` (index, 320 e 1024 px) era a medição no meio da animação de revelação: depois de a revelação terminar, axe (WCAG 2.0, 2.1 e 2.2 A/AA) não acha violação no index em 320 e 1024 px, claro e escuro.
+- Alvos de toque: nenhum alvo abaixo de 24 × 24 px sem o espaçamento exigido pelo WCAG 2.2 (2.5.8) em index, login, cadastro, planejamento, planos e onde-comprar (390 px).
+
+### 26.2 Textos que não cabiam
+
+- **Cabeçalho das páginas de conta** (`login`, `cadastro`, `preferencias`, `verificar-email`, `recuperar-senha`, `redefinir-senha`): "Voltar ao site" e "Voltar ao login" quebravam em duas linhas de 360 a 414 px e em três a 320 px, saindo da tela. Até 480 px a marca usa o tamanho do cabeçalho do app e o logotipo encolhe com a tela (`clamp(96px, 30vw - 12px, 118px)`); o link fica em uma linha. Abaixo de 360 px a marca fica só no ícone (o link continua com o nome acessível "ChurrasPlan, página inicial"). `css/pages/account.css`.
+- **Cabeçalho do app** (planejador e conta): a 320 px quebrava em duas linhas (86 px). Mesma regra do logotipo; o nome na conta corta com reticências a partir de 8 caracteres até 480 px. `css/ds.css`.
+- **Marca em todo o site:** com `picture { display: contents }`, o `<source>` do logotipo escuro virava um item flexível vazio e somava outro intervalo, deixando ícone e logotipo a 20 px em vez dos 10 px do token. `.brand-lockup source { display: none }`; a troca do logotipo claro e escuro continua funcionando.
+- **Etapas do planejador:** a 320 px o nome da etapa atual saía "Planejame…". A etapa atual ganha mais espaço no celular (`flex-grow` 3.4).
+- **Barra de ações do planejador:** "Voltar ao início" fica em uma linha; quando falta espaço (320 px), quem quebra é o botão principal, em duas linhas equilibradas.
+- **Resultado:** a 320 px "R$ 25,22" quebrava no meio do valor. O número do resumo encolhe com a tela abaixo de 395 px; até "R$ 125,50" cabe em uma linha de 320 a 1280 px.
+
+### 26.3 Fluidez da home
+
+- Medido no Chromium com SwiftShader (sem GPU; serve para achar causa, não para medir quadros de aparelho): a cada vez que a churrasqueira saía ou voltava, `luzes.brasa.visible` mudava o número de luzes da cena e o three.js recompilava o shader de todo material na tela. Foram 29 compilações durante uma rolagem completa, com travadas de 200 a 590 ms. A luz da brasa agora fica sempre na cena e apaga pela intensidade, que já ia a 0 sem fogo (`js/3d/cenas/home.js`). Depois: 14 compilações e a maior travada, 586 ms, sumiu.
+- As compilações que restam vêm de duas fontes: o material de profundidade da sombra, compilado no primeiro quadro com sombra (2 vezes), e a redução de qualidade do motor, que desliga as sombras quando o quadro passa de 25 ms (sempre no SwiftShader). Ao desligar as sombras, o motor agora já pede a compilação de todos os materiais pela `compileAsync` quando o navegador tem `KHR_parallel_shader_compile`, em vez de compilar um por um quando cada capítulo aparece (`js/3d/motor.js`). O SwiftShader não tem essa extensão; o caminho foi exercitado simulando a extensão: as compilações passaram a sair juntas no momento da redução, sem erro.
+- Na rolagem: 1,8 ms de JavaScript, 0,03 ms de layout e 0,07 ms de estilo por quadro (antes do PR #69: 1,7 ms; 0,03; 0,10). CLS na carga e na rolagem da home: 0,003 (antes do PR #69: 0,074).
+- Efeitos do ponteiro (luz e inclinação dos cartões) custam cerca de 1 ms de estilo por movimento; tornar as variáveis não herdadas (`@property`) não mudou a medida, então ficaram como estão.
+
+### 26.4 Comprovação (17/12/2026, local)
+
+- E2E: `pytest e2e`, 14 aprovados (PostgreSQL 16 local com Alembic, ambiente do job de E2E do CI).
+- `node --check` em `FrontEnd/js` e `sw.js`, os 11 `scripts/test_*.mjs` do CI, `validate_frontend.py` (37 HTML) e `npm run verificar` em `scripts/3d`: OK.
+- Fluxo completo com conta de teste local: cadastro, planejamento, carnes, bebidas, extras e resultado salvos na conta; `minha-conta`, `onde-comprar` e `resultado` em 390 e 320 px sem rolagem lateral nem texto cortado.
+- Cabeçalhos em uma linha (64 px) de 320 a 414 px em `login` e `planejamento`; nome da etapa inteiro de 320 a 414 px.
+- Detector do impeccable em index, login, planejamento, carnes e planos (1280 e 390 px): só "paleta creme" (a paleta Brasa definida no `DESIGN.md`) e "uma coluna passa da dobra" no planejador (formulário com coluna lateral curta, padrão de formulário). Nenhuma mudança por esses dois.
+
+### 26.5 Pendências
+
+- Não testado em celular real nem em Safari ou Firefox; o custo de quadro com GPU real continua sem medida.
+- Abas da área logada (`app-nav`) rolam para o lado no celular e cortam o último nome na borda; é o sinal de que há mais abas. Mantido.
+- O erro "Transition was aborted because of invalid state" no redirecionamento sem sessão (25.7) continua; sem efeito visível.
+
