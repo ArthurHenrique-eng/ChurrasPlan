@@ -177,6 +177,21 @@ function esferaDe(objeto) {
     return { centro, raio };
 }
 
+// A mesma esfera, medida com o objeto na origem e em escala 1: fora do
+// capítulo dele a escala é 0 e a matriz não teria inversa
+function esferaNaOrigem(o) {
+    const guardado = { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() };
+    o.position.set(0, 0, 0);
+    o.rotation.set(0, 0, 0);
+    o.scale.set(1, 1, 1);
+    const esfera = esferaDe(o);
+    o.position.copy(guardado.p);
+    o.rotation.copy(guardado.r);
+    o.scale.copy(guardado.s);
+    o.updateMatrixWorld(true);
+    return esfera;
+}
+
 // Mancha de sombra macia (sem mapa de sombras, no nível médio)
 function texturaMancha() {
     const canvas = document.createElement("canvas");
@@ -485,17 +500,7 @@ export class CenaHome {
     // Esferas de apontar, medidas com cada objeto na própria origem
     calcularEsferas() {
         for (const ator of this.atores) {
-            if (ator.esfera || !ator.alvos.size) continue;
-            const o = ator.objeto;
-            const guardado = { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() };
-            o.position.set(0, 0, 0);
-            o.rotation.set(0, 0, 0);
-            o.scale.set(1, 1, 1);
-            ator.esfera = esferaDe(o);
-            o.position.copy(guardado.p);
-            o.rotation.copy(guardado.r);
-            o.scale.copy(guardado.s);
-            o.updateMatrixWorld(true);
+            if (!ator.esfera && ator.alvos.size) ator.esfera = esferaNaOrigem(ator.objeto);
         }
     }
 
@@ -802,7 +807,8 @@ export class CenaHome {
         this.pratos.instanceMatrix.needsUpdate = true;
         this.pratos.computeBoundingSphere();
         this.raioPratos = aneis[aneis.length - 1][1] + 0.12;
-        if (this.atorPratos) this.atorPratos.esfera = null;
+        // O anel mudou de tamanho: a esfera de apontar acompanha
+        if (this.atorPratos) this.atorPratos.esfera = esferaNaOrigem(this.atorPratos.objeto);
     }
 
     // ------------------------------------------------------------ tema
