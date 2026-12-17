@@ -191,6 +191,12 @@ export class Palco {
                     });
                 }
                 if (this.aoReduzir) this.aoReduzir(this.qualidade);
+                // Sem sombras, todo material precisa de outro shader. Com a
+                // compilação paralela, eles saem agora, fora da thread principal,
+                // e não um a um quando cada capítulo aparece no meio da rolagem.
+                if (this.renderizador.extensions.has("KHR_parallel_shader_compile")) {
+                    this.compilar().catch(() => {});
+                }
             }
         }
     }

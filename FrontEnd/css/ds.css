@@ -694,6 +694,12 @@ table,
   display: contents;
 }
 
+/* Com display: contents, o <source> do <picture> virava um item flexível
+   vazio e somava outro gap: ícone e logotipo ficavam a 20 px, não a 10 px. */
+.brand-lockup source {
+  display: none;
+}
+
 .brand-lockup__icon {
   width: 38px;
   height: 36px;
@@ -997,6 +1003,31 @@ table,
 
 @media (max-width: 600px) {
   .save-state {
+    display: none;
+  }
+}
+
+/* Celular: marca, Aparência e conta numa linha só. O logotipo encolhe com a
+   tela, o nome na conta corta com reticências e, abaixo de 360 px, a marca
+   fica só no ícone (o link continua dizendo "ChurrasPlan, página inicial"). */
+@media (max-width: 480px) {
+  .app-bar .brand-lockup__wordmark {
+    width: clamp(96px, 30vw - 12px, 118px);
+  }
+
+  .app-bar__end {
+    gap: var(--space-8);
+  }
+
+  .app-bar .account-chip > span:last-child {
+    max-width: 8ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-bar .brand-lockup__wordmark {
     display: none;
   }
 }
@@ -2599,8 +2630,9 @@ dialog::backdrop {
     flex: 1 1 0;
   }
 
+  /* 3.4 deixa "Planejamento", o nome mais longo, inteiro até em 320 px */
   .steps li.active {
-    flex-grow: 2.8;
+    flex-grow: 3.4;
   }
 
   .steps li:not(.active) .step-label,
