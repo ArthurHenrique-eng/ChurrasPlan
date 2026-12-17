@@ -1,0 +1,363 @@
+{
+  "$comentario": "Fontes dos modelos 3D reais da home. Lido por preparar-reais.mjs (gera FrontEnd/assets/3d/v2/) e por scripts/test_palco_3d.mjs (confere kits e créditos). Toda entrada com licença CC BY 4.0 precisa aparecer em FrontEnd/creditos-3d.html.",
+  "fonte": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/",
+  "destino": "FrontEnd/assets/3d/v2",
+  "kits": {
+    "churrasco.glb": [
+      "churrasqueira",
+      "carvao",
+      "bife",
+      "linguica",
+      "caixa-termica",
+      "lata",
+      "saco-carvao"
+    ],
+    "mercado.glb": [
+      "bifes-papel",
+      "picanha",
+      "pao",
+      "prato",
+      "carrinho",
+      "loja",
+      "pino"
+    ]
+  },
+  "desenhados": {
+    "$comentario": "Modelos desenhados em código (scripts/3d/gerar-modelos.mjs), copiados do kit v1. A loja do último capítulo continua desenhada, a pedido do dono do produto.",
+    "loja": "v1/mercado.glb",
+    "pino": "v1/mercado.glb"
+  },
+  "modelos": {
+    "churrasqueira": {
+      "uid": "d96375cba6924dca9e4e07dc8eed287f",
+      "arquivo": "glbs/000-119/d96375cba6924dca9e4e07dc8eed287f.glb",
+      "sha256": "0222e9d892a76e8bd4e4d9555f14a9584b0498225a2fae0d52c9cd0993cd5e67",
+      "titulo": "Grill",
+      "autor": "TatariN_174",
+      "url": "https://sketchfab.com/3d-models/d96375cba6924dca9e4e07dc8eed287f",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "y",
+        "metros": 0.95
+      },
+      "textura": 512,
+      "mapas": [
+        "base",
+        "mr"
+      ],
+      "normais": "originais",
+      "texturaDetalhe": 128,
+      "cor": "#5c5652"
+    },
+    "carvao": {
+      "uid": "c8d2447cc0ed4539aa13dc633596f387",
+      "arquivo": "glbs/000-027/c8d2447cc0ed4539aa13dc633596f387.glb",
+      "sha256": "2990000eea624d13d6a1562cc362b1cf5dfb10161919d24864fbae56ebbcc45c",
+      "titulo": "Coal",
+      "autor": "EDUROCK – Educational Virtual Rock Collection",
+      "url": "https://sketchfab.com/3d-models/c8d2447cc0ed4539aa13dc633596f387",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.06
+      },
+      "simplificar": {
+        "razao": 0.0008,
+        "erro": 0.08
+      },
+      "mapas": [],
+      "cor": "#1f1d1c",
+      "aspereza": 0.92
+    },
+    "bife": {
+      "uid": "8e2a4923a1064dd5abf1fd93e4878910",
+      "arquivo": "glbs/000-055/8e2a4923a1064dd5abf1fd93e4878910.glb",
+      "sha256": "0533572bb91120ad6b3a26653319e6bebf2cfa385f6f0320af934bd56b109d9a",
+      "titulo": "Cote de boeuf",
+      "autor": "alban",
+      "url": "https://sketchfab.com/3d-models/8e2a4923a1064dd5abf1fd93e4878910",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.2
+      },
+      "simplificar": {
+        "razao": 0.12,
+        "erro": 0.006
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.55
+    },
+    "linguica": {
+      "uid": "25f6eb11e6814e0785d4f57b1ce6213e",
+      "arquivo": "glbs/000-040/25f6eb11e6814e0785d4f57b1ce6213e.glb",
+      "sha256": "5a463b7fbd0c94d33808bd5614babb919827641622e99bef48418ae396f5d994",
+      "titulo": "Kielbasa Sausage",
+      "autor": "mingu3307",
+      "url": "https://sketchfab.com/3d-models/25f6eb11e6814e0785d4f57b1ce6213e",
+      "licenca": "CC BY 4.0",
+      "recorte": {
+        "min": [
+          -0.12,
+          -0.085,
+          -0.04
+        ],
+        "max": [
+          0.96,
+          0.2,
+          0.86
+        ]
+      },
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.2
+      },
+      "simplificar": {
+        "razao": 0.08,
+        "erro": 0.006
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.45
+    },
+    "caixa-termica": {
+      "uid": "1424536a79474381b1a85f7691656b88",
+      "arquivo": "glbs/000-152/1424536a79474381b1a85f7691656b88.glb",
+      "sha256": "c7903b399b625c802a45255854e241a5d3f176b760fc358dce5b48cdbdf26bc1",
+      "titulo": "Esky Cooler",
+      "autor": "rileylane",
+      "url": "https://sketchfab.com/3d-models/1424536a79474381b1a85f7691656b88",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "x",
+        "metros": 0.6
+      },
+      "textura": 512,
+      "mapas": [
+        "base",
+        "mr"
+      ],
+      "normais": "originais"
+    },
+    "lata": {
+      "uid": "3d0c9c38f10b4e739db811893dbac786",
+      "arquivo": "glbs/000-125/3d0c9c38f10b4e739db811893dbac786.glb",
+      "sha256": "da3abc87911bb089e7777adaf3b489c97276e5d8ba192f01a176f23a93f3b03f",
+      "titulo": "Generic Beverage Can",
+      "autor": "CGoutset",
+      "url": "https://sketchfab.com/3d-models/3d0c9c38f10b4e739db811893dbac786",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "y",
+        "metros": 0.122
+      },
+      "simplificar": {
+        "razao": 0.06,
+        "erro": 0.006
+      },
+      "textura": 256,
+      "mapas": [
+        "base",
+        "mr"
+      ],
+      "normais": "originais",
+      "pintar": [
+        {
+          "retangulo": [
+            0,
+            0,
+            1,
+            0.5
+          ],
+          "cor": "#9e3b26"
+        },
+        {
+          "retangulo": [
+            0,
+            0.5,
+            1,
+            0.53
+          ],
+          "cor": "#f3e7d3"
+        },
+        {
+          "retangulo": [
+            0,
+            0.53,
+            1,
+            0.735
+          ],
+          "cor": "#c4c6c9"
+        },
+        {
+          "mapa": "mr",
+          "retangulo": [
+            0,
+            0,
+            1,
+            0.53
+          ],
+          "cor": "#005a99"
+        },
+        {
+          "mapa": "mr",
+          "retangulo": [
+            0,
+            0.53,
+            1,
+            0.735
+          ],
+          "cor": "#0038ff"
+        }
+      ]
+    },
+    "bifes-papel": {
+      "uid": "9753fcce430a463aa463240cea633d99",
+      "arquivo": "glbs/000-087/9753fcce430a463aa463240cea633d99.glb",
+      "sha256": "805afd845f7a083759b9e229472930cfca41817dc71c2739844951a119cf3043",
+      "titulo": "Eataly steak scanned with iPhone 12 lidar",
+      "autor": "alban",
+      "url": "https://sketchfab.com/3d-models/9753fcce430a463aa463240cea633d99",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.34
+      },
+      "simplificar": {
+        "razao": 0.2,
+        "erro": 0.004
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.7
+    },
+    "picanha": {
+      "uid": "ebceabd3e6c94e28a8e9e8a7af839298",
+      "arquivo": "glbs/000-043/ebceabd3e6c94e28a8e9e8a7af839298.glb",
+      "sha256": "7a20c51f12ff7b61d6eb152a52937166a6bfbd792f21ab7870090aa3fd4e39a0",
+      "titulo": "Picanha",
+      "autor": "ceroeurosproducciones",
+      "url": "https://sketchfab.com/3d-models/ebceabd3e6c94e28a8e9e8a7af839298",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.36
+      },
+      "simplificar": {
+        "razao": 0.07,
+        "erro": 0.006
+      },
+      "textura": 384,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.6
+    },
+    "pao": {
+      "uid": "091345bcc34f4e95a85843e551eadbe7",
+      "arquivo": "glbs/000-048/091345bcc34f4e95a85843e551eadbe7.glb",
+      "sha256": "6410fcf983d491c406808186ea2aaa8509de717ce655a20f2cee409880cba4bb",
+      "titulo": "Hotdog lowpoly (7k tris) 3D scan",
+      "autor": "Xeverian",
+      "url": "https://sketchfab.com/3d-models/091345bcc34f4e95a85843e551eadbe7",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.24
+      },
+      "simplificar": {
+        "razao": 0.12,
+        "erro": 0.006
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.8,
+      "texturaDetalhe": 128
+    },
+    "prato": {
+      "uid": "e2a3f48382574bfba83e1ae8ba52860a",
+      "arquivo": "glbs/000-066/e2a3f48382574bfba83e1ae8ba52860a.glb",
+      "sha256": "8b1ebeb95a9b02bda46be1d0fac0ac88339fbf7eb820a078fcf2bf18324f812b",
+      "titulo": "Salad plate",
+      "autor": "alban",
+      "url": "https://sketchfab.com/3d-models/e2a3f48382574bfba83e1ae8ba52860a",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.26
+      },
+      "simplificar": {
+        "razao": 0.012,
+        "erro": 0.01
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.5
+    },
+    "saco-carvao": {
+      "uid": "46fee35f6ac14f6489f51ffdebfa814b",
+      "arquivo": "glbs/000-098/46fee35f6ac14f6489f51ffdebfa814b.glb",
+      "sha256": "1c2e29fab9bbe312c8213c543ed809109a244d96ff579b2dcace48e776ea0274",
+      "titulo": "Brown Paper Bag Standing",
+      "autor": "jimmygunawan",
+      "url": "https://sketchfab.com/3d-models/46fee35f6ac14f6489f51ffdebfa814b",
+      "licenca": "CC BY 4.0",
+      "recorte": {
+        "min": [
+          -0.1,
+          0.03,
+          -0.15
+        ],
+        "max": [
+          0.1,
+          0.4,
+          0.16
+        ]
+      },
+      "medida": {
+        "eixo": "y",
+        "metros": 0.42
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "aspereza": 0.9
+    },
+    "carrinho": {
+      "uid": "5770a906c5004041b65604126e71b620",
+      "arquivo": "glbs/000-091/5770a906c5004041b65604126e71b620.glb",
+      "sha256": "33ff3c7de950337facc1c9c5585d45a7c74e25fa0227b7bc18edbab349e342c4",
+      "titulo": "Shopping Trolley",
+      "autor": "MehraN",
+      "url": "https://sketchfab.com/3d-models/5770a906c5004041b65604126e71b620",
+      "licenca": "CC BY 4.0",
+      "medida": {
+        "eixo": "y",
+        "metros": 1.0
+      },
+      "simplificar": {
+        "razao": 0.2,
+        "erro": 0.002
+      },
+      "textura": 256,
+      "mapas": [
+        "base",
+        "mr"
+      ],
+      "normais": "originais",
+      "texturaDetalhe": 128
+    }
+  }
+}

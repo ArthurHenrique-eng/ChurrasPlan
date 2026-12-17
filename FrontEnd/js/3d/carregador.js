@@ -1,21 +1,23 @@
 /**
- * carregador.js — carrega os kits GLB de FrontEnd/assets/3d/v1/.
+ * carregador.js — carrega os kits GLB de FrontEnd/assets/3d/.
  *
  * Cada kit é um arquivo com vários modelos nomeados (veja
- * scripts/3d/gerar-modelos.mjs). O arquivo é pedido uma vez por página; as
- * cenas pegam cópias dos modelos com modelo(kit, nome), que compartilham
- * geometria e material com o original. Quem precisar mudar a cor de uma cópia
+ * scripts/3d/preparar-reais.mjs e scripts/3d/gerar-modelos.mjs), pedido pelo
+ * caminho com a versão ("v2/churrasco.glb"), uma vez por página. As cenas
+ * pegam cópias dos modelos com modelo(kit, nome), que compartilham geometria
+ * e material com o original. Quem precisar mudar a cor de uma cópia
  * sem afetar as outras usa materialProprio().
  *
- * A pasta v1 é versionada: um modelo novo vai para v2, e o cache imutável
- * (sw.js, vercel.json, nginx.conf) continua correto.
+ * As pastas são versionadas (v1, v2…): um modelo novo vai para a próxima, e o
+ * cache imutável (sw.js, vercel.json, nginx.conf) continua correto.
  */
 import { GLTFLoader } from "./three.js";
 
 const kits = new Map();
 
 export function urlKit(arquivo) {
-    return new URL(`../../assets/3d/v1/${arquivo}`, import.meta.url).href;
+    if (!/^v\d+\/[a-z0-9-]+\.glb$/.test(arquivo)) throw new Error(`Kit 3D sem versão no caminho: ${arquivo}`);
+    return new URL(`../../assets/3d/${arquivo}`, import.meta.url).href;
 }
 
 export function carregarKit(arquivo) {

@@ -92,7 +92,7 @@ ChurrasPlan/
 │   ├── css/
 │   │   ├── ds.css      # design system Padrão 3d: tokens e componentes
 │   │   └── pages/      # um CSS por grupo de páginas
-│   ├── fonts/          # Newsreader e Inter variáveis (OFL)
+│   ├── fonts/          # Archivo variável (OFL), única família do site
 │   ├── guias/          # gerado por scripts/build_seo.py
 │   ├── js/
 │   ├── manifest.webmanifest

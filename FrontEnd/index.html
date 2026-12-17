@@ -37,7 +37,7 @@
 <section class="home-hero" id="inicio" aria-labelledby="hero-titulo">
   <div class="container-page">
     <div class="hero-topo">
-      <h1 id="hero-titulo" class="hero-titulo texto-cinetico"><span class="linha"><span class="palavra" style="--i:0">Menos</span> <span class="palavra" style="--i:1">conta.</span></span> <span class="linha"><span class="palavra" style="--i:2">Mais</span> <span class="palavra" style="--i:3">churrasco.</span></span></h1>
+      <h1 id="hero-titulo" class="hero-titulo texto-cinetico" data-palco-alvo="fogo"><span class="linha"><span class="palavra" style="--i:0">Menos</span> <span class="palavra" style="--i:1">conta.</span></span> <span class="linha"><span class="palavra" style="--i:2">Mais</span> <span class="palavra" style="--i:3">churrasco.</span></span></h1>
       <p class="hero-lead">Toda quantidade tem uma conta. Aqui ela fica à mostra<span class="hero-lead__resto">, com as mesmas regras do cálculo completo, e muda quando você muda a turma</span>.</p>
     </div>
 
@@ -68,7 +68,7 @@
       </div>
 
       <ul class="conta-linhas volume" id="conta-linhas">
-        <li class="conta-linha">
+        <li class="conta-linha" data-palco-alvo="carne">
           <span class="conta-linha__volume" data-miniatura="carne" aria-hidden="true"></span>
           <div class="conta-linha__texto">
             <h3 class="conta-linha__nome">Carne</h3>
@@ -76,7 +76,7 @@
             <p class="conta-linha__regra" data-regra="carne"><b>12</b> adultos × <b>0,40 kg</b> + <b>2</b> crianças × <b>0,20 kg</b></p>
           </div>
         </li>
-        <li class="conta-linha">
+        <li class="conta-linha" data-palco-alvo="bebidas">
           <span class="conta-linha__volume" data-miniatura="bebidas" aria-hidden="true"></span>
           <div class="conta-linha__texto">
             <h3 class="conta-linha__nome">Bebidas</h3>
@@ -84,7 +84,7 @@
             <p class="conta-linha__regra" data-regra="bebidas"><b>14</b> pessoas × <b>1,25 L</b> <span class="conta-linha__extenso">(0,75 L de água e 0,50 L de refrigerante)</span><span class="conta-linha__curto">de água e refrigerante</span></p>
           </div>
         </li>
-        <li class="conta-linha">
+        <li class="conta-linha" data-palco-alvo="carvao">
           <span class="conta-linha__volume" data-miniatura="carvao" aria-hidden="true"></span>
           <div class="conta-linha__texto">
             <h3 class="conta-linha__nome">Carvão</h3>
@@ -92,7 +92,7 @@
             <p class="conta-linha__regra" data-regra="carvao">metade do peso da carne: <b>5,2 kg</b> × <b>0,5</b></p>
           </div>
         </li>
-        <li class="conta-linha">
+        <li class="conta-linha" data-palco-alvo="gelo">
           <span class="conta-linha__volume" data-miniatura="gelo" aria-hidden="true"></span>
           <div class="conta-linha__texto">
             <h3 class="conta-linha__nome">Gelo</h3>
@@ -105,7 +105,7 @@
       <div class="conta-folha__pe">
         <p class="conta-folha__nota">Regras de um almoço de 4 horas com perfil normal.<span class="conta-folha__nota-resto"> No planejador você escolhe os cortes, inclui cerveja e vê quanto custa.</span> Grátis e sem cadastro.</p>
         <div class="hero-acoes">
-          <button class="btn btn--primary btn--lg" type="submit" id="hero-planejar">Planejar para 14 pessoas</button>
+          <button class="btn btn--primary btn--lg" type="submit" id="hero-planejar" data-palco-alvo="fogo">Planejar para 14 pessoas</button>
           <a id="link-continuar" class="text-button" href="planejamento.html" hidden></a>
         </div>
       </div>
@@ -130,15 +130,15 @@
           <p>O resultado indica se o valor vem de oferta de loja parceira, de referência de orçamento ou se o item ainda está sem preço.</p>
         </div>
       </div>
-      <a href="planejamento.html" class="btn btn--primary">Começar meu planejamento</a>
+      <a href="planejamento.html" class="btn btn--primary" data-palco-alvo="tudo">Começar meu planejamento</a>
     </div>
     <div class="menu-preview" aria-hidden="true">
       <p class="menu-preview__title">Cardápio do sábado</p>
-      <div class="preview-option"><span>Picanha</span><b>60%</b></div>
-      <div class="preview-option"><span>Linguiça</span><b>40%</b></div>
-      <div class="preview-option"><span>Pão de alho</span><i class="display-switch on"></i></div>
-      <div class="preview-option"><span>Cerveja e refrigerante</span><i class="display-switch on"></i></div>
-      <div class="preview-option"><span>Gelo e carvão</span><i class="display-switch on"></i></div>
+      <div class="preview-option" data-palco-alvo="carne"><span>Picanha</span><b>60%</b></div>
+      <div class="preview-option" data-palco-alvo="linguica"><span>Linguiça</span><b>40%</b></div>
+      <div class="preview-option" data-palco-alvo="pao"><span>Pão de alho</span><i class="display-switch on"></i></div>
+      <div class="preview-option" data-palco-alvo="bebidas"><span>Cerveja e refrigerante</span><i class="display-switch on"></i></div>
+      <div class="preview-option" data-palco-alvo="gelo carvao"><span>Gelo e carvão</span><i class="display-switch on"></i></div>
       <div class="preview-option is-off"><span>Opção vegetariana</span><i class="display-switch"></i></div>
     </div>
   </div>
@@ -152,17 +152,17 @@
     </div>
     <div class="palco-janela" data-palco-foco="planejamento" aria-hidden="true"></div>
     <ol class="how-steps">
-      <li>
+      <li data-palco-alvo="pratos">
         <span class="how-number">1</span>
         <h3>Conte sobre o encontro</h3>
         <p>Adultos, crianças, ocasião, duração e perfil de consumo. Restrições alimentares entram aqui também.</p>
       </li>
-      <li>
+      <li data-palco-alvo="picanha">
         <span class="how-number">2</span>
         <h3>Monte a grelha</h3>
         <p>Escolha os cortes e divida os percentuais. Inclua bebidas, carvão, gelo e acompanhamentos.</p>
       </li>
-      <li>
+      <li data-palco-alvo="tudo">
         <span class="how-number">3</span>
         <h3>Leve a lista pronta</h3>
         <p>Veja a necessidade, a quantidade de compra em embalagens, o custo estimado e quanto cada pessoa paga.</p>
@@ -185,13 +185,13 @@
     <div class="shopping-list-card" role="img" aria-label="Exemplo de lista de compras para 12 pessoas: picanha 3 kg e linguiça 2 kg já marcadas; carvão, refrigerante e gelo por comprar; estimativa de R$ 412,80.">
       <header class="shopping-list-card__head"><span>Exemplo de lista</span><span>12 pessoas</span></header>
       <ul class="shopping-demo">
-        <li class="is-done"><span>Picanha</span><strong>3,0 kg</strong></li>
-        <li class="is-done"><span>Linguiça</span><strong>2,0 kg</strong></li>
-        <li><span>Carvão</span><strong>1 saco de 3 kg</strong></li>
-        <li><span>Refrigerante</span><strong>4 garrafas de 2 L</strong></li>
-        <li><span>Gelo</span><strong>2 sacos de 5 kg</strong></li>
+        <li class="is-done" data-palco-alvo="carne"><span>Picanha</span><strong>3,0 kg</strong></li>
+        <li class="is-done" data-palco-alvo="linguica"><span>Linguiça</span><strong>2,0 kg</strong></li>
+        <li data-palco-alvo="carvao"><span>Carvão</span><strong>1 saco de 3 kg</strong></li>
+        <li data-palco-alvo="bebidas"><span>Refrigerante</span><strong>4 garrafas de 2 L</strong></li>
+        <li data-palco-alvo="gelo"><span>Gelo</span><strong>2 sacos de 5 kg</strong></li>
       </ul>
-      <p class="shopping-demo__total"><span>Estimativa</span><strong data-contar>R$ 412,80</strong></p>
+      <p class="shopping-demo__total" data-palco-alvo="carrinho"><span>Estimativa</span><strong data-contar>R$ 412,80</strong></p>
     </div>
   </div>
 </section>
@@ -201,12 +201,12 @@
     <h2 id="negocios-titulo" class="audience-title">Para negócios</h2>
     <div class="palco-janela" data-palco-foco="estabelecimentos" aria-hidden="true"></div>
     <div class="audience-grid">
-      <a class="audience-card" href="profissional.html">
+      <a class="audience-card" href="profissional.html" data-palco-alvo="carrinho">
         <strong class="audience-card__titulo">Churrasqueiros e buffets</strong>
         <span class="audience-card__texto">Organize clientes e propostas com custos e margem calculados.</span>
         <span class="audience-card__link">Conhecer a área profissional</span>
       </a>
-      <a class="audience-card" href="parceiros.html">
+      <a class="audience-card" href="parceiros.html" data-palco-alvo="loja">
         <strong class="audience-card__titulo">Açougues e mercados</strong>
         <span class="audience-card__texto">Apareça para quem já está montando a lista do churrasco.</span>
         <span class="audience-card__link">Conhecer o ChurrasPlan Parceiros</span>
@@ -224,7 +224,7 @@
     <nav class="site-footer__nav" aria-label="Rodapé">
       <div><p class="site-footer__title">Produto</p><a href="planejamento.html">Planejar churrasco</a><a href="planos.html">Planos e preços</a><a href="onde-comprar.html">Onde comprar</a><a href="guias/index.html">Guias de churrasco</a></div>
       <div><p class="site-footer__title">Negócios</p><a href="parceiros.html">ChurrasPlan Parceiros</a><a href="parceiro.html">Área do parceiro</a><a href="profissional.html">Área profissional</a></div>
-      <div><p class="site-footer__title">Conta e privacidade</p><a href="minha-conta.html">Minha conta</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="cookies.html">Cookies</a></div>
+      <div><p class="site-footer__title">Conta e privacidade</p><a href="minha-conta.html">Minha conta</a><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="cookies.html">Cookies</a><a href="creditos-3d.html">Créditos dos modelos 3D</a></div>
     </nav>
   </div>
   <div class="site-footer__legal"><span>© 2026 ChurrasPlan</span><span>Quantidades e preços exibidos são estimativas de planejamento.</span></div>
