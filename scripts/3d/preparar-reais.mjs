@@ -78,23 +78,49 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const EXTENSOES_DESCARTADAS = ["KHR_materials_unlit", "KHR_materials_clearcoat", "KHR_materials_specular", "KHR_materials_ior", "KHR_texture_transform"];
 
 // ---------------------------------------------------------------- fontes
+// Só se baixa do espelho do Objaverse, por caminho no formato dele; o nome do
+// arquivo é o uid do modelo. Assim o manifesto não consegue apontar o script
+// para outro endereço.
+const ORIGEM_FONTES = "https://huggingface.co/datasets/allenai/objaverse/resolve/main/";
+const ARQUIVO_FONTE = /^glbs\/\d{3}-\d{3}\/([0-9a-f]{32})\.glb$/;
+
+function conferirHash(nome, bytes, esperado, origem) {
+    const hash = createHash("sha256").update(bytes).digest("hex");
+    if (hash !== esperado) throw new Error(`${nome}: SHA-256 de ${origem} é ${hash}, o manifesto diz ${esperado}`);
+}
+
+// Baixa para a memória e só grava depois de conferir o SHA-256. A gravação é
+// exclusiva (flag "wx"): se outro processo criou o arquivo no meio tempo, o
+// script para em vez de sobrescrever.
+async function baixar(nome, cfg, caminho) {
+    if (manifesto.fonte !== ORIGEM_FONTES) throw new Error(`modelos-reais.json: "fonte" precisa ser ${ORIGEM_FONTES}`);
+    const formato = ARQUIVO_FONTE.exec(cfg.arquivo);
+    if (!formato || formato[1] !== cfg.uid) throw new Error(`${nome}: "arquivo" fora do formato glbs/NNN-NNN/<uid>.glb`);
+    const url = new URL(cfg.arquivo, ORIGEM_FONTES).href;
+    let resposta;
+    try {
+        resposta = await fetch(url, { signal: AbortSignal.timeout(120000) });
+    } catch (erro) {
+        throw new Error(`${nome}: falha ao baixar ${url} (${erro.message}). Baixe o arquivo e grave em ${caminho}.`);
+    }
+    if (!resposta.ok) throw new Error(`${nome}: ${url} respondeu ${resposta.status}. Baixe o arquivo e grave em ${caminho}.`);
+    const bytes = Buffer.from(await resposta.arrayBuffer());
+    conferirHash(nome, bytes, cfg.sha256, url);
+    await writeFile(caminho, bytes, { flag: "wx" });
+    return bytes;
+}
+
 async function baixarFonte(nome, cfg) {
     await mkdir(FONTES, { recursive: true });
     const caminho = join(FONTES, `${cfg.uid}.glb`);
-    if (!existsSync(caminho)) {
-        const url = manifesto.fonte + cfg.arquivo;
-        let resposta;
-        try {
-            resposta = await fetch(url, { signal: AbortSignal.timeout(120000) });
-        } catch (erro) {
-            throw new Error(`${nome}: falha ao baixar ${url} (${erro.message}). Baixe o arquivo e grave em ${caminho}.`);
-        }
-        if (!resposta.ok) throw new Error(`${nome}: ${url} respondeu ${resposta.status}. Baixe o arquivo e grave em ${caminho}.`);
-        await writeFile(caminho, Buffer.from(await resposta.arrayBuffer()));
+    let bytes;
+    try {
+        bytes = await readFile(caminho);
+    } catch (erro) {
+        if (erro.code !== "ENOENT") throw erro;
+        bytes = await baixar(nome, cfg, caminho);
     }
-    const bytes = await readFile(caminho);
-    const hash = createHash("sha256").update(bytes).digest("hex");
-    if (hash !== cfg.sha256) throw new Error(`${nome}: SHA-256 de ${caminho} é ${hash}, o manifesto diz ${cfg.sha256}`);
+    conferirHash(nome, bytes, cfg.sha256, caminho);
     return caminho;
 }
 
