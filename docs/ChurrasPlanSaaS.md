@@ -4,6 +4,7 @@
 > **Atualizado:** 12/10/2026 (UTC). **Base histórica auditada:** commit `208f34954033dc7bb280bdaa72194ba1e37d854c`. **Revisão de lançamento:** API v6.10.0, Alembic head `20261012_0024`; implementação/evidências/gates na seção 19.
 > **Revisão funcional comprovada:** commit `8b3112a48bd7d271a858a1925e59c982043d6434`, [CI 38195317834](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317834), [CodeQL 38195317935](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317935) e [Container security 38195317810](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317810), todos success em 12/10/2026. Atualizações documentais posteriores não substituem essa identificação exata.
 > **Revisão visual do frontend:** design system Brasa em todas as páginas, sem mudança de API, schema ou regras (seção 20, 27/11/2026).
+> **Experiência imersiva:** tema Hybrid escolhido pela pessoa e palco 3D na página inicial, sem mudança de API, schema ou regras (seção 24, 17/12/2026, em PR).
 > **Objetivo:** consolidar as **35 notas Markdown** pré-existentes em `docs/` num único contexto de leitura. Os originais permanecem recuperáveis por links imutáveis no Git, listados na seção de histórico, sem manter arquivos obsoletos concorrentes. O README e imagens de `docs/assets/` são preservados.
 
 ## 0. Como uma IA deve usar e manter este documento
@@ -788,3 +789,96 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 **Depois do card de segundo fator (PR #59, 30/11/2026):** o código da sessão passou a ser pedido no card por cima da página, sem redirecionar para Segurança. O aviso `#mfa-contexto` ficou só no caminho que ainda chega com `?next=`: administrador sem autenticador que tocou em "Ativar agora". O texto diz para cadastrar o autenticador abaixo e que, depois de guardar os códigos de recuperação, a pessoa volta para a página de origem ("Guardei os códigos. Continuar").
 
 **Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.
+
+## 24. Frontend: experiência imersiva 3D e tema Hybrid (17/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4` (fases P1 a P4 do pedido "CHURRASPLAN IMMERSIVE 3D EXPERIENCE"), com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 24.7. Não está em produção. A mudança é de apresentação: API, rotas, schema, cálculos, autenticação, 2FA, Stripe Test, PWA e telemetria mantêm os mesmos contratos. O relatório da fase P0 (auditoria e preservação) está no documento "Design 3D ChurrasPlan: relatório P0", fora do repositório.
+
+### 24.1 Decisões
+
+- **Three.js r187 (0.187.0, MIT) hospedado no próprio site**, num recorte com só os 33 nomes usados (`vendor/three-0.187.0/three.min.js`, 627 KB, cerca de 157 KB com gzip). Nada vem de CDN em tempo de execução, e a CSP continua `script-src 'self' https://cdn.jsdelivr.net` (o jsDelivr segue só para o MapLibre).
+- **Sem GSAP, Lenis e Lottie.** GSAP foi avaliado (o pedido o citava) e não entrou: revelação ao rolar, mola, contadores e o mapa de rolagem do 3D cabem em IntersectionObserver, Web Animations e CSS, sem 46 KB a mais e sem a licença própria do GSAP. Lenis troca a rolagem nativa e prejudica leitores de tela e teclado. Lottie não tem uso aqui.
+- **Sem Draco, Meshopt e KTX2.** Esses decodificadores usam WASM, e a CSP não tem `'wasm-unsafe-eval'`; abrir a política por efeito visual foi descartado. Os modelos usam `KHR_mesh_quantization` (posições em int16, normais em int8), que o GLTFLoader lê sem decodificador.
+- **Modelos gerados no repositório**, não baixados nem desenhados à mão: `scripts/3d/gerar-modelos.mjs` monta churrasqueira, espetos (picanha, linguiça, pão de alho, queijo coalho, coração), carvão, pratos, bebidas, gelo, saco de carvão, carrinho, fachada de loja e pinos com geometria do Three.js e grava dois kits: `assets/3d/v1/churrasco.glb` (144 KB, 5.888 vértices, carregado com a página) e `mercado.glb` (108 KB, 4.561 vértices, carregado quando a pessoa rola até o segundo capítulo). Sem texturas: as cores vêm dos materiais e do tema.
+- **Tema escolhido pela pessoa:** automático (segue o aparelho), claro ou escuro, mais "Efeitos 3D e animações" ligados ou não, no botão Aparência de todos os cabeçalhos. A escolha fica em `localStorage` (`churrasplan.tema`, `churrasplan.efeitos`). Movimento reduzido no sistema sempre desliga os efeitos.
+- **Canvas único e fixo atrás da página** (`.palco-3d`, `z-index: -1`, `pointer-events: none`). As seções reservam "janelas" (`.palco-janela[data-palco-foco]`) por onde a cena aparece; a câmera desloca a lente (`setViewOffset`) para centralizar o objeto do capítulo na janela visível. O texto, os formulários e os links continuam no DOM, acima do canvas.
+
+### 24.2 Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `js/core/tema.js` | novo, no `<head>` de todas as páginas, sem `defer`: grava `data-tema`, `data-tema-preferencia`, `data-efeitos` e `data-palco` em `<html>` antes da primeira pintura (a CSP não permite script inline). Desenha o botão Aparência (popover nativo, com alternativa para navegador sem popover), troca o tema com revelação circular por View Transition, sincroniza logotipo e `theme-color` com a escolha e avisa as cenas pelo evento `churrasplan:aparencia`. Expõe `window.ChurrasPlanTema` e `window.ChurrasPlanCapacidade` |
+| `js/core/movimento.js` | novo, com `defer` em todas as páginas menos `offline.html`: movimento por perfil (intenso nas páginas públicas, contextual no planejador e no resultado, discreto na conta, nos painéis, no login e no pagamento), contadores `[data-contar]` e a entrada do palco 3D (`main[data-palco-cena]`) |
+| `js/3d/three.js` | lista única dos nomes do Three.js usados no site; os módulos 3D importam só daqui |
+| `js/3d/motor.js` | `Palco`: renderizador (alfa, NeutralToneMapping, sombras PCF), ambiente RoomEnvironment pré-filtrado, laço só com a cena visível, compilação de shaders antes de mostrar, qualidade adaptativa por tempo de quadro, perda de contexto, limite de 2 contextos por página e descarte |
+| `js/3d/carregador.js`, `descarte.js`, `qualidade.js`, `luzes.js`, `particulas.js`, `camera.js`, `interacao.js` | carga dos kits GLB com cache por arquivo; descarte de geometrias, materiais e texturas; níveis "alto" e "medio"; luzes que seguem as cores do tema (lidas dos tokens CSS); brasas e fumaça em shader de pontos; enquadramento por capítulo; paralaxe do mouse, arrasto para girar a churrasqueira e balanço leve no toque |
+| `js/3d/cenas/home.js` | a história da página inicial em cinco capítulos (24.4) |
+| `vendor/three-0.187.0/` | recorte do Three.js e `LICENSE` (MIT). Ver `vendor/README.md` |
+| `assets/3d/v1/*.glb` | os dois kits de modelos |
+| `css/ds.css` | tokens Hybrid, tema escuro por atributo e por media query, efeitos reduzidos, botão Aparência, revelação, texto cinético, luz e inclinação de cartões, botões magnéticos, canvas do palco e View Transitions entre páginas |
+| `css/pages/home.css` | janelas do palco por capítulo; no desktop, a primeira dobra em duas colunas (folha à esquerda, churrasqueira à direita) e a folha por consulta de contêiner |
+| `index.html` | `data-palco` na tag de `tema.js`, `data-palco-cena="home"` no `<main>`, título em palavras para o texto cinético, janelas do palco e nova ordem das seções: churrasco, cardápio, como funciona, lista de compras, para negócios |
+| `js/home-unificado.js` | depois de cada mudança na folha, publica os números já calculados (`window.ChurrasPlanContaHome` e o evento `churrasplan:conta`) para a cena 3D. Nenhuma regra mudou |
+| `sw.js` | v9.0.0; pré-carrega `tema.js` e `movimento.js`; pastas versionadas (`/vendor/<nome>-<versão>/`, `/assets/3d/v<n>/`) servidas do cache primeiro; o resto do código continua indo à rede a cada visita |
+| `vercel.json`, `nginx.conf` | `/vendor/` e `/assets/3d/` com `Cache-Control: public, max-age=31536000, immutable`; GLB com `Content-Type: model/gltf-binary`. CSP inalterada |
+| `manifest.webmanifest` | `background_color` e `theme_color` nos tons do Padrão 3d |
+| `scripts/3d/` | ferramentas de build, fora do deploy: `construir-vendor.mjs` (esbuild 0.28.2) e `gerar-modelos.mjs`; `npm run verificar` refaz os dois e compara byte a byte com o que está no repositório |
+| `scripts/test_tema.mjs`, `scripts/test_palco_3d.mjs` | testes novos (24.7), no job "Frontend static checks" do CI e em `scripts/test_all.*` |
+| `scripts/build_seo.py`, `guias/*.html` | o modelo dos guias passa a carregar `tema.js` e `movimento.js`; guias regerados |
+
+### 24.3 Quem recebe 3D
+
+`tema.js` decide antes da primeira pintura se a página reserva as janelas do palco (`<html data-palco="sim">`). Recebe 3D o aparelho com efeitos ligados, sem movimento reduzido, sem economia de dados nem rede 2g, com pelo menos 2 GB de memória e 2 núcleos (quando o navegador informa) e com WebGL 2 acelerado. Na página com palco, na primeira visita, um contexto WebGL 2 de teste é aberto com `failIfMajorPerformanceCaveat` (recusa renderização por software) e fechado; o resultado fica em `churrasplan.webgl` (`"1:<quando>"` ou `"0:<quando>"`, a recusa é testada de novo depois de 30 dias). Assim a decisão sai antes da pintura e o espaço reservado não some depois.
+
+Nível "alto" (mouse, 4 GB e 4 núcleos ou mais): sombras reais, até 2× de densidade de pixels, 240 brasas e 16 sopros de fumaça. Nível "medio" (toque ou aparelho menor): mancha de sombra desenhada, até 1,5×, 110 brasas e 8 sopros. Se os quadros passam de 25 ms em duas janelas seguidas, a cena reduz a densidade de pixels, depois tira as sombras, depois corta as partículas pela metade.
+
+Sem 3D (efeitos desligados, movimento reduzido, WebGL recusado, contexto perdido ou falha de carga) a página fica com o layout anterior: as janelas não ocupam espaço, o fundo volta a ser opaco e todo o conteúdo aparece sem animação. Se o renderizador falhar depois de uma sonda bem-sucedida, a cena é descartada, as janelas somem e a recusa fica guardada para a próxima visita.
+
+Teste local: `?efeitos3d=forcar` em `localhost` ou `127.0.0.1` aceita WebGL por software (SwiftShader) e ignora memória e núcleos, sem gravar nada. Fora desses endereços o parâmetro não tem efeito.
+
+### 24.4 A história da página inicial
+
+A cena acompanha a rolagem por um valor contínuo entre os cinco capítulos, calculado pela posição de cada janela na tela, com patamar suavizado no meio de cada capítulo:
+
+1. **Churrasco** (primeira dobra): churrasqueira com carvão aceso, brasas subindo, fumaça e espetos. O número de espetos acompanha a carne da folha (um a cada 0,75 kg, de 2 a 8) e o calor das brasas acompanha o carvão calculado. A churrasqueira gira com arrasto (mouse ou dedo, eixo horizontal; a rolagem vertical continua livre).
+2. **Ingredientes** (cardápio): os espetos saem da grelha e se alinham em leque, ao lado de saco de carvão, refrigerante, água, long neck, lata e gelo.
+3. **Planejamento** (como funciona): pratos em roda, um por pessoa até 40, e quatro blocos de volume (carne, bebidas, carvão e gelo) proporcionais aos totais da folha.
+4. **Lista de compras**: carrinho com os itens.
+5. **Estabelecimentos** (para negócios): fachada de loja com toldo, carrinho e pinos de mapa.
+
+Os números da cena vêm de `ChurrasPlanContaHome`, publicado por `home-unificado.js` com o resultado do cálculo que já existia; a cena não calcula quantidades. Toda quantidade continua escrita na folha. A cena é decorativa para leitores de tela (`aria-hidden`), desenha só quando alguma janela está na tela e para ao sair da página.
+
+### 24.5 Tema Hybrid e movimento
+
+- Tokens novos em `css/ds.css`, com par no tema escuro: `--brasa-brilho`, `--luz-quente` e `--luz-hover` (luz, nunca texto nem controle), `--volume-carvao`, `--volume-gelo` e `--volume-sombra` (antes fixos no volume isométrico e agora lidos também pela cena 3D), `--icone-select` e `--marca-feito` (ícones dos campos que mudam de traço com o tema); curva `--ease-mola`; durações `--t-revelar` (720 ms) e `--t-tema` (560 ms).
+- Tema escuro em dois blocos com os mesmos valores: `:root[data-tema="escuro"]` (escolha da pessoa) e `@media (prefers-color-scheme: dark) { :root:not([data-tema]) }` (sem JavaScript). `scripts/test_tema.mjs` compara os dois.
+- Movimento intenso (páginas públicas): blocos entram ao rolar (opacidade e 28 px, escalonados por 80 ms), só os que começam fora da tela, e o foco do teclado revela na hora; título da home com palavras subindo e saindo do desfoque (sem esconder o texto, para não atrasar o LCP); cartões da home com luz quente que segue o mouse e inclinação até 4°; botões primários grandes atraídos até 6 px; o total "R$ 412,80" conta ao aparecer e termina no texto original. Contextual (planejador e resultado): só revelação curta de 12 px. Discreto (conta, painéis, login, pagamento): nada além das transições de interface.
+- Entre páginas, View Transition de documento com o cabeçalho fixo; troca de tema com revelação circular a partir do botão. Tudo some com efeitos reduzidos.
+
+### 24.6 Desempenho
+
+Laboratório local, Chromium do Playwright, 390 × 844, CPU 4× mais lenta, rede de 1,6 Mbit/s, sem cache (mesmo roteiro da linha de base da fase P0):
+
+| Página | Antes (P0) | Depois |
+|---|---|---|
+| `index.html` | 207 KB, LCP 644 ms, CLS 0, TBT 237 ms | LCP 484 ms, CLS 0; com efeitos reduzidos, TBT 83 ms |
+| `planejamento.html` | LCP abaixo de 0,7 s | LCP 472 ms, CLS 0,0002, TBT 41 ms |
+| `login.html` | LCP abaixo de 0,7 s | LCP 408 ms, CLS 0, TBT 0 ms |
+
+O 3D começa depois do evento `load`, quando o navegador fica ocioso, e não entra no LCP. Custo medido nessa CPU: cerca de 110 a 270 ms para avaliar o Three.js e três tarefas de 159, 52 e 97 ms para montar a cena, cedendo a vez ao navegador entre as etapas. O primeiro quadro no SwiftShader (WebGL por software do ambiente de teste) levou 1,1 s; esse número não representa um aparelho com GPU, que compila os shaders em paralelo (`KHR_parallel_shader_compile`) antes do primeiro quadro. Os quadros seguintes ficaram abaixo de 50 ms mesmo no SwiftShader. Peso extra na home com 3D: cerca de 157 KB (Three.js com gzip) mais 144 KB do primeiro kit; o segundo kit (108 KB) só baixa na rolagem. Pastas versionadas ficam em cache por um ano.
+
+### 24.7 Comprovação (17/12/2026, local)
+
+- Checks do job "Frontend static checks": sintaxe de todo `FrontEnd/js` e do `sw.js`, os nove testes `.mjs` existentes, `validate_frontend.py` (36 HTML) e os dois novos: `test_tema.mjs` (tokens do escuro iguais nos dois blocos; `tema.js` no `<head>` antes do CSS em 36 páginas; cenários de tema, efeitos, sonda, recusa guardada, teste local forçado e nível 3D) e `test_palco_3d.mjs` (recorte do Three.js igual à lista; imports só relativos e só de nomes do recorte; 21 modelos pedidos pela cena existem nos kits; GLB sem extensões que exigem WASM; SW, Vercel e Nginx com cache imutável; CSP sem WASM). Os testes foram conferidos quebrando de propósito um modelo, um nome do recorte e um token.
+- `npm run verificar` em `scripts/3d`: recorte e GLB refeitos e idênticos ao repositório.
+- Backend: `pytest tests`, 242 aprovados (sem mudança no backend). `validate_schema.py` OK.
+- E2E: `pytest e2e`, 14 aprovados, com PostgreSQL 16 local migrado pelo Alembic e o frontend servido com a CSP da Vercel.
+- Navegador (Chromium com SwiftShader): os cinco capítulos em 1440 × 900 claro e escuro, 390 × 844 claro e escuro e 320 × 700 claro, sem rolagem horizontal; a 1440 × 900 a folha inteira, com o botão, fica na primeira tela; sem 3D (movimento reduzido, efeitos desligados, sonda recusada, renderizador recusado, recusa guardada) o layout é o anterior e o CLS medido foi 0; botão Aparência por teclado (Enter abre, Espaço escolhe, Esc fecha e devolve o foco) nos três tipos de cabeçalho.
+- axe-core 4 (WCAG 2.1 A/AA e boas práticas) em `index.html`, `planejamento.html`, `login.html` e `planos.html`, claro e escuro, com o 3D ligado: nenhuma violação.
+
+### 24.8 Pendências e riscos
+
+- **Não visto em aparelho real com GPU**: desempenho, aquecimento e bateria em celular Android e iPhone, e o 3D no Safari e no Firefox. Recomendado antes do merge: abrir a prévia da Vercel num celular intermediário e num iPhone.
+- No celular, a janela da churrasqueira (200 a 260 px) fica entre a frase e a folha, e o botão "Planejar para N pessoas" sai da primeira tela de 390 × 844. Sem 3D, continua como antes.
+- O renderizador que falha depois de uma sonda bem-sucedida tira as janelas já com a página aberta (um salto de layout, uma vez por aparelho). Não foi reproduzido com GPU real.
+- Fases seguintes do pedido, em PRs próprias: P5 (planejador), P6 (resultado e lista de compras), P7 (estabelecimentos e parceiros), P8 (conta, assinatura e profissional) e P9 (otimização e homologação).
