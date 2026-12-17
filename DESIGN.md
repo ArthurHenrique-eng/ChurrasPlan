@@ -36,61 +36,66 @@ colors:
   brasa-brilho-escuro: "#ffb070"
 typography:
   display:
-    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
-    fontSize: "3rem"
-    fontWeight: 600
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontSize: "2.625rem"
+    fontWeight: 700
+    fontVariation: "'wdth' 112.5"
     lineHeight: 1.08
     letterSpacing: "-0.02em"
   headline:
-    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "2.5rem"
-    fontWeight: 600
+    fontWeight: 700
+    fontVariation: "'wdth' 112.5"
     lineHeight: 1.12
     letterSpacing: "-0.01em"
   headline-section:
-    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "2rem"
-    fontWeight: 600
+    fontWeight: 700
+    fontVariation: "'wdth' 112.5"
     lineHeight: 1.2
     letterSpacing: "-0.01em"
   title:
-    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "1.5rem"
-    fontWeight: 600
+    fontWeight: 700
+    fontVariation: "'wdth' 112.5"
     lineHeight: 1.25
     letterSpacing: "-0.005em"
   title-small:
-    fontFamily: "Newsreader, Newsreader Fallback, ui-serif, Georgia, Times New Roman, serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "1.25rem"
-    fontWeight: 600
+    fontWeight: 700
+    fontVariation: "'wdth' 112.5"
     lineHeight: 1.25
   body:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
   body-lead:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 500
     lineHeight: 1.4
   caption:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.2
   button:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 500
     lineHeight: 1.2
   number:
-    fontFamily: "Inter, Inter Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
+    fontFamily: "Archivo, Archivo Fallback, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif"
     fontSize: "clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem)"
     fontWeight: 600
     lineHeight: 1
@@ -220,22 +225,22 @@ components:
 
 **Creative North Star: "A Conta à Mostra"**
 
-O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Títulos em Newsreader dão a voz editorial; tudo o que é interface e número fica em Inter, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.
+O ChurrasPlan veste o Padrão 3d: sóbrio, editorial, humano e preciso. A base é um neutro quente de papel (fundo principal, superfície e superfície elevada em três degraus quase brancos), a tinta é um marrom-grafite quente e há um único acento terracota, reservado para o que se faz (ação, link, seleção, foco). Uma só família, a Archivo, faz tudo: os títulos vêm em 700 e um pouco mais largos (largura 112,5%), e a interface e os números ficam na largura normal, com algarismos tabulares, porque a quantidade e o preço são o conteúdo.
 
 A assinatura é o volume isométrico: cada quantidade do churrasco (carne, bebidas, carvão, gelo) vira um bloco de altura proporcional ao número, rotulado com kg ou litros, sobre uma linha de base. Ele mostra a conta em vez de enfeitá-la, responde ao que a pessoa digita e aparece onde o tamanho da compra é a mensagem: em miniatura, um por linha da folha de contas na primeira dobra da página inicial, e grande no resumo do resultado.
 
 A densidade é de ferramenta de trabalho: cartões com contorno de 1 px e sem sombra nas telas do app, notas de resumo levemente erguidas por sombra, seções separadas por divisórias de 1 px e faixas de superfície, controles de 44 px. O tema segue o aparelho ou a escolha da pessoa no botão Aparência (automático, claro ou escuro); o escuro troca a profundidade por superfície mais clara e contorno.
 
-Na página inicial, um palco 3D atrás do texto conta o churrasco em cinco capítulos, da churrasqueira acesa à loja do bairro, com os números da folha: espetos pela carne, pratos pela turma, blocos pelos totais. A cena é luz e matéria, não informação: toda quantidade continua escrita na folha, e sem 3D (efeitos desligados, movimento reduzido, aparelho sem WebGL 2 acelerado) a página é a mesma, sem as janelas do palco.
+Na página inicial, um palco 3D atrás do texto conta o churrasco em cinco capítulos, da churrasqueira acesa à loja do bairro, com objetos reais escaneados ou modelados (churrasqueira, carvão, carnes, linguiça, pão, caixa térmica, latas, pratos, saco de carvão, carrinho) e os números da folha: carnes na grelha pela carne, pratos pela turma, latas e gelo pelas bebidas. O texto e a cena conversam: apontar uma linha, um cartão ou um link destaca os objetos de que ele fala, e apontar um objeto destaca o texto dele. A cena é luz e matéria, não informação: toda quantidade continua escrita na folha, e sem 3D (efeitos desligados, movimento reduzido, aparelho sem WebGL 2 acelerado) a página é a mesma, sem as janelas do palco.
 
 **Key Characteristics:**
 - Neutro quente com um só acento terracota, usado em ação, link, seleção e foco.
-- Newsreader 600 nos títulos; Inter na interface e nos números tabulares.
+- Archivo em tudo: títulos em 700 e largura 112,5%; interface e números tabulares na largura normal.
 - Raios em quatro degraus: 4 (selos), 6 (controles), 10 (cartões), 16 (contêineres).
 - Divisórias de 1 px em vez de caixas; sombra só onde algo fica sobre a mesa.
 - Volume isométrico de 30° como assinatura, sempre rotulado com número e unidade.
 - Hover só em ponteiro fino; movimento com ease-out e desligado em movimento reduzido ou com os efeitos desligados.
-- Palco 3D na página inicial, atrás do texto, com os números da folha; a página funciona igual sem ele.
+- Palco 3D na página inicial, atrás do texto, com objetos reais e os números da folha, ligado ao texto nos dois sentidos; a página funciona igual sem ele.
 
 ## Colors
 
@@ -268,25 +273,25 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 ## Typography
 
-**Display Font:** Newsreader variável, peso 400 a 600, tamanho óptico automático (com Newsreader Fallback de métricas ajustadas sobre Times New Roman, depois Georgia e serif)
-**Body Font:** Inter variável (com Inter Fallback de métricas ajustadas sobre Arial, depois system-ui)
-**Label/Mono Font:** Inter para rótulos; ui-monospace só para chaves e códigos técnicos
+**Display Font:** Archivo variável, peso 700, largura 112,5% (eixos limitados a peso 400 a 800 e largura 100 a 125%)
+**Body Font:** Archivo variável, peso 400 a 600, largura 100% (com Archivo Fallback: três faces de métricas ajustadas sobre Arial e Arial Bold, por peso e largura, depois system-ui)
+**Label/Mono Font:** Archivo; códigos de recuperação e textos técnicos usam a mesma família com algarismos tabulares
 
-**Character:** Uma serifa editorial de livro de receitas para os títulos e uma sem serifa neutra e exata para tudo o que se lê como dado; a dupla separa a voz da conta.
+**Character:** Uma grotesca firme e um pouco larga, de etiqueta de açougue e caderno de contas. A voz dos títulos e a precisão dos números saem da mesma família; o que separa um do outro é o peso e a largura, não a troca de fonte.
 
 ### Hierarchy
-- **Display** (Newsreader 600, 3rem no celular e 4.5rem a partir de 768 px, entrelinha 1.08/1.05, -0.02em): só o título do herói da home, limitado a 12ch.
-- **Headline** (Newsreader 600, 2.5rem; 3.5rem a partir de 768 px; -0.01em): h1 de páginas públicas.
-- **Headline de seção** (Newsreader 600, 2rem; 2.5rem a partir de 768 px): título de página dentro do app (até 22ch) e títulos de seção da home.
-- **Title** (Newsreader 600, 1.5rem; 1.75rem a partir de 768 px): h2 padrão, cabeçalho da nota de resumo, título de diálogo. Título de cartão usa 1.375rem.
-- **Title small** (Newsreader 600, 1.25rem): h3, itens de benefício. O h4 volta para Inter 0.9375rem.
-- **Body** (Inter 400, 1rem, entrelinha 1.55): texto corrente; frases de apoio limitadas a 62ch. O texto de abertura (body-lead) sobe para 1.125rem a partir de 768 px.
-- **Label** (Inter 500, 0.8125rem; 0.875rem a partir de 768 px, entrelinha 1.4): rótulos de campo e de contador, sempre acima do controle, em caixa de frase.
-- **Caption** (Inter 500, 0.75rem): selos, rótulos de nota, título do índice de seções.
-- **Number** (Inter 600 tabular, 1.75rem a 2.5rem, entrelinha 1, -0.02em): total e custo por pessoa. Tabelas, valores, contadores e campos numéricos usam algarismos tabulares.
+- **Display** (Archivo 700 largura 112,5%, 2.625rem no celular, encolhendo com a tela abaixo de 420 px, e 4rem a partir de 768 px; no desktop com o palco ao lado, de 2.625 a 4rem conforme a largura; entrelinha 1.08/1.05, -0.02em): só o título do herói da home, limitado a 15ch e sempre em duas linhas.
+- **Headline** (Archivo 700 largura 112,5%, 2.5rem; 3.5rem a partir de 768 px; -0.01em): h1 de páginas públicas.
+- **Headline de seção** (Archivo 700 largura 112,5%, 2rem; 2.5rem a partir de 768 px): título de página dentro do app (até 22ch) e títulos de seção da home.
+- **Title** (Archivo 700 largura 112,5%, 1.5rem; 1.75rem a partir de 768 px): h2 padrão, cabeçalho da nota de resumo, título de diálogo. Título de cartão usa 1.375rem.
+- **Title small** (Archivo 700 largura 112,5%, 1.25rem): h3, itens de benefício. O h4 fica em Archivo 600 0.9375rem na largura normal.
+- **Body** (Archivo 400, 1rem, entrelinha 1.55): texto corrente; frases de apoio limitadas a 62ch. O texto de abertura (body-lead) sobe para 1.125rem a partir de 768 px.
+- **Label** (Archivo 500, 0.8125rem; 0.875rem a partir de 768 px, entrelinha 1.4): rótulos de campo e de contador, sempre acima do controle, em caixa de frase.
+- **Caption** (Archivo 500, 0.75rem): selos, rótulos de nota, título do índice de seções.
+- **Number** (Archivo 600 tabular, 1.75rem a 2.5rem, entrelinha 1, -0.02em): total e custo por pessoa. Tabelas, valores, contadores e campos numéricos usam algarismos tabulares.
 
 ### Named Rules
-**A Regra do Número em Inter.** Toda quantidade e todo preço ficam em Inter com algarismos tabulares, nunca na serifa, para alinharem em coluna e responderem sem pular.
+**A Regra da Família Única.** Título, texto, rótulo, botão e número usam a Archivo. Hierarquia é peso, tamanho e largura; nenhuma tela traz outra família. Toda quantidade e todo preço levam algarismos tabulares, para alinharem em coluna e responderem sem pular.
 
 **A Regra da Caixa de Frase.** Rótulos, botões e selos ficam em caixa de frase e peso 500, sem maiúsculas espaçadas.
 
@@ -294,7 +299,7 @@ Paleta de papel e tinta quentes com um acento terracota controlado e quatro core
 
 Contêiner de 1200 px com margem lateral fluida (20 px no celular, 32 px a partir de 768, 48 a partir de 1200, 64 a partir de 1440). As áreas do app usam 1120 px e, a partir de 1080 px, um índice de seções fixo de 208 px à esquerda. Texto longo fica em 720 px.
 
-O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é a folha de contas: o título em Newsreader e uma frase (lado a lado em 7/5 a partir de 1000 px) sobre uma folha elevada na largura do conteúdo, com cabeçalho (título e contadores de adultos e crianças), quatro linhas (volume em miniatura, nome, regra escrita com os números da turma e total) e pé com a nota das regras e a ação. A 1440 × 900 a folha cabe inteira na primeira tela e a seção seguinte começa no ritmo de 96 px, sem espremer o respiro para aparecer na dobra. No celular a regra curta vai para baixo de cada total, a nota fica em duas linhas e o botão fecha a folha na primeira tela (390 × 844); com um planejamento em andamento, o atalho para continuar ocupa o lugar da nota. Com o palco 3D, a partir de 1000 px a primeira dobra vira duas colunas iguais (título, frase e folha à esquerda; a churrasqueira à direita, da altura do título ao pé da folha), a folha usa o arranjo de tablet com linhas mais justas e a nota curta, e continua inteira na primeira tela a 1440 × 900; no celular, uma janela de 200 a 260 px com a churrasqueira fica entre a frase e a folha, e o botão passa para baixo da primeira tela. Na primeira visita, o aviso de métricas entra no fluxo logo abaixo da folha, nunca por cima dela. Cartões no app empilham com 24 px de intervalo.
+O ritmo vem da escala de espaço em múltiplos de 4 e 8 (4 a 128 px). Seções da home respiram 64 px no celular e 96 px no desktop, separadas por divisória de 1 px ou por uma faixa de superfície de ponta a ponta. A primeira dobra da home é a folha de contas: o título e uma frase (lado a lado em 7/5 a partir de 1000 px) sobre uma folha elevada na largura do conteúdo, com cabeçalho (título e contadores de adultos e crianças), quatro linhas (volume em miniatura, nome, regra escrita com os números da turma e total) e pé com a nota das regras e a ação. A 1440 × 900 a folha cabe inteira na primeira tela e a seção seguinte começa no ritmo de 96 px, sem espremer o respiro para aparecer na dobra. No celular a regra curta vai para baixo de cada total, a nota fica em duas linhas e o botão fecha a folha na primeira tela (390 × 844); com um planejamento em andamento, o atalho para continuar ocupa o lugar da nota. Com o palco 3D, a partir de 1000 px a primeira dobra vira duas colunas iguais (título, frase e folha à esquerda; a churrasqueira à direita, da altura do título ao pé da folha), a folha usa o arranjo de tablet com linhas mais justas e a nota curta, e continua inteira na primeira tela a 1440 × 900; no celular, uma janela de 200 a 260 px com a churrasqueira fica entre a frase e a folha, e o botão passa para baixo da primeira tela. Na primeira visita, o aviso de métricas entra no fluxo logo abaixo da folha, nunca por cima dela. Cartões no app empilham com 24 px de intervalo.
 
 Telas são conferidas em 320, 390 e 1440 px sem rolagem horizontal; abaixo de 380 px os rótulos de botão quebram linha em vez de alargar a página. Conteúdo montado por script reserva a altura antes (etapas, palco do volume, janelas do palco 3D) para não empurrar o que já está na tela.
 
@@ -321,7 +326,7 @@ Cantos discretos e hierárquicos: 4 px em selos, fichas, caixas de seleção e n
 ### Buttons
 Firmes e quietos: uma ação principal por tela, as outras recuam.
 - **Shape:** cantos de controle (6 px), altura mínima de 44 px (52 px no grande, 36 px no pequeno), contorno de 1 px.
-- **Primary:** terracota com texto sobre acento, Inter 500 0.9375rem, 18 px de lado.
+- **Primary:** terracota com texto sobre acento, Archivo 500 0.9375rem, 18 px de lado.
 - **Hover / Focus:** hover só com ponteiro fino, troca de fundo e borda em 140 ms; pressão encolhe para 0.98 em 100 ms; foco com anel de 2 px no acento, afastado 2 px. Carregando, o rótulo some e um giro de 18 px ocupa o centro.
 - **Secondary:** superfície elevada com contorno de controle; hover para a superfície recuada.
 - **Ghost:** texto no acento sem fundo; hover com véu do acento. **Dark:** tinta sobre o fundo para uma segunda ação forte fora do acento. **Danger:** cor de erro.
@@ -335,7 +340,7 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 - **Corner Style:** 10 px (cartão), 16 px (folha de contas da home).
 - **Background:** superfície elevada.
 - **Shadow Strategy:** cartões planos; nota de resumo e folha de contas com sombra média (ver Elevation & Depth).
-- **Folha de contas (home):** linhas separadas por divisória de 1 px; nome do item em Newsreader, regra em Inter 13 a 15 px com os números da turma em tinta 600 tabular, total em Inter 600 tabular alinhado à direita (20 px no celular, 30 px no desktop).
+- **Folha de contas (home):** linhas separadas por divisória de 1 px; nome do item em Archivo 700 largura 112,5%, regra em Archivo 13 a 15 px com os números da turma em tinta 600 tabular, total em Archivo 600 tabular alinhado à direita (20 px no celular, 30 px no desktop).
 - **Border:** 1 px na cor da borda.
 - **Internal Padding:** fluido de 16 a 32 px no cartão, 24 px na nota; cabeçalho de cartão com ícone de traço de 22 px, título 1.375rem e selo à direita.
 
@@ -343,10 +348,10 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 - **Style:** superfície elevada, contorno de controle de 1 px, raio 6, 44 px, texto 1rem; rótulo persistente acima.
 - **Focus:** borda e anel de 2 px no acento.
 - **Error / Disabled:** borda de erro (após interação ou aria-invalid); desabilitado na superfície recuada com texto secundário; somente leitura com borda tracejada.
-- **Contador:** um controle de − número + com botões de 44 px, divisórias internas e número Inter 600 1.25rem tabular, até 220 px; o botão fica desabilitado no limite.
+- **Contador:** um controle de − número + com botões de 44 px, divisórias internas e número Archivo 600 1.25rem tabular, até 220 px; o botão fica desabilitado no limite.
 
 ### Navigation
-- **Site:** cabeçalho fixo de 72 px na superfície com divisória de 1 px; links em fumaça Inter 500 0.9375rem, hover para tinta, página atual em tinta 600; ação "Planejar churrasco" primária à direita; no celular, botão de menu de 44 px.
+- **Site:** cabeçalho fixo de 72 px na superfície com divisória de 1 px; links em fumaça Archivo 500 0.9375rem, hover para tinta, página atual em tinta 600; ação "Planejar churrasco" primária à direita; no celular, botão de menu de 44 px.
 - **App:** barra de 64 px; a aba atual ganha um indicador de 2 px no acento no pé do item.
 - **Etapas:** trilho de 4 px por etapa; feitas em fumaça, atual no acento com rótulo em tinta 600.
 
@@ -354,11 +359,11 @@ Firmes e quietos: uma ação principal por tela, as outras recuam.
 Véu e contorno da cor do estado, ícone de traço de 18 px à esquerda na cor do estado, texto principal 0.9375rem, raio 10; entram com deslocamento de 4 px em 320 ms.
 
 ### Diálogos
-Superfície elevada com contorno de 1 px, raio 16 e sombra forte sobre o véu; até 520 px de largura, com 32 px de respiro em cima e 24 px nos lados e embaixo; título em Newsreader 600 1.5rem. Entram em 240 ms com subida de 8 px e escala de 0.98. No celular (até 480 px) viram painel inferior, e as ações se empilham com a principal por cima. Fechar é um X de traço num alvo de 44 px no canto.
+Superfície elevada com contorno de 1 px, raio 16 e sombra forte sobre o véu; até 520 px de largura, com 32 px de respiro em cima e 24 px nos lados e embaixo; título em Archivo 700 1.5rem, largura 112,5%. Entram em 240 ms com subida de 8 px e escala de 0.98. No celular (até 480 px) viram painel inferior, e as ações se empilham com a principal por cima. Fechar é um X de traço num alvo de 44 px no canto.
 - **Card obrigatório:** para quando a página não pode seguir sem uma resposta, como o código da verificação em duas etapas. 440 px, no centro da tela também no celular, véu mais denso e sem o X: Esc e clique fora não fecham, e a outra saída é sempre uma ação escrita ("Sair da conta"). Ícone de traço de 22 px ao lado do título, um texto que diz o que fica bloqueado até a resposta e o erro no próprio card, logo abaixo do campo.
 
 ### Volume isométrico
-A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Inter 500 13 a 14 px em fumaça e valor em Inter 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê. Na home ele aparece em miniatura (alvos de 32 × 52 px no celular, 40 × 52 px no tablet e 56 × 60 px no desktop, sem rótulos, porque o nome e o total estão na linha), um por linha da folha e todos na mesma escala: fixa até 20 kg/L, encolhe acima e, em turmas pequenas, cresce até o menor bloco ter 3 px, sem passar da altura do alvo; em qualquer turma a altura segue proporcional ao valor.
+A assinatura. Um SVG em isometria de 30° com um bloco por material, altura proporcional ao valor (escala fixa até 20 kg/L, encolhe acima). Carne no acento, bebidas no azul de informação, carvão em tinta misturada, gelo num véu azul sobre a superfície. Luz pela esquerda: face esquerda na cor, topo 26% mais claro, face direita 22% mais escura, traço de 1 px na superfície e sombra suave no chão sobre uma linha de base de 1 px. Nome em Archivo 500 13 a 14 px em fumaça e valor em Archivo 600 16 a 18 px tabular. O palco reserva a altura (200 a 360 px) antes de desenhar; sem script, uma lista de números ocupa o lugar e continua disponível para leitores de tela. Entra em 360 ms com ease-out forte, responde a mudanças em 200 ms, atualiza na hora quando a mudança é digitada e não anima com movimento reduzido. Uma legenda de 0.8125rem diz que é estimativa e de quê. Na home ele aparece em miniatura (alvos de 32 × 52 px no celular, 40 × 52 px no tablet e 56 × 60 px no desktop, sem rótulos, porque o nome e o total estão na linha), um por linha da folha e todos na mesma escala: fixa até 20 kg/L, encolhe acima e, em turmas pequenas, cresce até o menor bloco ter 3 px, sem passar da altura do alvo; em qualquer turma a altura segue proporcional ao valor.
 
 ### Aparência
 Botão de 40 a 44 px com ícone de traço (meio círculo no automático, sol no claro, lua no escuro), no fim do cabeçalho do site, no início da barra do app e ao lado de "Voltar ao site" nas páginas de conta. Abre um menu (popover) com o tema em três rádios (Automático, "Segue o aparelho"; Claro; Escuro) e uma caixa "Efeitos 3D e animações", que fica desabilitada e explica quando o aparelho pede movimento reduzido. A troca de tema revela o novo tema em círculo a partir do botão (560 ms) quando os efeitos estão ligados; Esc fecha e devolve o foco ao botão.
@@ -367,13 +372,15 @@ Botão de 40 a 44 px com ícone de traço (meio círculo no automático, sol no 
 Três intensidades pela página. **Intensa** (home, guias, páginas comerciais e convite): blocos que começam fora da tela entram ao rolar com opacidade e 28 px em 720 ms, escalonados de 80 ms entre irmãos; o foco do teclado revela na hora. O título da home entra palavra por palavra, subindo 0,32 em e saindo de um desfoque de 10 px em 1 s, sem esconder o texto. Cartões da home recebem a luz quente que segue o mouse e inclinam até 4° em perspectiva de 900 px; botões primários grandes são atraídos até 6 px na horizontal e 4 px na vertical, com mola de 260 ms. O total de exemplo conta até o valor escrito. **Contextual** (planejador e resultado): só a entrada de 12 px em 420 ms. **Discreta** (conta, painéis, login, pagamento): só as transições de interface. Entre páginas, uma View Transition de documento mantém o cabeçalho parado. Tudo some com movimento reduzido ou efeitos desligados, e o conteúdo nunca depende do movimento para aparecer.
 
 ### Palco 3D
-Um canvas fixo atrás da página, sem receber cliques, por onde a cena aparece nas janelas reservadas de cada seção da home (200 a 260 px no celular, 280 a 400 px a partir de 768 px e a coluna inteira da primeira dobra no desktop). Os materiais seguem os tokens: o acento pinta lata, rótulos, toldo e pinos; bebidas, carvão e gelo usam as cores do volume isométrico. No claro, luz de tarde e sombra macia sobre o papel; no escuro, a brasa vira a luz principal, com contraluz frio. Os objetos entram e saem de cada capítulo com atraso escalonado, a churrasqueira gira com arrasto horizontal e balança de leve no toque, e a câmera acompanha o mouse em poucos graus. Enquanto a cena carrega, um brilho de brasa marca o lugar e some em 900 ms quando ela aparece.
+Um canvas fixo atrás da página, sem receber cliques, por onde a cena aparece nas janelas reservadas de cada seção da home (200 a 260 px no celular, 280 a 400 px a partir de 768 px e a coluna inteira da primeira dobra no desktop). Os objetos são reais: escaneamentos e modelos publicados sob CC BY 4.0, com autor e link em `creditos-3d.html` (link no rodapé da home), com a textura de cada um. Só a loja, os pinos do mapa e os cubos de gelo são desenhados. A cor da marca entra no brilho do destaque, no toldo da loja e nos pinos, nunca na pintura dos objetos reais. No claro, luz de tarde e sombra macia sobre o papel; no escuro, a brasa vira a luz principal, com contraluz frio. Os objetos entram e saem de cada capítulo com atraso escalonado; o que chega depois que a pessoa já está no capítulo cresce do nada em vez de aparecer de repente. A churrasqueira gira com arrasto horizontal e balança de leve no toque, e a câmera acompanha o mouse em poucos graus. Enquanto a cena carrega, um brilho de brasa marca o lugar e some em 900 ms quando ela aparece.
+
+**Texto e cena ligados.** Linhas da folha, cartões, passos, itens da lista e links da home levam `data-palco-alvo` (carne, linguica, pao, picanha, bebidas, gelo, carvao, fogo, pratos, carrinho, loja ou tudo). Ponteiro, toque ou foco de teclado visível num deles destaca os objetos do mesmo nome no capítulo: sobem de leve, a câmera se aproxima um pouco e o material ganha um brilho quente na cor do acento (24% de emissão); a brasa aviva quando o alvo é o fogo. Recipientes (churrasqueira, caixa térmica, brasas) não se movem, só brilham. No outro sentido, apontar ou tocar um objeto marca o texto dele com `palco-ligado`: linhas e passos ganham o fundo `--luz-hover`, e o cartão de público ganha um contorno de 1 px no acento por dentro. Sem barra lateral colorida.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** use o terracota só em ação, link, seleção, foco e no bloco de carne do volume.
-- **Do** escreva quantidades e preços em Inter com algarismos tabulares e unidade (kg, L, R$).
+- **Do** escreva quantidades e preços em Archivo com algarismos tabulares e unidade (kg, L, R$).
 - **Do** mantenha controles com 44 px de altura mínima e raio 6; cartões com raio 10 e contorno de 1 px.
 - **Do** coloque todo hover dentro de `(hover: hover) and (pointer: fine)` e dê ao toque uma resposta de pressão de 100 ms.
 - **Do** separe seções com divisórias de 1 px ou faixas de superfície antes de recorrer a caixas.
@@ -385,7 +392,8 @@ Um canvas fixo atrás da página, sem receber cliques, por onde a cena aparece n
 ### Don't:
 - **Don't** pinte títulos, ícones de seção ou fundos de seção no acento.
 - **Don't** ponha sombra em cartões de trabalho do app; sombra é da nota de resumo, das prévias e dos diálogos.
-- **Don't** use a Newsreader para números, rótulos ou botões.
+- **Don't** traga uma segunda família de fonte; hierarquia é peso, tamanho e largura da Archivo.
+- **Don't** troque um objeto real do palco por geometria desenhada; um modelo novo entra pelo `scripts/3d/modelos-reais.json` com licença e crédito.
 - **Don't** use rótulos em maiúsculas espaçadas nem rótulo pequeno acima do título.
 - **Don't** troque o rótulo do volume por perspectiva nem incline o diagrama fora da isometria de 30°.
 - **Don't** anime o volume enquanto a pessoa digita nem quando o sistema pede movimento reduzido.

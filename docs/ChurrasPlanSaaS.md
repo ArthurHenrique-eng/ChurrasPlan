@@ -792,7 +792,7 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 
 ## 24. Frontend: experiência imersiva 3D e tema Hybrid (17/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4` (fases P1 a P4 do pedido "CHURRASPLAN IMMERSIVE 3D EXPERIENCE"), com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 24.7. Não está em produção. A mudança é de apresentação: API, rotas, schema, cálculos, autenticação, 2FA, Stripe Test, PWA e telemetria mantêm os mesmos contratos. O relatório da fase P0 (auditoria e preservação) está no documento "Design 3D ChurrasPlan: relatório P0", fora do repositório.
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #68, squash `43c2f55` em `main`; fases P1 a P4 do pedido "CHURRASPLAN IMMERSIVE 3D EXPERIENCE"), VALIDADO localmente conforme 24.7. Os modelos desenhados em código (24.1) e as fontes Newsreader e Inter foram trocados depois: veja a seção 25. A mudança é de apresentação: API, rotas, schema, cálculos, autenticação, 2FA, Stripe Test, PWA e telemetria mantêm os mesmos contratos. O relatório da fase P0 (auditoria e preservação) está no documento "Design 3D ChurrasPlan: relatório P0", fora do repositório.
 
 ### 24.1 Decisões
 
@@ -883,3 +883,67 @@ O 3D começa depois do evento `load`, quando o navegador fica ocioso, e não ent
 - No celular, a janela da churrasqueira (200 a 260 px) fica entre a frase e a folha, e o botão "Planejar para N pessoas" sai da primeira tela de 390 × 844. Sem 3D, continua como antes.
 - O renderizador que falha depois de uma sonda bem-sucedida tira as janelas já com a página aberta (um salto de layout, uma vez por aparelho). Não foi reproduzido com GPU real.
 - Fases seguintes do pedido, em PRs próprias: P5 (planejador), P6 (resultado e lista de compras), P7 (estabelecimentos e parceiros), P8 (conta, assinatura e profissional) e P9 (otimização e homologação).
+
+## 25. Frontend: objetos reais no 3D, página inicial ligada à cena e fonte única (17/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando revisão do Arthur; VALIDADO localmente conforme 25.6. Não está em produção. Pedido do Arthur: trocar os desenhos do 3D por objetos reais (carne, carrinho, churrasqueira; só a loja do último capítulo pode continuar desenhada), fazer o conteúdo da página inicial interagir com o 3D e deixar uma só fonte no site. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+
+### 25.1 Modelos reais
+
+- **Origem:** escaneamentos e modelagens de objetos de verdade publicados no Sketchfab sob **CC BY 4.0**, baixados do espelho do conjunto Objaverse no Hugging Face (`allenai/objaverse`). O manifesto `scripts/3d/modelos-reais.json` guarda, por modelo, o `uid`, o arquivo, o SHA-256 da fonte, título, autor, link e os ajustes. A atribuição exigida pela licença está em `creditos-3d.html`, com link no rodapé da home ("Créditos dos modelos 3D").
+- **Doze modelos:** churrasqueira (Grill, TatariN_174; tambor escurecido por tinta `#5c5652`), carvão (Coal, EDUROCK), bife (Cote de boeuf, alban; ganha cor de selado na grelha), linguiça (Kielbasa Sausage, mingu3307), caixa térmica (Esky Cooler, rileylane), lata (Generic Beverage Can, CGoutset; rótulo trocado por pintura lisa, sem marca), bifes no papel (Eataly steak, alban), picanha (Picanha, ceroeurosproducciones), pão (Hotdog lowpoly 3D scan, Xeverian; virado para esconder o corte), prato (Salad plate, alban), saco de carvão (Brown Paper Bag Standing, jimmygunawan; recortado) e carrinho (Shopping Trolley, MehraN).
+- **Continuam desenhados:** a loja e os pinos do mapa (copiados do kit `v1`, como o Arthur permitiu), os cubos de gelo (`BoxGeometry`; o recorte do Three.js não tem `MeshPhysicalMaterial` para gelo realista) e as miniaturas da folha de contas (`js/volume.js`, SVG isométrico, não fazem parte do palco). A página de créditos diz isso.
+- **Preparo** (`scripts/3d/preparar-reais.mjs`, `npm run reais`): baixa para `scripts/3d/.fontes/` (fora do Git) conferindo o SHA-256; recorta o que não é o objeto; reduz a malha (meshoptimizer 1.3.0); recalcula normais; põe em metros, centrado e com a base em y = 0; regrava as texturas em WebP (sharp 0.35.6) só com os mapas que aparecem; quantiza (`KHR_mesh_quantization`); junta em kits (gltf-transform 4.5.1). A saída é determinística: `node preparar-reais.mjs --verificar` refaz os kits na memória e compara byte a byte com o repositório. Esse modo precisa das fontes baixadas e por isso não roda no CI; o CI segue com `npm run verificar` (recorte do Three.js e kit `v1`) e `test_palco_3d.mjs`.
+- **Texturas em arquivo separado:** o GLB aponta para `churrasco-N.webp` e `mercado-N.webp` ao lado dele. Embutidas, o GLTFLoader as abriria por endereço `blob:` com `fetch`, e a CSP (`connect-src`) não permite `blob:`; a CSP não foi alterada. Sem Draco, Meshopt e KTX2, pelo mesmo motivo da seção 24 (WASM).
+- **Kits `assets/3d/v2/`:** `churrasco.glb` (269 KB, 11.533 triângulos, 19 texturas com 218 KB), carregado com a página; `mercado.glb` (332 KB, 16.356 triângulos, 7 texturas com 132 KB), carregado na rolagem. Total 952 KB, contra 252 KB dos kits `v1` sem textura. O 3D continua começando depois do `load`, só em aparelho que recebe 3D (24.3), e a pasta versionada fica em cache por um ano. A pasta `v1` continua no repositório porque é a entrada da loja e do pino e é conferida por `npm run verificar`; a home não a carrega mais.
+- `js/3d/carregador.js` exige a versão no caminho do kit (`v2/churrasco.glb`). `sw.js` v9.1.0; `vercel.json` e `nginx.conf` dão `Content-Type: model/gltf-binary` só aos `.glb` (as texturas saem como `image/webp`).
+
+### 25.2 Página inicial ligada à cena
+
+- 23 elementos de `index.html` levam `data-palco-alvo` (linhas da folha, cartões do cardápio, passos de "como funciona", itens da lista, cartões de público e links): `carne`, `linguica`, `pao`, `picanha`, `bebidas`, `gelo`, `carvao`, `fogo`, `pratos`, `carrinho`, `loja` ou `tudo`.
+- **Texto para cena:** ponteiro, toque ou foco de teclado visível num desses elementos destaca os objetos do mesmo nome no capítulo do elemento: sobem de leve, a câmera se aproxima um pouco e o material ganha brilho quente na cor do acento (emissão de 24%); com `fogo`, a brasa aviva. Recipientes (churrasqueira, caixa térmica, brasas) só brilham, não se movem. `tudo` dura no máximo 1,6 s. O foco por clique de mouse não dispara o destaque.
+- **Cena para texto:** apontar ou tocar um objeto marca com `palco-ligado` as linhas do texto que falam dele (fundo `--luz-hover`; no cartão de público, contorno interno de 1 px no acento). Quando objetos se sobrepõem, vence o de menor raio projetado na tela.
+- Objetos de um kit que chega com a pessoa já no capítulo crescem a partir de zero em vez de surgirem de repente.
+- A cena continua decorativa (`aria-hidden`), só lê os números da folha (`churrasplan:conta`) e não calcula nada. Todo conteúdo, rótulo e ação seguem no HTML; sem 3D, os atributos não têm efeito.
+
+### 25.3 Fonte única: Archivo
+
+- **Archivo variável** (SIL OFL 1.1, `fonts/Archivo-LICENSE.txt`), subconjunto latino do pacote `@fontsource-variable/archivo` 5.3.1, com os eixos limitados por `fontTools.varLib.instancer` a peso 400–800 e largura 100–125%: `fonts/archivo-var.woff2`, 59.040 bytes (as duas fontes anteriores somavam cerca de 129 KB). Substitui Newsreader e Inter, removidas junto com as licenças.
+- Tokens em `ds.css`: `--font-sans` é Archivo; `--font-display` e `--font-mono` apontam para ela; `--largura-titulo: 112.5%`. Títulos h1 a h3 em 700 com essa largura; h4 em 600 na largura normal; números tabulares onde há quantidade, preço ou código. `--tipo-display` passa a 2.625rem no celular e 4rem a partir de 768 px; o título do herói fica em `min(display, 10vw)` e 15ch para seguir em duas linhas de 320 a 1440 px, e no desktop com o palco usa `clamp(2.625rem, 4.5vw, 4rem)`. O título das páginas de login e cadastro usa `clamp(2.25rem, 1.2rem + 2.8vw, 3.25rem)` e 17ch.
+- **Faces de reserva** (`Archivo Fallback`, métricas medidas contra Liberation Sans sobre o texto real do site): Arial para peso até 549 e largura até 105% (`size-adjust` 97,2%), Arial Bold para peso 550 a 900 na mesma largura (93,8%) e Arial Bold para largura acima de 105% (112,4%). A fonte não é pré-carregada; a troca não muda a quebra das linhas (25.6).
+- `.github/workflows/ci.yml` passa a pedir `/fonts/archivo-var.woff2` na checagem de cabeçalhos do Nginx. `DESIGN.md`, `.impeccable/design.json` e o resumo da home em `.impeccable/surfaces/` foram atualizados.
+- Os caracteres "≈" e "→" não existem na Archivo; aparecem só em textos montados por script (`carnes.js`, `bebidas.js`, `onde-comprar.js`, `resultado.js`) e saem na fonte do sistema.
+
+### 25.4 Arquivos
+
+| Arquivo | Mudança |
+|---|---|
+| `scripts/3d/modelos-reais.json`, `preparar-reais.mjs`, `package.json` | manifesto, preparo dos kits reais e `npm run reais`; dependências de build novas (gltf-transform, meshoptimizer, sharp), fora do deploy |
+| `FrontEnd/assets/3d/v2/` | kits e texturas gerados |
+| `FrontEnd/js/3d/cenas/home.js`, `carregador.js` | cena com os modelos reais, ligação texto e cena nos dois sentidos, brilho de destaque e entrada dos objetos que chegam tarde |
+| `FrontEnd/index.html`, `css/pages/home.css` | alvos `data-palco-alvo`, estilo `palco-ligado`, link para os créditos e tamanhos do título |
+| `FrontEnd/creditos-3d.html` | nova: atribuição CC BY 4.0 de cada modelo e o que foi alterado |
+| `FrontEnd/css/ds.css`, `css/pages/account.css`, `css/pages/workspace.css`, `fonts/` | Archivo como família única |
+| `FrontEnd/sw.js`, `vercel.json`, `nginx.conf` | v9.1.0, pré-carga da Archivo, tipos de `.glb` e `.webp` em `/assets/3d/` |
+| `scripts/test_palco_3d.mjs` | confere kits `v2` contra o manifesto, extensões sem WASM, texturas externas existentes e sem sobra, orçamento (560 KB por GLB, 300 KB de texturas por kit, 1.400 KB no total), créditos de cada modelo e link na home, cache e tipos |
+| `.github/workflows/ci.yml`, `README.md`, `DESIGN.md`, `FrontEnd/vendor/README.md`, `.gitignore` | referências à fonte e aos kits; `.fontes/` fora do Git |
+
+### 25.5 Revisão de design
+
+Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaque fraco demais, churrasqueira se mexendo junto com as carnes, foco por clique disparando o destaque, objetos atravessando o cesto do carrinho, pão mostrando o corte de cachorro-quente e o título quebrando em três linhas a 360 px. Tudo isso foi corrigido. Ficaram como estão, por decisão: as miniaturas desenhadas da folha (são o diagrama do volume, não objetos), os pratos do escaneamento "Salad plate" (folhas verdes no prato), o gelo desenhado e o logotipo (imagem com outra letra, que só muda com um logotipo novo).
+
+### 25.6 Comprovação (17/12/2026, local)
+
+- `node scripts/test_palco_3d.mjs`: "20 modelos em 2 kits (952 KB com texturas), créditos, cache e CSP: OK". Conferido quebrando de propósito o nome de um modelo e o autor de um crédito. `test_tema.mjs` (37 páginas), os demais `scripts/test_*.mjs` e `validate_frontend.py` (37 HTML): OK. `npm run verificar` e `node preparar-reais.mjs --verificar`: kits idênticos.
+- E2E: `pytest e2e`, 14 aprovados (PostgreSQL 16 local com Alembic, frontend com a CSP da Vercel).
+- axe-core 4 (WCAG 2.1 A/AA e boas práticas), claro e escuro, com o 3D ligado: `index.html`, `creditos-3d.html`, `login.html` e `planejamento.html`, nenhuma violação.
+- Troca de fonte com a Archivo atrasada 1,2 s (CLS só da troca): `index` 0,0004 (390 px) e 0,0034 (1440 px); `login` 0 e 0,0255; `planejamento` 0,0001 e 0,0173; `planos` 0,0002 e 0,0524 (metade dos deslocamentos é anterior à fonte); `parceiros` e `guias` abaixo de 0,002.
+- Laboratório 390 × 844, CPU 4× mais lenta: `index.html` 164 KB transferidos (58 KB de fonte) contra 230 KB (129 KB de fonte) antes, LCP 668 ms, CLS 0,0004; `planejamento.html` 145 KB contra 217 KB, LCP 460 ms; `login.html` 134 KB contra 206 KB, LCP 432 ms.
+- Navegador (Chromium com SwiftShader): os cinco capítulos em 1440 × 900 e 390 × 844, claro e escuro; título do herói em duas linhas a 320, 360, 375, 390, 414, 768, 1024 e 1440 px; destaque nos dois sentidos conferido em capturas.
+
+### 25.7 Pendências e riscos
+
+- **Peso do 3D:** a home com 3D baixa cerca de 487 KB de modelos e texturas no primeiro kit (antes 144 KB) e mais 464 KB na rolagem. Não entra no LCP, mas pesa em rede móvel lenta; não foi medido em aparelho real.
+- **Quadro em renderização por software:** no SwiftShader com CPU 4× mais lenta, o quadro médio ficou em cerca de 52 ms (antes, abaixo de 50 ms), quase todo no desenho nativo. Não representa aparelho com GPU, que ainda não foi testado (mesma pendência de 24.8).
+- Erro de console já existente em produção: no redirecionamento de `minha-conta.html` para `login.html` sem sessão, o Chrome às vezes registra "Transition was aborted because of invalid state" (View Transition entre documentos). Sem efeito visível; uma tentativa de correção em `tema.js` não reduziu o erro e foi desfeita.
+- Fonte escolhida por padrão: o Arthur não respondeu à pergunta "Archivo, Inter ou Bricolage Grotesque"; a Archivo foi aplicada por ser a recomendada e é fácil trocar (um arquivo e os tokens de `ds.css`).
