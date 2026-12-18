@@ -24,6 +24,12 @@
  * novo depois de 30 dias). Assim a decisão sai antes da primeira pintura e o
  * espaço reservado não some depois. window.ChurrasPlanCapacidade expõe o
  * nível de 3D do aparelho para js/core/movimento.js.
+ *
+ * <html data-escala="90|100">: no computador, o site é desenhado a 90%, como
+ * o zoom de 90% do navegador (regra em css/ds.css). Isso usa a propriedade
+ * CSS zoom e só vale onde ela segue o padrão (getBoundingClientRect devolve a
+ * posição que se vê na tela, a mesma de clientX); o palco 3D e o cartão das
+ * peças dependem disso para casar ponteiro e cena. Sem o padrão, fica 100%.
  * Não altera dados, regras de negócio nem chamadas de API.
  */
 (function () {
@@ -361,7 +367,25 @@
         atualizarControles();
     }
 
+    // ------------------------------------------------------------ escala 90%
+    // Um bloco com zoom 0,5 e um filho 100 px adiante: no zoom padronizado,
+    // o filho aparece 50 px adiante e com 50 px de largura.
+    function zoomPadronizado() {
+        if (!window.CSS || !window.CSS.supports || !window.CSS.supports("zoom", "0.5")) return false;
+        var caixa = document.createElement("div");
+        var filho = document.createElement("div");
+        caixa.style.cssText = "position:absolute;left:0;top:0;width:200px;height:2px;zoom:0.5;visibility:hidden;pointer-events:none";
+        filho.style.cssText = "margin-left:100px;width:100px;height:2px";
+        caixa.appendChild(filho);
+        raiz.appendChild(caixa);
+        var c = caixa.getBoundingClientRect();
+        var f = filho.getBoundingClientRect();
+        raiz.removeChild(caixa);
+        return Math.abs(f.left - c.left - 50) < 1 && Math.abs(f.width - 50) < 1;
+    }
+
     // ---------------------------------------------------------------- início
+    raiz.setAttribute("data-escala", zoomPadronizado() ? "90" : "100");
     aplicar();
 
     function aoMudarSistema() {

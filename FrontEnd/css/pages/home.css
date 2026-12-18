@@ -895,6 +895,120 @@ html.palco-pronto .audience-card.palco-ligado {
   box-shadow: inset 0 0 0 1px var(--marca-acento);
 }
 
+/* Cartão das peças (js/3d/cenas/home.js): ao apontar ou tocar carne,
+   bebidas, carvão ou gelo na cena, a linha da folha aparece junto da peça,
+   com os números da turma. Fica fora da escala de 90% (é posicionado em
+   pixels da tela) e aplica --escala-site no próprio texto. O script move o
+   cartão por transform; a entrada é só opacidade e um leve crescimento. */
+.palco-cartao {
+  --seta-x: 50%;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "mini nome  total"
+    "mini regra regra";
+  align-items: baseline;
+  column-gap: calc(var(--space-12) * var(--escala-site));
+  row-gap: 2px;
+  width: max-content;
+  max-width: min(calc(340px * var(--escala-site)), calc(100vw - 16px));
+  padding: calc(var(--space-8) * var(--escala-site)) calc(var(--space-12) * var(--escala-site));
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-card);
+  background: var(--superficie-elevada);
+  box-shadow: var(--sombra-2);
+  color: var(--texto-principal);
+  font-size: calc(var(--fs-13) * var(--escala-site));
+  line-height: var(--lh-legenda);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.96;
+  transform-origin: var(--seta-x) 100%;
+  transition: opacity var(--t-hover) var(--ease-out), scale var(--t-hover) var(--ease-out), visibility 0s linear var(--t-hover);
+}
+
+.palco-cartao.is-visivel {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition: opacity var(--t-hover) var(--ease-out), scale var(--t-hover) var(--ease-out);
+}
+
+.palco-cartao.is-abaixo {
+  transform-origin: var(--seta-x) 0;
+}
+
+/* Ponta que aponta para a peça, acima ou abaixo do cartão */
+.palco-cartao::after {
+  content: "";
+  position: absolute;
+  left: var(--seta-x);
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid var(--borda);
+  border-bottom: 1px solid var(--borda);
+  background: var(--superficie-elevada);
+  translate: -50% 0;
+  rotate: 45deg;
+}
+
+.palco-cartao.is-abaixo::after {
+  top: -6px;
+  bottom: auto;
+  rotate: 225deg;
+}
+
+.palco-cartao__miniatura {
+  grid-area: mini;
+  align-self: center;
+  width: calc(32px * var(--escala-site));
+  height: calc(44px * var(--escala-site));
+}
+
+.palco-cartao__miniatura svg {
+  width: 100%;
+  height: 100%;
+}
+
+.palco-cartao__nome {
+  grid-area: nome;
+  font-size: calc(var(--fs-14) * var(--escala-site));
+  font-weight: 600;
+}
+
+.palco-cartao__total {
+  grid-area: total;
+  font-size: calc(var(--fs-18) * var(--escala-site));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.palco-cartao__regra {
+  grid-area: regra;
+  color: var(--texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+.palco-cartao__regra b {
+  color: var(--texto-principal);
+  font-weight: 600;
+}
+
+.palco-cartao .conta-linha__extenso {
+  display: inline;
+}
+
+.palco-cartao .conta-linha__curto {
+  display: none;
+}
+
 /* A faixa de superfície do cardápio esconderia o palco */
 html[data-palco="sim"] .menu-section {
   background: transparent;

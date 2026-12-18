@@ -990,7 +990,7 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 
 ## 27. Frontend: 3D da home melhorado a partir do PC do Arthur (18/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 27.4. Pedido do Arthur: "acesse o claude in chrome e faça todos os 3D do site melhorados". Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA, CSP ou telemetria; as quantidades da cena continuam vindo da folha de contas.
+**Estado:** EM PRODUÇÃO desde 18/12/2026 (PR #72, squash `132ea28`, merge com o OK do Arthur); TESTADO localmente conforme 27.4 e conferido no ar depois do merge. Pedido do Arthur: "acesse o claude in chrome e faça todos os 3D do site melhorados". Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA, CSP ou telemetria; as quantidades da cena continuam vindo da folha de contas.
 
 ### 27.1 O que se viu no Chrome do Arthur
 
@@ -1024,3 +1024,47 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 - A fluidez com GPU real continua sem medida: no PC do Arthur, a aba precisa estar na frente.
 - Os diagramas de volume (`js/volume.js`, SVG da folha de contas e do resultado) não mudaram: são a assinatura de dados do design, não objetos da cena.
 
+## 28. Frontend: cartão das peças 3D, escala de 90%, marca d'água e GitHub no rodapé (18/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 28.6. Pedido do Arthur (18/12/2026, com três prints): cartões pequenos ao passar o mouse ou clicar nas peças de churrasco do 3D com o que está na folha de contas; o site com cara de zoom de 90% por padrão; uma marca d'água com carnes, o nome e o ícone do ChurrasPlan, facas e acessórios de churrasco no fundo do sistema todo; e botões para o GitHub dele e o repositório do projeto no fim da página. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, CSP ou telemetria.
+
+### 28.1 Cartão das peças 3D
+
+- `js/3d/cenas/home.js`: apontar (mouse) ou tocar carne, bebidas, carvão ou gelo na cena da primeira dobra abre um cartão `div.palco-cartao` com a miniatura do volume, o nome, o total e a regra da linha correspondente da folha (`.conta-linhas [data-palco-alvo]`). O texto é copiado da folha, nunca recalculado: o motor de cálculo continua sendo a única fonte, e o cartão se atualiza 240 ms depois de cada mudança da folha (`churrasplan:conta`).
+- Posição: o cartão segue a peça a cada quadro (esfera do objeto projetada pela câmera), fica centrado acima dela, vai para baixo quando encostaria no cabeçalho e nunca sai da janela. Estilos em `css/pages/home.css` (superfície elevada, contorno, sombra, seta de 10 px, entrada por opacidade e escala).
+- Acessibilidade: o cartão é `aria-hidden` e não recebe clique; a informação já está escrita na folha, que continua sendo o caminho para leitor de tela e teclado.
+- Correção encontrada no caminho: no celular, tocar numa peça não destacava nada. O navegador dispara `pointerleave` logo depois do `pointerup` no toque, e o palco apagava o ponteiro antes do quadro seguinte. Agora só o mouse limpa o ponteiro ao sair da janela; o toque some sozinho depois de 3,2 s.
+
+### 28.2 Escala de 90% no computador
+
+- `js/core/tema.js` testa, antes da primeira pintura, se o navegador segue o `zoom` padronizado do CSS (medidas de `getBoundingClientRect` já escaladas) e marca `<html data-escala="90">`; onde não segue, marca `100` e nada muda.
+- `css/ds.css`: a partir de 1024 px, com mouse (`hover: hover` e `pointer: fine`), os filhos diretos do body recebem `zoom: 0.9` e `--escala-site` vale 0,9. Ficam de fora o palco 3D (o canvas continua medindo a janela inteira) e o cartão das peças (posicionado em pixels da tela, aplica a escala no próprio texto). `scroll-padding-top` acompanha a escala.
+- Celular e tablet continuam a 100%. O zoom do navegador da pessoa continua valendo por cima: quem já usava 90% no Chrome passa a ver 81% e pode voltar o Chrome para 100%.
+
+### 28.3 Marca d'água
+
+- `scripts/marca-dagua/gerar.py` desenha `FrontEnd/assets/marca-dagua.svg` (ladrilho de 720 px, 23 KB): bife, picanha, linguiça, coxa, costela, espeto, faca, garfo trinchante, pegador, grelha, tábua, carvão, chama, o ícone do ChurrasPlan e o nome escrito em Archivo 700 convertido em contorno pelo fontTools (uma imagem SVG não usa as fontes da página). A saída é determinística, e nenhum traço encosta na borda do ladrilho.
+- `css/ds.css`: `body::before` fixo, `z-index: -2`, sem clique, com a cor do texto do tema a 5% e o SVG como máscara repetida (480 a 720 px conforme a largura). O fundo do `body` passou a ser transparente porque o `html` já pinta a mesma cor; a regra que fazia isso só na home com 3D saiu. Escondida na impressão e em cores forçadas. `sw.js` (v9.2.0) guarda o SVG para uso sem rede.
+- Contraste: sobre um traço, o texto secundário cai de 5,8:1 para 5,3:1 no claro e de 9,9:1 para 8,9:1 no escuro; o acento em texto fica em 4,8:1 e 5,2:1.
+
+### 28.4 GitHub no rodapé
+
+- Dois botões secundários pequenos abaixo da descrição do rodapé: "GitHub do Arthur" (https://github.com/ArthurHenrique-eng) e "Projeto no GitHub" (https://github.com/ArthurHenrique-eng/ChurrasPlan), com a marca do GitHub (Octicons, MIT) como máscara em `currentColor`. Abrem na mesma aba. No toque sobem para 44 px.
+- Estão nas 8 páginas com o rodapé completo (`index`, `planos`, `parceiros`, `privacidade`, `termos`, `cookies`, `creditos-3d`, `404`) e nos 9 guias, que vêm de `scripts/build_seo.py` (o gerador foi alterado e os guias, gerados de novo; a saída só muda no rodapé).
+
+### 28.5 Arquivos
+
+`FrontEnd/js/core/tema.js`, `FrontEnd/js/3d/cenas/home.js`, `FrontEnd/css/ds.css`, `FrontEnd/css/pages/home.css`, `FrontEnd/assets/marca-dagua.svg` (novo), `FrontEnd/sw.js`, os 8 HTML do rodapé completo, `FrontEnd/guias/*.html`, `scripts/build_seo.py`, `scripts/marca-dagua/gerar.py` (novo), `DESIGN.md` e esta seção.
+
+### 28.6 Comprovação (18/12/2026, local)
+
+- Os 11 `scripts/test_*.mjs`, `scripts/validate_frontend.py` (37 HTML), `node --check` nos scripts alterados, `npm run verificar` em `scripts/3d`, `ruff` (E9, F63, F7, F82) no gerador e `build_seo.py`: OK. Rodar `gerar.py` de novo gera o mesmo arquivo byte a byte.
+- E2E (Playwright, PostgreSQL 16 local com Alembic, janela de 1440 × 1000, portanto com a escala de 90%): 14 de 14.
+- axe-core (WCAG 2 A/AA, 2.1 AA e boas práticas) em `index`, `planos`, `creditos-3d`, `login`, `planejamento`, `guias/index` e `404`, claro e escuro: 0 violações.
+- Fotos de cada capítulo da home em 1366 × 641 (claro e escuro) e 390 × 844 (escuro), e de `planos`, `planejamento`, `login` e `privacidade`: sem erro de console, sem rolagem horizontal em 320, 390 e 1366 px. Cartões: varredura com mouse a 1366 achou os quatro (carvão, carne, bebidas, gelo) no lugar certo; toque a 390 também, e o cartão some depois de 3,2 s.
+- Chromium com SwiftShader; não foi medido em GPU real, Safari ou Firefox. Onde o `zoom` padronizado não existe (WebKit antigo), a escala fica em 100%.
+
+### 28.7 Pendências
+
+- Conferir a escala e a marca d'água no Chrome do Arthur com o zoom do navegador de volta em 100%.
+- Safari e Firefox: o `zoom` do CSS é recente nesses navegadores; o teste do `tema.js` só liga a escala onde ele funciona como no Chrome.
