@@ -48,7 +48,7 @@
     },
     "prato": {
       "arquivo": "scripts/3d/blender/prato.glb",
-      "sha256": "428a701f30239719533dc11164f359ea11fdfd738f943469b0e427673f4812e7",
+      "sha256": "bdcfd1ed92eec343540118e8c7ec2bceb45cd81f4d888a6d73278303d83fe2a9",
       "titulo": "Prato raso de cerâmica",
       "medida": {
         "eixo": "maior",

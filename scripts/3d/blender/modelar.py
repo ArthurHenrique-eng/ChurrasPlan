@@ -358,15 +358,15 @@ def faixa_do_prato(largura=128):
     """Cor do prato pela distância ao centro (imagem de uma linha, em U).
 
     Imagem de 8 bits em sRGB: os valores abaixo já são sRGB."""
-    esmalte = (0.95, 0.93, 0.90)  # branco quente
-    fundo = (0.91, 0.89, 0.86)  # o fundo do prato, um tom abaixo
+    esmalte = (0.92, 0.90, 0.87)  # branco quente
+    fundo = (0.84, 0.82, 0.78)  # o fundo do prato, um tom abaixo: mostra a cova
     filete = (0.651, 0.294, 0.196)  # #a64b32, terracota do site
     imagem = bpy.data.images.new("prato", largura, 4, alpha=False)
     pixels = []
     for _ in range(4):
         for i in range(largura):
             u = (i + 0.5) / largura
-            if 0.885 <= u <= 0.925:
+            if 0.87 <= u <= 0.93:
                 cor = filete
             elif u < 0.52:
                 cor = fundo

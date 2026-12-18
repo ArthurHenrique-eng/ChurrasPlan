@@ -894,6 +894,9 @@ export class CenaHome {
         });
         if (this.materialBrasa) this.materialBrasa.userData.forca = this.tema === "escuro" ? 2.8 : 1.6;
         if (this.mancha) this.mancha.material.opacity = this.tema === "escuro" ? 0.85 : 0.5;
+        // No claro, a luz de tarde estoura a louça branca e o prato vira um disco
+        // chapado; um esmalte um pouco mais escuro devolve a cova e a aba
+        if (this.pratos) this.pratos.material.color.setScalar(this.tema === "escuro" ? 1 : 0.78);
     }
 
     aoReduzir(qualidade) {
