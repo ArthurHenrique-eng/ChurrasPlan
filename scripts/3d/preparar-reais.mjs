@@ -1,6 +1,7 @@
 /**
- * preparar-reais.mjs — monta os kits de modelos reais da home em
- * FrontEnd/assets/3d/v2/ a partir de modelos-reais.json.
+ * preparar-reais.mjs — monta os kits de modelos reais da home na pasta
+ * "destino" de modelos-reais.json (FrontEnd/assets/3d/v<n>/). A pasta tem a
+ * versão no nome porque é servida como imutável: kit novo, versão nova.
  *
  * Os modelos são escaneamentos e modelagens de objetos de verdade publicados
  * no Sketchfab com licença CC BY 4.0 e espelhados no conjunto Objaverse
@@ -14,6 +15,11 @@
  *   5. quantiza a geometria (KHR_mesh_quantization).
  * Depois junta os modelos em kits (um arquivo por momento da página), com a
  * loja e o pino desenhados copiados do kit v1.
+ *
+ * Os modelos da seção "blender" do manifesto (tábua, prato e gelo) não vêm do
+ * Objaverse: são feitos por scripts/3d/blender/modelar.py e os .glb gerados
+ * ficam versionados em scripts/3d/blender/. Passam pelas mesmas etapas 3 a 5,
+ * depois de conferido o SHA-256.
  *
  * Sem decodificador: a CSP do site não permite WebAssembly, então Draco,
  * Meshopt e KTX2 ficam de fora. O GLTFLoader lê KHR_mesh_quantization e
@@ -108,6 +114,16 @@ async function baixar(nome, cfg, caminho) {
     conferirHash(nome, bytes, cfg.sha256, url);
     await writeFile(caminho, bytes, { flag: "wx" });
     return bytes;
+}
+
+// Modelos feitos no Blender: só arquivos .glb da pasta scripts/3d/blender
+const ARQUIVO_BLENDER = /^scripts\/3d\/blender\/[a-z-]+\.glb$/;
+
+async function fonteBlender(nome, cfg) {
+    if (!ARQUIVO_BLENDER.test(cfg.arquivo)) throw new Error(`${nome}: "arquivo" fora de scripts/3d/blender/<nome>.glb`);
+    const caminho = join(RAIZ, cfg.arquivo);
+    conferirHash(nome, await readFile(caminho), cfg.sha256, caminho);
+    return caminho;
 }
 
 async function baixarFonte(nome, cfg) {
@@ -429,16 +445,23 @@ async function gravarKit(arquivo, kit) {
         return Buffer.concat([c, dados]);
     };
     const glb = Buffer.concat([cabecalho, pedaco("JSON", blocoJson), pedaco("BIN\0", blocoBin)]);
+    // O kit inteiro (GLB e cada textura ao lado) comparado byte a byte com o
+    // que está na pasta: nomes que faltam, sobram ou diferem
+    const esperados = new Map([[arquivo, glb], ...Object.entries(resources).filter(([nome]) => nome.endsWith(".webp"))]);
+    const gravados = (await readdir(DESTINO)).filter((nome) => nome === arquivo || (nome.startsWith(`${base}-`) && nome.endsWith(".webp")));
+    const diferentes = gravados.filter((nome) => !esperados.has(nome));
+    for (const [nome, dados] of esperados) {
+        if (!existsSync(join(DESTINO, nome)) || !Buffer.from(dados).equals(await readFile(join(DESTINO, nome)))) diferentes.push(nome);
+    }
     if (VERIFICAR) {
-        const esperados = new Map([[arquivo, glb], ...Object.entries(resources).filter(([nome]) => nome.endsWith(".webp"))]);
-        const gravados = (await readdir(DESTINO)).filter((nome) => nome === arquivo || (nome.startsWith(`${base}-`) && nome.endsWith(".webp")));
-        if (gravados.length !== esperados.size) throw new Error(`${arquivo}: ${gravados.length} arquivos gravados, esperava ${esperados.size}`);
-        for (const [nome, dados] of esperados) {
-            if (!existsSync(join(DESTINO, nome)) || !Buffer.from(dados).equals(await readFile(join(DESTINO, nome)))) {
-                throw new Error(`${nome} difere do que preparar-reais.mjs gera: rode npm run reais`);
-            }
-        }
+        if (diferentes.length) throw new Error(`${diferentes.join(", ")} difere(m) do que preparar-reais.mjs gera: rode npm run reais`);
         return { glb: glb.length, texturas: [...esperados.values()].reduce((t, d) => t + d.length, 0) - glb.length };
+    }
+    // A pasta do kit é servida como imutável (cache de um ano no vercel.json
+    // e cache-first no service worker): um kit já gravado nunca muda no lugar,
+    // nem só numa textura
+    if (existsSync(join(DESTINO, arquivo)) && diferentes.length) {
+        throw new Error(`${manifesto.destino}/${arquivo} já existe e ${diferentes.join(", ")} mudaria(m), mas quem já visitou o site guarda essa pasta por um ano. Mude "destino" em modelos-reais.json para a próxima versão (e o caminho dos kits em js/3d/cenas/home.js); se a pasta ainda não foi publicada, apague-a antes.`);
     }
     // Texturas antigas deste kit saem antes das novas entrarem
     for (const nome of await readdir(DESTINO)) {
@@ -463,9 +486,10 @@ for (const nome of nomes) {
         preparados.set(nome, await desenhado(nome, manifesto.desenhados[nome]));
         continue;
     }
-    const cfg = manifesto.modelos[nome];
+    const doBlender = manifesto.blender && Object.hasOwn(manifesto.blender, nome) ? manifesto.blender[nome] : null;
+    const cfg = doBlender || manifesto.modelos[nome];
     if (!cfg) throw new Error(`${nome} não está em modelos-reais.json`);
-    const caminho = await baixarFonte(nome, cfg);
+    const caminho = doBlender ? await fonteBlender(nome, cfg) : await baixarFonte(nome, cfg);
     const doc = await prepararModelo(nome, cfg, caminho);
     preparados.set(nome, doc);
     const caixa = getBounds(doc.getRoot().listScenes()[0]);

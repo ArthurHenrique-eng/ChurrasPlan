@@ -950,7 +950,7 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 
 ## 26. Frontend: revisão no ar do design 3D e da fonte única (17/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 26.4. As seções 24 e 25 estão em produção; esta revisão ainda não. Pedido do Arthur: colocar o resultado no ar e verificar fluidez, encaixe dos textos, posição e funcionamento de tudo, usando plugins e skills. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #71, squash `91a841e`, merge com o OK do Arthur); TESTADO localmente conforme 26.4 e conferido no ar depois do merge. Pedido do Arthur: colocar o resultado no ar e verificar fluidez, encaixe dos textos, posição e funcionamento de tudo, usando plugins e skills. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
 
 ### 26.1 Revisão no ar
 
@@ -987,4 +987,40 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 - Não testado em celular real nem em Safari ou Firefox; o custo de quadro com GPU real continua sem medida.
 - Abas da área logada (`app-nav`) rolam para o lado no celular e cortam o último nome na borda; é o sinal de que há mais abas. Mantido.
 - O erro "Transition was aborted because of invalid state" no redirecionamento sem sessão (25.7) continua; sem efeito visível.
+
+## 27. Frontend: 3D da home melhorado a partir do PC do Arthur (18/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 27.4. Pedido do Arthur: "acesse o claude in chrome e faça todos os 3D do site melhorados". Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA, CSP ou telemetria; as quantidades da cena continuam vindo da folha de contas.
+
+### 27.1 O que se viu no Chrome do Arthur
+
+- Placa de vídeo Intel UHD Graphics 600 (Direct3D 11), 2 núcleos, 8 GB, tela 1508 × 668 com densidade 0,9. Com 2 núcleos o aparelho fica no nível "médio" do palco (sem mapa de sombras).
+- O 3D funcionava, mas só apareceu uns 4 minutos depois de abrir a página: o palco esperava o evento `load`, e o `load` esperou o script de estatísticas da Vercel (`/_vercel/insights/script.js`), que levou 131 s para responder nessa visita. A aba aberta pela extensão ficava atrás das janelas do Arthur, e o Chrome limitava a animação a 1 quadro por segundo; por isso a fluidez real não foi medida.
+
+### 27.2 Mudanças
+
+- **Início do palco** (`js/core/movimento.js`): continua esperando o `load` para não disputar banda com o texto, mas no máximo 2,5 s; o que vier primeiro inicia a cena, uma vez só. Com o script de estatísticas preso por 30 s num teste local, o palco ficou pronto em 3,0 a 3,1 s (antes, 30,6 s).
+- **Tábua de ripas no capítulo do cardápio:** antes as carnes, o pão, as latas, o gelo e o carvão flutuavam sobre o nada. Agora pousam numa tábua de madeira de 94 × 68 cm (ripas coladas com tons diferentes, veio e poros), que recebe as sombras deles no nível alto. Os objetos foram rearrumados para caber todos na tábua e deixaram de subir e descer no ar; mantêm só um giro lento.
+- **Sombras de contato no nível médio:** sem mapa de sombras (celulares, PCs de 2 núcleos, ou depois de o motor reduzir a qualidade), cada objeto pousado na tábua ganha uma mancha suave no tampo, desenhada numa única chamada (`InstancedMesh`).
+- **Pratos de cerâmica:** o escaneamento de prato de salada (folhas verdes) deu lugar a um prato raso de louça branca, com fundo um tom abaixo e filete terracota na aba. Sem o filete, o prato sumia no fundo creme do tema claro. 1.216 triângulos por prato (o anterior tinha 1.163). No tema claro a luz de tarde estourava a louça e o prato virava um disco chapado; ali o material escurece o esmalte para 78% (`aplicarTema` em `home.js`), o que devolve a cova e a aba. No escuro o esmalte fica como modelado.
+- **Gelo:** o cubo de arestas vivas (`BoxGeometry`) virou um cubo com quinas gastas e levemente derretido, translúcido e azulado (opacidade 0,5, sem gravar profundidade), que deixa ver a madeira por trás.
+- **Créditos:** o "Salad plate" saiu de `creditos-3d.html`, porque não é mais usado; a página diz que a tábua, os pratos e o gelo foram modelados no Blender pelo ChurrasPlan.
+
+### 27.3 Como os modelos são feitos
+
+- `scripts/3d/blender/modelar.py` gera `tabua.glb`, `prato.glb` e `gelo.glb` com o Blender 5.3.1 sem janela (pacote `bpy` oficial do PyPI, Python 3.13). A madeira é calculada por texturas procedurais e assada pelo Cycles numa imagem de 1024 px; o prato é um perfil girado com UV radial; o gelo é um cubo com quinas chanfradas pelo `bmesh`. Duas execuções seguidas geram arquivos idênticos.
+- Os `.glb` gerados ficam versionados ao lado do script. A nova seção `blender` de `modelos-reais.json` guarda o SHA-256 de cada um, e `preparar-reais.mjs` os trata como os modelos baixados (escala, texturas WebP, quantização). `node preparar-reais.mjs --verificar` refaz os kits byte a byte.
+- Kits na pasta nova `FrontEnd/assets/3d/v3/`: `churrasco.glb` ganhou o gelo (272 KB de geometria e 218 KB de texturas); `mercado.glb` ganhou a tábua e o novo prato (335 KB e 136 KB). Total de 961 KB, abaixo do limite de 1.400 KB do teste.
+- **Por que `v3` e não regravar `v2`:** `/assets/3d/` sai com cache imutável de um ano (`vercel.json`) e o service worker serve as pastas `v<n>` do cache sem perguntar à rede. Um `churrasco.glb` novo no mesmo endereço não chegaria a quem já visitou o site, e o `home.js` novo pediria o gelo e a tábua a um kit antigo, sem eles: o 3D falharia para essas pessoas. `preparar-reais.mjs` agora se recusa a regravar um kit existente com outro conteúdo e diz para mudar a versão. A pasta `v2` continua publicada, sem uso pelo código atual, para páginas antigas ainda abertas; pode sair num PR futuro.
+
+### 27.4 Comprovação (18/12/2026, local)
+
+- Os 11 `scripts/test_*.mjs`, `node --check` e `npm run verificar` em `scripts/3d`: OK. `preparar-reais.mjs --verificar`: os dois kits batem byte a byte.
+- Fotos de cada capítulo em 1440 × 900 (claro e escuro), 390 × 844 (escuro) e 1440 × 900 com 2 núcleos simulados (nível médio, como o PC do Arthur): sem erro de console. A foto do celular achou um erro nas manchas de contato, que foi corrigido antes do commit.
+- Rolagem completa da home no SwiftShader, mesmo roteiro antes e depois: mesma mediana de quadro (33,4 ms, limite do software) e mesmo p95; JavaScript por quadro de 1,08 para 1,16 ms.
+
+### 27.5 Pendências
+
+- A fluidez com GPU real continua sem medida: no PC do Arthur, a aba precisa estar na frente.
+- Os diagramas de volume (`js/volume.js`, SVG da folha de contas e do resultado) não mudaram: são a assinatura de dados do design, não objetos da cena.
 
