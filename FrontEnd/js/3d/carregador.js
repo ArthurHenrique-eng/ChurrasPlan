@@ -3,7 +3,7 @@
  *
  * Cada kit é um arquivo com vários modelos nomeados (veja
  * scripts/3d/preparar-reais.mjs e scripts/3d/gerar-modelos.mjs), pedido pelo
- * caminho com a versão ("v2/churrasco.glb"), uma vez por página. As cenas
+ * caminho com a versão ("v3/churrasco.glb"), uma vez por página. As cenas
  * pegam cópias dos modelos com modelo(kit, nome), que compartilham geometria
  * e material com o original. Quem precisar mudar a cor de uma cópia
  * sem afetar as outras usa materialProprio().

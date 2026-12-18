@@ -6,15 +6,16 @@
  *   0 churrasco         a churrasqueira acesa com as carnes, a caixa térmica
  *                       com latas e gelo e o saco de carvão
  *   1 ingredientes      as carnes, o pão, as latas, o gelo e o carvão sobem
- *                       e se arrumam como numa bancada
+ *                       e se arrumam sobre uma tábua de ripas de madeira
  *   2 planejamento      um prato por convidado em volta da picanha fatiada
  *   3 lista             as compras no carrinho, as que faltam por cima
  *   4 estabelecimentos  o carrinho chega à loja, com os pinos do mapa
  *
  * Os modelos são escaneamentos e modelagens de objetos de verdade (licença
  * CC BY 4.0, créditos em creditos-3d.html), preparados por
- * scripts/3d/preparar-reais.mjs. Só a loja, o pino e os cubos de gelo
- * continuam desenhados.
+ * scripts/3d/preparar-reais.mjs. A tábua, o prato e o cubo de gelo foram
+ * feitos no Blender para o site (scripts/3d/blender/modelar.py); a loja e o
+ * pino continuam desenhados em código.
  *
  * A posição da página vira um número contínuo h (0 a 4): o meio da tela entre
  * os centros de dois focos. Cada objeto tem uma pose por capítulo em que
@@ -34,7 +35,6 @@
  * acompanham a turma. A cena só lê esses números; nenhuma conta é feita aqui.
  */
 import {
-    BoxGeometry,
     CanvasTexture,
     Color,
     Group,
@@ -62,7 +62,7 @@ const CAPITULOS = ["churrasco", "ingredientes", "planejamento", "lista", "estabe
 // da sombra (os capítulos que flutuam têm o chão logo abaixo dos objetos)
 const POSES_CAMERA = [
     { azimute: 0.42, elevacao: 0.64, meia: [0.9, 0.56], foco: [0.1, 0.44, 0.04], chao: 0 },
-    { azimute: 0.08, elevacao: 1.02, meia: [0.46, 0.34], foco: [0.02, 0.68, 0.02], chao: 0.66 },
+    { azimute: 0.08, elevacao: 1.02, meia: [0.46, 0.34], foco: [0.02, 0.68, 0.02], chao: 0.644 },
     { azimute: 0.5, elevacao: 0.82, meia: [0.62, 0.46], foco: [0, 0.06, 0], chao: 0 },
     { azimute: -0.7, elevacao: 0.34, meia: [0.48, 0.6], foco: [0, 0.62, 0], chao: 0 },
     { azimute: -0.38, elevacao: 0.2, meia: [0.95, 0.68], foco: [0.12, 0.58, 0], chao: 0 }
@@ -80,6 +80,13 @@ const MAX_GELO = 14;
 const MAX_PRATOS = 40;
 // Caixa térmica: posição, giro e escala no capítulo 0
 const CAIXA = { p: [0.64, 0, 0.16], giro: -0.42, s: 0.85, tampa: 0.318 };
+
+// Rascunhos das manchas de contato na tábua (reaproveitados a cada quadro)
+const MANCHA_CENTRO = new Vector3();
+const MANCHA_POSICAO = new Vector3();
+const MANCHA_ESCALA = new Vector3();
+const MANCHA_MATRIZ = new Matrix4();
+const MANCHA_GIRO = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
 
 const suave = (t) => t * t * (3 - 2 * t);
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -435,7 +442,7 @@ export class CenaHome {
     // baixa enquanto o ambiente é preparado, e os shaders compilam antes do
     // primeiro quadro, em paralelo quando o navegador permite.
     async carregar() {
-        const kit = carregarKit("v2/churrasco.glb");
+        const kit = carregarKit("v3/churrasco.glb");
         kit.catch(() => {}); // o erro é tratado no await abaixo
         await ceder();
         this.palco.prepararAmbiente();
@@ -461,7 +468,7 @@ export class CenaHome {
     pedirMercado() {
         if (this.mercadoPedido || this.falhou) return;
         this.mercadoPedido = true;
-        carregarKit("v2/mercado.glb")
+        carregarKit("v3/mercado.glb")
             .then(() => this.montarMercado())
             .catch((erro) => {
                 // Sem o segundo kit, os capítulos seguintes ficam só com o que já existe
@@ -506,7 +513,7 @@ export class CenaHome {
 
     // ------------------------------------------------------------ capítulo 0
     async montarChurrasco() {
-        const kit = "v2/churrasco.glb";
+        const kit = "v3/churrasco.glb";
         // Churrasqueira de tambor, tampa aberta para trás
         const churrasqueira = await modelo(kit, "churrasqueira");
         this.churrasqueira = this.adicionar(churrasqueira, {
@@ -554,9 +561,9 @@ export class CenaHome {
         this.luzes.brasa.distance = 1.1;
 
         // Carnes: na grelha (capítulo 0); as duas primeiras sobem para a
-        // bancada (1) e uma linguiça vai ao carrinho (3)
+        // tábua (1) e uma linguiça vai ao carrinho (3)
         const bancada = [
-            { p: [-0.2, 0.68, -0.04], r: [0, 0.5, 0], s: 1.05 },
+            { p: [-0.3, 0.68, 0.02], r: [0, 0.5, 0], s: 1.05 },
             { p: [0.06, 0.68, 0.16], r: [0, -0.4, 0], s: 1.05 }
         ];
         for (let i = 0; i < TIPOS_PECA.length; i += 1) {
@@ -605,10 +612,17 @@ export class CenaHome {
             this.latas.push(ator);
         }
 
-        // Gelo: cubos na tampa (0), num montinho na bancada (1) e no carrinho (3)
-        this.materialGelo = new MeshStandardMaterial({ name: "gelo", color: 0xeaf6fb, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.74, envMapIntensity: 1.5 });
-        const cubo = new BoxGeometry(0.034, 0.034, 0.034);
-        this.gelo = new InstancedMesh(cubo, this.materialGelo, MAX_GELO);
+        // Gelo: cubos na tampa (0), num montinho na tábua (1) e no carrinho (3).
+        // O cubo do kit tem quinas gastas, que pegam o reflexo do ambiente; o
+        // material é translúcido e azulado, sem gravar profundidade, para os
+        // cubos de trás aparecerem através dos da frente.
+        this.materialGelo = new MeshStandardMaterial({ name: "gelo", color: 0xbfe2f3, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.5, depthWrite: false, envMapIntensity: 2.6 });
+        const cubo = await malhaUnica(kit, "gelo");
+        // O modelo vem com a base em y = 0; cada cubo gira em torno do centro
+        cubo.geometria.computeBoundingBox();
+        const centroGelo = cubo.geometria.boundingBox.getCenter(new Vector3()).applyMatrix4(cubo.matriz);
+        this.geloBase = new Matrix4().makeTranslation(-centroGelo.x, -centroGelo.y, -centroGelo.z).multiply(cubo.matriz);
+        this.gelo = new InstancedMesh(cubo.geometria, this.materialGelo, MAX_GELO);
         this.gelo.count = 0;
         this.gelo.castShadow = false;
         const grupoGelo = new Group();
@@ -616,7 +630,7 @@ export class CenaHome {
         this.atorGelo = this.adicionar(grupoGelo, {
             poses: {
                 0: { p: naTampa(0, 0, 0.017), r: [0, CAIXA.giro, 0], s: 1 },
-                1: { p: [0.24, 0.69, 0.18], r: [0, 0.3, 0], s: 1.1 },
+                1: { p: [0.24, 0.69, 0.14], r: [0, 0.3, 0], s: 1.1 },
                 3: { p: [-0.1, 0.5, 0.12], r: [0, 0.4, 0], s: 1.2 }
             },
             atraso: 0.12,
@@ -667,11 +681,22 @@ export class CenaHome {
 
     async montarItensMercado() {
         const lote = this.lote;
-        const kit = "v2/mercado.glb";
-        // Bifes no papel do açougue: bancada (1) e carrinho (3)
+        const kit = "v3/mercado.glb";
+        // Tábua de ripas sob os ingredientes do cardápio (1): o tampo fica na
+        // altura em que eles pousam (y = 0,68) e recebe a sombra deles
+        const tabua = await modelo(kit, "tabua");
+        this.atorTabua = this.adicionar(tabua, {
+            poses: { 1: { p: [0.03, 0.646, -0.03], r: [0, 0, 0], s: 1 } },
+            entrada: [0, -0.35, 0],
+            saida: [0, -0.35, 0]
+        });
+        tabua.traverse((o) => {
+            if (o.isMesh) o.receiveShadow = this.qualidade.sombras;
+        });
+        // Bifes no papel do açougue: tábua (1) e carrinho (3)
         const bifes = await modelo(kit, "bifes-papel");
         this.adicionar(bifes, {
-            poses: { 1: { p: [-0.03, 0.68, -0.2], r: [0, 0.25, 0], s: 0.95 }, 3: { p: [-0.04, 0.56, 0.08], r: [0.05, 0.2, 0], s: 0.82 } },
+            poses: { 1: { p: [-0.03, 0.68, -0.14], r: [0, 0.15, 0], s: 0.9 }, 3: { p: [-0.04, 0.56, 0.08], r: [0.05, 0.2, 0], s: 0.82 } },
             atraso: 0.06,
             entrada: [0, 1.0, 0],
             saida: [0, 0.8, 0],
@@ -714,12 +739,55 @@ export class CenaHome {
             const pino = await modelo(kit, "pino");
             this.adicionar(pino, { poses: { 4: { p: [x, y, z], r: [0, 0, 0], s } }, entrada: [0, 0.8, 0], atraso: 0.18 + i * 0.07, alvos: ["loja"] }).vivo = { fase: i * 1.3, pino: true };
         }
+        this.montarManchasTabua();
         this.aplicarTema(this.tema, { animar: false });
         if (this.conta) this.aplicarConta(this.conta, { imediato: true });
         await ceder();
         await this.palco.compilar(this.mundo);
         this.calcularEsferas();
         for (const ator of lote) ator.pronto = true;
+    }
+
+    // Sem mapa de sombras (nível médio: celulares e PCs de 2 núcleos, ou
+    // depois de o palco reduzir a qualidade), cada objeto pousado na tábua
+    // ganha uma mancha de contato no tampo, numa única chamada de desenho.
+    montarManchasTabua() {
+        this.apoiados = this.atores.filter((a) => a.poses[1] && a !== this.atorTabua);
+        this.manchasTabua = new InstancedMesh(
+            new PlaneGeometry(1, 1),
+            new MeshBasicMaterial({ map: this.mancha.material.map, transparent: true, depthWrite: false, opacity: 0, color: 0x1a1410 }),
+            this.apoiados.length
+        );
+        this.manchasTabua.count = 0;
+        // Antes dos outros transparentes: o gelo, que não grava profundidade, fica por cima
+        this.manchasTabua.renderOrder = -1;
+        this.manchasTabua.frustumCulled = false;
+        this.manchasTabua.castShadow = false;
+        this.mundo.add(this.manchasTabua);
+    }
+
+    atualizarManchasTabua(pesoTabua) {
+        const manchas = this.manchasTabua;
+        if (!manchas) return;
+        if (this.qualidade.sombras || pesoTabua < 0.01 || !this.atorTabua.objeto.visible) {
+            manchas.count = 0;
+            return;
+        }
+        const tampo = this.atorTabua.objeto.position.y + 0.0355;
+        let k = 0;
+        for (const ator of this.apoiados) {
+            const o = ator.objeto;
+            if (!o.visible || !ator.esfera || o.scale.x < 0.01) continue;
+            o.updateMatrix();
+            MANCHA_CENTRO.copy(ator.esfera.centro).applyMatrix4(o.matrix);
+            const lado = ator.esfera.raio * o.scale.x * 2.3;
+            MANCHA_MATRIZ.compose(MANCHA_POSICAO.set(MANCHA_CENTRO.x, tampo, MANCHA_CENTRO.z), MANCHA_GIRO, MANCHA_ESCALA.set(lado, lado, 1));
+            manchas.setMatrixAt(k, MANCHA_MATRIZ);
+            k += 1;
+        }
+        manchas.count = k;
+        manchas.instanceMatrix.needsUpdate = true;
+        manchas.material.opacity = (this.tema === "escuro" ? 0.75 : 0.5) * pesoTabua;
     }
 
     // ------------------------------------------------------------ dados da folha
@@ -773,7 +841,7 @@ export class CenaHome {
             q.setFromAxisAngle(eixo.set(aleatorio(), aleatorio(), aleatorio()).normalize(), aleatorio() * 6);
             const x = 0.1 + aleatorio() * 0.15;
             const z = (aleatorio() - 0.5) * 0.24;
-            m.compose(new Vector3(x - 0.12, Math.floor(i / 7) * 0.026, z), q, new Vector3(1, 1, 1));
+            m.compose(new Vector3(x - 0.12, Math.floor(i / 7) * 0.026, z), q, new Vector3(1, 1, 1)).multiply(this.geloBase);
             this.gelo.setMatrixAt(i, m);
         }
         this.gelo.count = n;
@@ -967,18 +1035,19 @@ export class CenaHome {
             const o = ator.objeto;
             const v = ator.vivo;
             if (this.pecas.includes(ator)) {
-                // Chiado na grelha; na bancada, flutuação lenta
-                o.position.y += Math.sin(tempo * 2 + v.fase) * 0.0015 * peso(0) * (1 + this.chama * 2) + Math.sin(tempo * 1.1 + v.fase) * 0.01 * peso(1);
-                o.rotation.y += Math.sin(tempo * 0.5 + v.fase) * 0.2 * peso(1);
+                // Chiado na grelha; na tábua, só um giro lento (assentadas, sem flutuar)
+                o.position.y += Math.sin(tempo * 2 + v.fase) * 0.0015 * peso(0) * (1 + this.chama * 2);
+                o.rotation.y += Math.sin(tempo * 0.5 + v.fase) * 0.12 * peso(1);
             } else if (v.gira) {
-                o.rotation.y += Math.sin(tempo * 0.5 + v.fase) * 0.3 * peso(1);
-                o.position.y += Math.sin(tempo * 1.2 + v.fase) * 0.012 * peso(1) + Math.sin(tempo * 1.4 + v.fase) * 0.01 * peso(3) * (o.position.y > 0.9 ? 1 : 0);
+                o.rotation.y += Math.sin(tempo * 0.5 + v.fase) * 0.14 * peso(1);
+                o.position.y += Math.sin(tempo * 1.4 + v.fase) * 0.01 * peso(3) * (o.position.y > 0.9 ? 1 : 0);
             } else if (v.pino) {
                 o.position.y += Math.sin(tempo * 1.6 + v.fase) * 0.02 * peso(4);
                 o.rotation.y += tempo * 0.6 * peso(4);
             }
         }
 
+        this.atualizarManchasTabua(peso(1));
         if (this.materialCarne) this.materialCarne.color.copy(CARNE_CRUA).lerp(CARNE_SELADA, peso(0));
 
         // Fogo: brasas, fumaça, luz e carvão aceso acompanham a churrasqueira;

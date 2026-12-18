@@ -1,7 +1,7 @@
 {
-  "$comentario": "Fontes dos modelos 3D reais da home. Lido por preparar-reais.mjs (gera FrontEnd/assets/3d/v2/) e por scripts/test_palco_3d.mjs (confere kits e créditos). Toda entrada com licença CC BY 4.0 precisa aparecer em FrontEnd/creditos-3d.html.",
+  "$comentario": "Fontes dos modelos 3D reais da home. Lido por preparar-reais.mjs (gera a pasta de 'destino') e por scripts/test_palco_3d.mjs (confere kits e créditos). Toda entrada com licença CC BY 4.0 precisa aparecer em FrontEnd/creditos-3d.html.",
   "fonte": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/",
-  "destino": "FrontEnd/assets/3d/v2",
+  "destino": "FrontEnd/assets/3d/v3",
   "kits": {
     "churrasco.glb": [
       "churrasqueira",
@@ -10,9 +10,11 @@
       "linguica",
       "caixa-termica",
       "lata",
-      "saco-carvao"
+      "saco-carvao",
+      "gelo"
     ],
     "mercado.glb": [
+      "tabua",
       "bifes-papel",
       "picanha",
       "pao",
@@ -26,6 +28,51 @@
     "$comentario": "Modelos desenhados em código (scripts/3d/gerar-modelos.mjs), copiados do kit v1. A loja do último capítulo continua desenhada, a pedido do dono do produto.",
     "loja": "v1/mercado.glb",
     "pino": "v1/mercado.glb"
+  },
+  "blender": {
+    "$comentario": "Modelos feitos no Blender para este site (obra própria, sem créditos a dar) por scripts/3d/blender/modelar.py. Os .glb gerados ficam versionados ao lado do script; o SHA-256 garante que o kit foi montado a partir deles.",
+    "tabua": {
+      "arquivo": "scripts/3d/blender/tabua.glb",
+      "sha256": "9bc5bb786fcffbd99c4126f69262b6b3fd0c3870ef529a4d5b858f66a8733b52",
+      "titulo": "Tábua de ripas de madeira",
+      "medida": {
+        "eixo": "x",
+        "metros": 0.94
+      },
+      "textura": 512,
+      "mapas": [
+        "base"
+      ],
+      "normais": "originais",
+      "aspereza": 0.62
+    },
+    "prato": {
+      "arquivo": "scripts/3d/blender/prato.glb",
+      "sha256": "428a701f30239719533dc11164f359ea11fdfd738f943469b0e427673f4812e7",
+      "titulo": "Prato raso de cerâmica",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.26
+      },
+      "textura": 128,
+      "mapas": [
+        "base"
+      ],
+      "normais": "originais",
+      "aspereza": 0.2
+    },
+    "gelo": {
+      "arquivo": "scripts/3d/blender/gelo.glb",
+      "sha256": "1619c15cddeecfdf7ece78de6804996961be6be77b8a2746f7bc99594117435f",
+      "titulo": "Cubo de gelo",
+      "medida": {
+        "eixo": "maior",
+        "metros": 0.034
+      },
+      "mapas": [],
+      "normais": "originais",
+      "aspereza": 0.08
+    }
   },
   "modelos": {
     "churrasqueira": {
@@ -282,28 +329,6 @@
       ],
       "aspereza": 0.8,
       "texturaDetalhe": 128
-    },
-    "prato": {
-      "uid": "e2a3f48382574bfba83e1ae8ba52860a",
-      "arquivo": "glbs/000-066/e2a3f48382574bfba83e1ae8ba52860a.glb",
-      "sha256": "8b1ebeb95a9b02bda46be1d0fac0ac88339fbf7eb820a078fcf2bf18324f812b",
-      "titulo": "Salad plate",
-      "autor": "alban",
-      "url": "https://sketchfab.com/3d-models/e2a3f48382574bfba83e1ae8ba52860a",
-      "licenca": "CC BY 4.0",
-      "medida": {
-        "eixo": "maior",
-        "metros": 0.26
-      },
-      "simplificar": {
-        "razao": 0.012,
-        "erro": 0.01
-      },
-      "textura": 512,
-      "mapas": [
-        "base"
-      ],
-      "aspereza": 0.5
     },
     "saco-carvao": {
       "uid": "46fee35f6ac14f6489f51ffdebfa814b",

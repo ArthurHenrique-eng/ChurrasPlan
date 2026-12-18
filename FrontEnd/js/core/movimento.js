@@ -31,6 +31,8 @@
     var base = scriptAtual && scriptAtual.src ? scriptAtual.src : window.location.href;
     var capacidade = window.ChurrasPlanCapacidade || null;
     var forcarLocal = Boolean(capacidade && capacidade.forcar3d);
+    // Teto da espera pelo evento "load" antes de montar o palco 3D
+    var ESPERA_LOAD_MS = 2500;
 
     function efeitosLigados() {
         return raiz.getAttribute("data-efeitos") !== "reduzidos";
@@ -270,11 +272,21 @@
             }
             prepararContadores();
         }
+        // O palco espera o "load" para não disputar banda com o texto e as
+        // imagens, mas no máximo ESPERA_LOAD_MS: o "load" também espera
+        // scripts de terceiros (no PC do Arthur, 17/12/2026, o de estatísticas
+        // da Vercel levou 131 s e o 3D só apareceu depois de 4 minutos).
+        var palcoPedido = false;
         var carregado = function () {
+            if (palcoPedido) return;
+            palcoPedido = true;
             quandoOcioso(iniciarPalco);
         };
         if (document.readyState === "complete") carregado();
-        else window.addEventListener("load", carregado, { once: true });
+        else {
+            window.addEventListener("load", carregado, { once: true });
+            window.setTimeout(carregado, ESPERA_LOAD_MS);
+        }
 
         document.addEventListener("churrasplan:aparencia", function (evento) {
             if (evento.detail.efeitos === "reduzidos") {
