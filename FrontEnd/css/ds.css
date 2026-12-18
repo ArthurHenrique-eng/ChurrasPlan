@@ -368,7 +368,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc((var(--header-h) + 16px) * var(--escala-site));
   interpolate-size: allow-keywords;
   scrollbar-color: var(--borda-controle) var(--fundo-principal);
   background: var(--fundo-principal);
@@ -377,7 +377,9 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--fundo-principal);
+  /* O html pinta o fundo; aqui fica transparente para a marca d'água
+     (body::before, mais abaixo) aparecer. */
+  background: transparent;
   color: var(--texto-principal);
   font-family: var(--font-sans);
   font-size: var(--fs-16);
@@ -387,6 +389,51 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Escala do computador (data-escala vem de js/core/tema.js). Em tela grande
+   com mouse, o site é desenhado a 90%, como o zoom de 90% do navegador: em
+   notebook cabe mais da página sem a pessoa mexer no zoom. O palco 3D fica de
+   fora (o canvas mede a janela inteira), e o cartão das peças também (é
+   posicionado em pixels da tela e aplica a escala no próprio texto). Celular
+   e tablet continuam a 100%, com campos de 16 px e alvos de toque inteiros. */
+:root {
+  --escala-site: 1;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root[data-escala="90"] {
+    --escala-site: 0.9;
+  }
+
+  :root[data-escala="90"] body > :not(.palco-3d, .palco-cartao) {
+    zoom: 0.9;
+  }
+}
+
+/* Marca d'água: carnes, facas, utensílios, o ícone e o nome ChurrasPlan em
+   traço, repetidos atrás de todas as páginas. O desenho (assets/marca-dagua.svg,
+   gerado por scripts/marca-dagua/gerar.py) é só a máscara; a cor vem do texto
+   do tema, a 5%, então acompanha claro e escuro sem um segundo arquivo. Fica
+   fixa (não repinta na rolagem), atrás do palco 3D (z-index -1) e de qualquer
+   superfície; nunca recebe clique. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--texto-principal) 5%, transparent);
+  /* A primeira fileira começa abaixo do cabeçalho, para o nome não nascer
+     escondido atrás dele. */
+  -webkit-mask: url("../assets/marca-dagua.svg") 50% calc(var(--header-h) * var(--escala-site)) / calc(clamp(480px, 62vw, 720px) * var(--escala-site)) repeat;
+  mask: url("../assets/marca-dagua.svg") 50% calc(var(--header-h) * var(--escala-site)) / calc(clamp(480px, 62vw, 720px) * var(--escala-site)) repeat;
+}
+
+@media (forced-colors: active) {
+  body::before {
+    content: none;
+  }
 }
 
 h1,
@@ -1200,6 +1247,38 @@ table,
 .site-footer__brand p {
   max-width: 34ch;
   margin-top: var(--space-16);
+}
+
+/* Botões do GitHub no rodapé: perfil do autor e código do projeto. A marca do
+   GitHub (Octicons, MIT) é máscara em currentColor, então segue o tema e o
+   foco/hover do botão sem segundo arquivo. */
+.site-footer__github {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+
+.site-footer__github .btn::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (pointer: coarse) {
+  .site-footer__github .btn {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-footer__github .btn::before {
+    forced-color-adjust: none;
+  }
 }
 
 .site-footer__nav {
@@ -3612,10 +3691,6 @@ html[data-efeitos="reduzidos"] [data-inclinar].is-inclinado {
   height: 100%;
 }
 
-html[data-palco="sim"] body:has(main[data-palco-cena]) {
-  background: transparent;
-}
-
 /* Impressão: lista de compras e resultado legíveis em papel */
 @media print {
   .site-header,
@@ -3630,7 +3705,8 @@ html[data-palco="sim"] body:has(main[data-palco-cena]) {
   .skip-link,
   .aparencia,
   .palco-3d,
-  .palco-janela {
+  .palco-janela,
+  .palco-cartao {
     display: none !important;
   }
 
@@ -3642,6 +3718,10 @@ html[data-palco="sim"] body:has(main[data-palco-cena]) {
   body {
     background: #fff;
     color: #24211e;
+  }
+
+  body::before {
+    content: none;
   }
 
   .card,

@@ -30,6 +30,11 @@
  * recipientes (churrasqueira, caixa térmica) ficam parados. O conteúdo
  * continua todo no HTML.
  *
+ * Apontar ou tocar uma peça que tem linha na folha de contas (carne,
+ * bebidas, carvão, gelo) abre junto dela um cartão com o que a folha diz para
+ * a turma escolhida: nome, total e regra, copiados da própria linha. O cartão
+ * é só visual (aria-hidden); quem usa teclado ou leitor de tela lê a folha.
+ *
  * Os números vêm da folha de contas (evento churrasplan:conta de
  * js/home-unificado.js): carnes na grelha, carvão, latas, gelo e pratos
  * acompanham a turma. A cena só lê esses números; nenhuma conta é feita aqui.
@@ -87,6 +92,13 @@ const MANCHA_POSICAO = new Vector3();
 const MANCHA_ESCALA = new Vector3();
 const MANCHA_MATRIZ = new Matrix4();
 const MANCHA_GIRO = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -Math.PI / 2);
+
+// Rascunhos do cartão das peças
+const CARTAO_CENTRO = new Vector3();
+const CARTAO_PONTA = new Vector3();
+const CARTAO_CIMA = new Vector3();
+// Toque numa peça com cartão: tempo para ler antes de fechar (s)
+const CARTAO_TOQUE_S = 3.2;
 
 const suave = (t) => t * t * (3 - 2 * t);
 const limitar = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -279,6 +291,7 @@ export class CenaHome {
         this.aoAparencia = (evento) => this.aplicarTema(evento.detail.tema);
         document.addEventListener("churrasplan:aparencia", this.aoAparencia);
         this.ligarTexto();
+        this.montarCartao();
 
         // Desenha só com algum foco na tela
         this.observador = new IntersectionObserver((entradas) => {
@@ -350,7 +363,10 @@ export class CenaHome {
                 if (evento.pointerType !== "mouse") return;
                 this.ponteiro = { x: evento.clientX, y: evento.clientY, capitulo, janela, toque: false };
             };
-            const sair = () => {
+            const sair = (evento) => {
+                // No toque, o navegador manda pointerleave logo depois do
+                // pointerup: o toque tem prazo próprio e não fecha aqui
+                if (evento.pointerType && evento.pointerType !== "mouse") return;
                 this.ponteiro = null;
                 janela.style.cursor = "";
                 if (this.destaque && this.destaque.fonte === janela) this.soltar();
@@ -381,12 +397,15 @@ export class CenaHome {
         }
         this.destaque = { alvos: new Set(alvos), capitulo, ate: this.tempo + duracao, fonte };
         if (alvos.includes("fogo")) this.chamaAlvo = 1;
+        // O cartão é da cena: destaque vindo do texto não abre nem mantém
+        if (!this.focos.includes(fonte)) this.esconderCartao();
         this.marcarTexto();
     }
 
     soltar() {
         this.destaque = null;
         this.chamaAlvo = 0;
+        this.esconderCartao();
         this.marcarTexto();
     }
 
@@ -431,11 +450,133 @@ export class CenaHome {
         }
         p.janela.style.cursor = achado && !p.toque ? "pointer" : "";
         if (achado) {
-            this.destacar([...achado.alvos], p.capitulo, p.toque ? 1.8 : Infinity, p.janela);
+            const linha = this.linhaDaConta(achado);
+            this.destacar([...achado.alvos], p.capitulo, p.toque ? (linha ? CARTAO_TOQUE_S : 1.8) : Infinity, p.janela);
+            if (linha) this.mostrarCartao(achado, linha);
+            else this.esconderCartao();
         } else if (this.destaque && this.destaque.fonte === p.janela && !p.toque) {
             this.soltar();
         }
         if (p.toque) this.ponteiro = null;
+    }
+
+    // ------------------------------------------------------------ cartão das peças
+    // Um cartão só, fora do <main>: fica de fora da escala de 90% do
+    // computador (css/ds.css), porque é posicionado em pixels da tela, e
+    // aplica a escala no próprio texto (--escala-site).
+    montarCartao() {
+        this.linhasConta = new Map();
+        for (const linha of document.querySelectorAll(".conta-linhas [data-palco-alvo]")) {
+            for (const alvo of linha.getAttribute("data-palco-alvo").split(/\s+/).filter(Boolean)) this.linhasConta.set(alvo, linha);
+        }
+        if (!this.linhasConta.size) return;
+        const parte = (tag, classe) => {
+            const no = document.createElement(tag);
+            no.className = classe;
+            return no;
+        };
+        const elemento = parte("div", "palco-cartao");
+        elemento.setAttribute("aria-hidden", "true");
+        const miniatura = parte("span", "palco-cartao__miniatura volume");
+        const nome = parte("span", "palco-cartao__nome");
+        const total = parte("strong", "palco-cartao__total");
+        const regra = parte("span", "palco-cartao__regra");
+        elemento.append(miniatura, nome, total, regra);
+        document.body.append(elemento);
+        this.cartao = { elemento, miniatura, nome, total, regra, ator: null, linha: null, largura: 0, altura: 0, x: null, y: null, abaixo: null };
+    }
+
+    linhaDaConta(ator) {
+        if (!this.linhasConta) return null;
+        for (const alvo of ator.alvos) {
+            const linha = this.linhasConta.get(alvo);
+            if (linha) return linha;
+        }
+        return null;
+    }
+
+    // Copia a linha da folha: o texto já está escrito com os números da turma
+    preencherCartao() {
+        const c = this.cartao;
+        const linha = c.linha;
+        const ler = (seletor) => linha.querySelector(seletor);
+        c.nome.textContent = ler(".conta-linha__nome")?.textContent.trim() || "";
+        c.total.textContent = ler(".conta-linha__total")?.textContent.trim() || "";
+        const regra = ler(".conta-linha__regra");
+        c.regra.replaceChildren(...(regra ? [...regra.cloneNode(true).childNodes] : []));
+        const desenho = ler(".conta-linha__volume svg");
+        c.miniatura.replaceChildren(...(desenho ? [desenho.cloneNode(true)] : []));
+        c.largura = c.elemento.offsetWidth;
+        c.altura = c.elemento.offsetHeight;
+    }
+
+    mostrarCartao(ator, linha) {
+        const c = this.cartao;
+        if (!c || (c.ator === ator && c.linha === linha)) return;
+        const novo = !c.ator;
+        c.ator = ator;
+        c.linha = linha;
+        this.preencherCartao();
+        if (novo) c.x = null; // abre no lugar, sem deslizar de onde estava
+        c.elemento.classList.add("is-visivel");
+    }
+
+    esconderCartao() {
+        const c = this.cartao;
+        if (!c || !c.ator) return;
+        c.ator = null;
+        c.linha = null;
+        c.elemento.classList.remove("is-visivel");
+    }
+
+    // A folha mudou (outra turma): o cartão aberto relê a linha depois que a
+    // miniatura termina de crescer (200 ms em js/volume.js)
+    atualizarCartao() {
+        const c = this.cartao;
+        if (!c || !c.ator) return;
+        window.clearTimeout(this.cartaoReler);
+        this.cartaoReler = window.setTimeout(() => {
+            if (c.ator) this.preencherCartao();
+        }, 240);
+    }
+
+    // Acima da peça, centrado nela; sem espaço sob o cabeçalho, vai para baixo
+    posicionarCartao() {
+        const c = this.cartao;
+        if (!c || !c.ator) return;
+        const ator = c.ator;
+        if (!ator.objeto.visible || !ator.esfera) {
+            this.esconderCartao();
+            return;
+        }
+        const tela = this.palco.tela;
+        const camera = this.palco.camera;
+        const o = ator.objeto;
+        // Câmera e peça já com a pose deste quadro (o render atualiza depois)
+        camera.updateMatrixWorld();
+        o.updateWorldMatrix(true, false);
+        const raio = ator.esfera.raio * o.scale.x;
+        CARTAO_CENTRO.copy(ator.esfera.centro).applyMatrix4(o.matrixWorld);
+        CARTAO_CIMA.setFromMatrixColumn(camera.matrixWorld, 1).multiplyScalar(raio * 0.85);
+        const paraTela = (v) => [(v.x * 0.5 + 0.5) * tela.largura, (-v.y * 0.5 + 0.5) * tela.altura];
+        const [xPeca, yTopo] = paraTela(CARTAO_PONTA.copy(CARTAO_CENTRO).add(CARTAO_CIMA).project(camera));
+        const [, yBase] = paraTela(CARTAO_PONTA.copy(CARTAO_CENTRO).sub(CARTAO_CIMA).project(camera));
+        const margem = 8;
+        const vao = 10;
+        const cabecalho = document.querySelector(".site-header");
+        const teto = (cabecalho ? Math.max(0, cabecalho.getBoundingClientRect().bottom) : 0) + margem;
+        const x = Math.round(limitar(xPeca - c.largura / 2, margem, Math.max(margem, tela.largura - c.largura - margem)));
+        let y = yTopo - vao - c.altura;
+        const abaixo = y < teto;
+        if (abaixo) y = yBase + vao;
+        y = Math.round(limitar(y, teto, Math.max(teto, tela.altura - c.altura - margem)));
+        if (x === c.x && y === c.y && abaixo === c.abaixo) return;
+        c.x = x;
+        c.y = y;
+        c.abaixo = abaixo;
+        c.elemento.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        c.elemento.style.setProperty("--seta-x", `${Math.round(limitar(xPeca - x, 14, c.largura - 14))}px`);
+        c.elemento.classList.toggle("is-abaixo", abaixo);
     }
 
     // Montagem em etapas, cedendo a vez ao navegador entre elas: o modelo
@@ -795,6 +936,7 @@ export class CenaHome {
     // conta: os valores exibidos e o cálculo ficam em js/home-unificado.js.
     aplicarConta(conta, { imediato = false } = {}) {
         this.conta = conta;
+        this.atualizarCartao();
         if (!conta || !conta.itens) return;
         const valor = (chave) => (conta.itens.find((i) => i.chave === chave) || { valor: 0 }).valor;
         const carne = valor("carne");
@@ -1089,6 +1231,7 @@ export class CenaHome {
         this.enquadramento.extra.elevacao = extra.elevacao;
         this.enquadramento.definir(pose, this.area, tela);
         this.enquadramento.atualizar(dt || 1, tela);
+        this.posicionarCartao();
     }
 
     descartar() {
@@ -1102,6 +1245,8 @@ export class CenaHome {
             for (const [tipo, funcao] of ouvintes) janela.removeEventListener(tipo, funcao);
             janela.style.cursor = "";
         }
+        window.clearTimeout(this.cartaoReler);
+        if (this.cartao) this.cartao.elemento.remove();
         this.observador.disconnect();
         this.interacao.descartar();
         this.palco.descartar();
