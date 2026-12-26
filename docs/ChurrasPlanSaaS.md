@@ -1136,4 +1136,5 @@ Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `p
 - Trocar a chave da Geoapify (29.5) e apagar as variáveis `BILLING_*` e `STRIPE_*` do Render, que deixam de ter efeito.
 - Ativar no GitHub o relato privado de vulnerabilidades (Settings, Advanced Security), citado em `docs/SECURITY.md`.
 - Decidir se as tabelas históricas de cobrança serão removidas por migration.
+- Remover do CI a exceção do `pip-audit` para a CVE-2026-137940 assim que o Pillow publicar uma versão corrigida. A falha derruba o processo em divisões do `ImageMath` com imagens preparadas; nem o projeto nem o ReportLab usam esse módulo, e a API não recebe imagens. Exceção aprovada pelo Arthur em 26/12/2026.
 - A PR #62 (correções de segurança) altera arquivos em comum com esta; a que entrar por último precisa ser atualizada com a `main`.

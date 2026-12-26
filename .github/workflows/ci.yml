@@ -203,9 +203,12 @@ jobs:
           cache-dependency-path: BackEnd/Python/requirements.txt
       - run: pip install -r BackEnd/Python/requirements.txt pip-audit bandit
       - name: Dependency vulnerabilities (runtime and test tooling)
+        # Exceção única, aprovada pelo mantenedor em 26/12/2026: a CVE-2026-137940
+        # (Pillow até 13.0.0, via ReportLab) ainda não tem versão corrigida e só
+        # afeta o ImageMath, que o projeto não usa. Remover quando sair a correção.
         run: |
-          pip-audit -r BackEnd/Python/requirements.txt
-          pip-audit -r BackEnd/Python/requirements-dev.txt
+          pip-audit -r BackEnd/Python/requirements.txt --ignore-vuln CVE-2026-137940
+          pip-audit -r BackEnd/Python/requirements-dev.txt --ignore-vuln CVE-2026-137940
       - name: Static Python security scan
         run: bandit -q -r BackEnd/Python -x BackEnd/Python/tests,BackEnd/Python/tests_banco_real -lll
 
