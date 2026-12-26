@@ -2,7 +2,7 @@
 version: 1
 slug: "frontend-index-html"
 primary_target: "FrontEnd/index.html"
-related_targets: ["FrontEnd/resultado.html","FrontEnd/planos.html","FrontEnd/parceiros.html"]
+related_targets: ["FrontEnd/resultado.html","FrontEnd/codigo-aberto.html","FrontEnd/parceiros.html"]
 ---
 
 # Superfície: site inteiro do ChurrasPlan (início como alvo principal)

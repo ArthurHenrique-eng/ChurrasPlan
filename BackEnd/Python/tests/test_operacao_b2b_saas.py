@@ -7,7 +7,7 @@ from database.connection import get_db
 from main import app
 from models import MetricaEstabelecimento
 from services.auth import agora
-from services.entitlements import LIMITES_PLANOS
+from services.limites_organizacao import LIMITES_ORGANIZACAO
 from tests.test_fases_3_a_6 import cadastro_login
 from tests.test_integracao_churrascos import client
 from tests.test_tenants_saas import _ativar, _mercado, _sku
@@ -96,7 +96,7 @@ def test_importacao_csv_parcial_repeticao_e_quota(client, monkeypatch):
     diferente = {**payload, "csv_texto": texto.replace("3,49", "3,99")}
     assert client.post(url, headers=h, json=diferente).status_code == 409
 
-    monkeypatch.setitem(LIMITES_PLANOS["free"], "ofertas", 1)
+    monkeypatch.setitem(LIMITES_ORGANIZACAO, "ofertas", 1)
     lote2 = client.post(url, headers=h, json={
         "chave_idempotencia": "segunda-importacao-2026",
         "csv_texto": csv_lote(loja["id"], p["id"]),

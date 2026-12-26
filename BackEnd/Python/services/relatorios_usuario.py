@@ -1,4 +1,4 @@
-"""Relatórios do planejamento Premium; sem preços inventados nem dados de cartão."""
+"""Relatórios do planejamento; sem preços inventados nem dados de cartão."""
 from __future__ import annotations
 
 import csv
@@ -67,7 +67,7 @@ def exportar_csv(relatorio: dict) -> bytes:
     nome_evento = relatorio["nome"]
     if nome_evento.startswith(("=", "+", "-", "@", "\\t", "\\r")):
         nome_evento = "'" + nome_evento
-    out.writerow(["ChurrasPlan - Planejamento Premium", nome_evento])
+    out.writerow(["ChurrasPlan - Planejamento", nome_evento])
     out.writerow(["Pessoas", relatorio["pessoas"]])
     out.writerow(["Estimativa completa", "sim" if relatorio["estimativa_completa"] else "nao"])
     out.writerow(["Item", "Categoria", "Quantidade de compra", "Unidade", "Preco unitario estimado (BRL)",
@@ -100,7 +100,7 @@ def exportar_pdf(relatorio: dict) -> bytes:
         pdf.drawString(44, y, texto[:102])
         y -= passo
 
-    linha("ChurrasPlan | Planejamento Premium", tamanho=15, passo=30)
+    linha("ChurrasPlan | Planejamento", tamanho=15, passo=30)
     linha("Evento: " + relatorio["nome"][:80])
     linha("Convidados: " + str(relatorio["pessoas"]))
     linha("Custo conhecido: R$ " + str(relatorio["total_estimado_conhecido"] or "indisponivel"))

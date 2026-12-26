@@ -34,7 +34,7 @@ Planejamento feito dias antes do evento e consultado de novo na hora da compra, 
 
 - Até 500 pessoas por churrasco; duração de 1 a 48 horas. (§3.1)
 - Bebida alcoólica só com adultos que bebem. (§3.1)
-- Planos e cobrança apenas no ambiente de testes do Stripe. (§8)
+- Gratuito e de código aberto (MIT): todas as funções liberadas, sem planos, assinatura ou pagamento, inclusive nas próximas versões. (§29)
 - Preservar ids, `name`, atributos `data-*`, textos usados pelos testes E2E, rotas e ordem dos scripts. (§20.3)
 - Conteúdo montado por script não pode empurrar o que já está na tela. (§20.4)
 

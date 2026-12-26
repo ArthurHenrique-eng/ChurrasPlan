@@ -63,8 +63,7 @@
             "main section .shopping-copy > *",
             "main section .shopping-list-card",
             "main section .audience-card",
-            "main section .card",
-            "main section .plan-card"
+            "main section .card"
         ],
         contextual: ["[data-revelar]", "main .card", "main .cartao"]
     };

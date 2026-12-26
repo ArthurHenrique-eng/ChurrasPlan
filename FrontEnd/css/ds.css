@@ -1411,8 +1411,7 @@ svg.icon {
 .btn,
 .botao,
 .primary-button,
-.secondary-button,
-.plano-cta {
+.secondary-button {
   --btn-bg: var(--superficie-elevada);
   --btn-fg: var(--texto-principal);
   --btn-border: var(--borda-controle);
@@ -1445,8 +1444,7 @@ svg.icon {
   .btn:hover,
   .botao:hover,
   .primary-button:hover,
-  .secondary-button:hover,
-  .plano-cta:hover {
+  .secondary-button:hover {
     background: var(--btn-bg-hover);
     border-color: var(--btn-border-hover);
     color: var(--btn-fg);
@@ -1456,8 +1454,7 @@ svg.icon {
 .btn:active:not(:disabled),
 .botao:active:not(:disabled),
 .primary-button:active:not(:disabled),
-.secondary-button:active:not(:disabled),
-.plano-cta:active:not(:disabled) {
+.secondary-button:active:not(:disabled) {
   transform: scale(0.98);
   transition-duration: var(--t-press);
   transition-timing-function: var(--ease-in);
@@ -1465,8 +1462,7 @@ svg.icon {
 
 .btn--primary,
 .botao--primario,
-.primary-button,
-.plano-cta {
+.primary-button {
   --btn-bg: var(--marca-acento);
   --btn-fg: var(--texto-sobre-acento);
   --btn-border: var(--marca-acento);
@@ -1485,8 +1481,7 @@ svg.icon {
 
 .btn--secondary,
 .botao--secundario,
-.secondary-button,
-.plano-cta--outline {
+.secondary-button {
   --btn-bg: var(--superficie-elevada);
   --btn-fg: var(--texto-principal);
   --btn-border: var(--borda-controle);
@@ -1550,7 +1545,6 @@ svg.icon {
 .botao:disabled,
 .primary-button:disabled,
 .secondary-button:disabled,
-.plano-cta:disabled,
 .btn[aria-disabled="true"] {
   opacity: 0.5;
   transform: none;

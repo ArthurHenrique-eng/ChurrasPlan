@@ -1,4 +1,4 @@
-"""Concessão administrativa B2B; NÃO representa pagamento ou assinatura adquirida."""
+"""Tabela histórica de planos cedidos pela administração (ver models/billing.py)."""
 from sqlalchemy import Column, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import relationship
 

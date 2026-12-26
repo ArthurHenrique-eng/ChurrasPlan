@@ -41,7 +41,7 @@ const sandbox = createContext({
         let data = [];
         if (path === "/api/parceiro/organizacoes") data = orgs;
         if (path === "/api/parceiro/entitlements") data = {
-            plano: "free", equipe: { ativos: 2, convites_pendentes: 0, limite: 3 },
+            equipe: { ativos: 2, convites_pendentes: 0, limite: 3 },
         };
         return { ok: true, json: async () => data };
     },

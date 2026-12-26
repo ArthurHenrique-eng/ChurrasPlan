@@ -26,7 +26,7 @@
     <nav class="app-nav" aria-label="Navegação da área de parceiros">
       <a href="parceiro.html">Painel do parceiro</a>
       <a href="parceiros.html">Conhecer o programa</a>
-      <a href="planos.html">Planos</a>
+      <a href="codigo-aberto.html">Código aberto</a>
       <a href="minha-conta.html">Minha conta</a>
     </nav>
     <div class="app-bar__end">
@@ -60,7 +60,6 @@
       <a href="#operacao-relatorios">Indicadores</a>
       <a href="#operacao-b2b">Filiais</a>
       <a href="#equipe-painel">Equipe</a>
-      <a href="#billing-painel">Assinatura</a>
     </nav>
 
     <div class="app-content">
@@ -280,20 +279,6 @@
         <div class="basket-table" id="equipe-convites" aria-live="polite"></div>
       </section>
 
-      <section class="account-section" id="billing-painel" hidden aria-labelledby="billing-titulo">
-        <div class="cartao__titulo"><span class="section-icon" data-icon="credit-card"></span><h2 id="billing-titulo">Assinatura comercial</h2></div>
-        <p class="texto-suave">Ambiente de testes Stripe. Os pagamentos reais estão desativados. Apenas o proprietário da organização pode controlar a assinatura.</p>
-        <div id="billing-resumo" aria-live="polite"></div>
-        <div id="billing-planos"></div>
-        <div class="row-actions">
-          <button class="botao botao--secundario" id="billing-sincronizar" type="button" hidden>Sincronizar com Stripe Test</button>
-          <button class="botao botao--secundario" id="billing-portal" type="button" hidden>Gerenciar forma de pagamento</button>
-          <button class="botao botao--secundario" id="billing-cancelar" type="button" hidden>Cancelar ao fim do período</button>
-          <button class="botao botao--secundario" id="billing-reativar" type="button" hidden>Reativar renovação</button>
-        </div>
-        <h3 class="workspace-divider">Histórico de faturas</h3>
-        <div id="billing-faturas" aria-live="polite"></div>
-      </section>
     </div>
   </div>
 </main>
@@ -305,14 +290,13 @@
 
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>
-<script src="js/api.js?v=20261009-billing2"></script>
+<script src="js/api.js?v=20261226"></script>
 <script src="js/script.js"></script>
 <script src="js/auth-ui.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/parceiro-equipe.js"></script>
 <script src="js/parceiro-operacao.js"></script>
 <script src="js/parceiro-comercial.js"></script>
-<script src="js/parceiro-billing.js?v=20261009-billing2"></script>
 <script src="js/parceiro.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/pwa.js"></script>

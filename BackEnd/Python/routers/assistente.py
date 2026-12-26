@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from database.connection import get_db
 from models import ConsumoAssistente, Usuario
 from services.auth import usuario_atual_com_csrf, agora
-from services.entitlements_usuario import premium_usuario
 from services.assistente import assistir
+
+LIMITE_DIARIO = 50  # proteção contra abuso, igual para todas as contas
 
 router = APIRouter(prefix="/api/assistente", tags=["assistente opcional"])
 
@@ -23,12 +24,11 @@ def interpretar(payload: AssistenteIn, usuario: Usuario = Depends(usuario_atual_
     db.query(Usuario).filter_by(id=usuario.id).with_for_update().one()
     dia = agora().date().isoformat()
     uso = db.get(ConsumoAssistente, (usuario.id, dia))
-    limite = 50 if premium_usuario(db, usuario.id) else 10
-    if uso and uso.quantidade >= limite:
+    if uso and uso.quantidade >= LIMITE_DIARIO:
         raise HTTPException(429, detail="Limite diário do assistente atingido. O formulário manual continua disponível.")
     if uso is None:
         uso = ConsumoAssistente(usuario_id=usuario.id, dia=dia, quantidade=0)
         db.add(uso)
     uso.quantidade += 1
     db.commit()
-    return {**resultado, "limite_diario": limite, "uso_diario": uso.quantidade}
+    return {**resultado, "limite_diario": LIMITE_DIARIO, "uso_diario": uso.quantidade}

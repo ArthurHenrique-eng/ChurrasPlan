@@ -62,25 +62,26 @@ def test_crm_conversao_exige_organizacao_e_audita(client):
     r=client.patch(f'/api/admin/growth/leads/{ident}',json={'status':'piloto','nota':'Entrevista agendada pelo lead'},headers=csrf(client));assert r.status_code==200
     assert any(a['tipo']=='piloto' for a in r.json()['atividades'])
     dash=client.get('/api/admin/growth/dashboard');assert dash.status_code==200,dash.text
-    assert dash.json()['mrr_real'] is None and dash.json()['cac_real'] is None
+    assert 'mrr_real' not in dash.json() and 'assinaturas_sandbox' not in dash.json()
     assert client.post('/api/admin/growth/custos',json={'competencia':'2026-10','categoria':'infraestrutura','valor':'50.00'},headers=csrf(client)).status_code==201
 
 
-def test_profissional_isolamento_cotas_e_proposta_com_snapshot(client):
+def test_profissional_isolamento_sem_cota_e_proposta_com_snapshot(client):
     cadastro_login(client,'prof@example.com');h=csrf(client)
     ids=[]
-    for n in range(3):
+    for n in range(5):
         r=client.post('/api/profissional/clientes',json={'nome':f'Cliente {n}'},headers=h);assert r.status_code==201,r.text;ids.append(r.json()['id'])
-    assert client.post('/api/profissional/clientes',json={'nome':'Quarto'},headers=h).status_code==409
     evento=client.post('/api/churrascos',json=payload(chave_cliente='proposta-evento-0001'),headers=h);assert evento.status_code==201
     dados={'chave':'proposta-unica-001','cliente_id':ids[0],'churrasco_id':evento.json()['id'],'titulo':'Churrasco empresa','custos_adicionais':'10.00','preco_proposto':'600.00'}
     r=client.post('/api/profissional/propostas',json=dados,headers=h);assert r.status_code==201,r.text
     ident=r.json()['id'];assert float(r.json()['custo_estimado'])==evento.json()['custo_total_estimado']+10
     assert client.post('/api/profissional/propostas',json=dados,headers=h).json()['id']==ident
     assert client.post('/api/profissional/propostas',json={**dados,'preco_proposto':'500.00'},headers=h).status_code==409
-    assert client.get(f'/api/profissional/propostas/{ident}/pdf').status_code==403
+    for n in range(2,8):assert client.post('/api/profissional/propostas',json={**dados,'chave':f'proposta-unica-{n:03d}'},headers=h).status_code==201
+    pdf=client.get(f'/api/profissional/propostas/{ident}/pdf');assert pdf.status_code==200 and pdf.content.startswith(b'%PDF')
     client.post('/api/auth/logout',headers=h);cadastro_login(client,'outro-prof@example.com')
     assert client.get('/api/profissional/clientes').json()==[]
+    assert client.get(f'/api/profissional/propostas/{ident}/pdf').status_code==404
     assert client.put(f'/api/profissional/clientes/{ids[0]}',json={'nome':'Invadido'},headers=csrf(client)).status_code==404
     assert client.patch(f'/api/profissional/propostas/{ident}',json={'status':'aceita'},headers=csrf(client)).status_code==404
 
@@ -124,11 +125,13 @@ def test_transferencia_propriedade_senha_escopo_e_permissoes(client):
         r=client.post('/api/parceiro/equipe/transferir-propriedade',json=body,headers=h);assert r.status_code==200,r.text
         with db_atual() as db:
             alvo=db.query(OrganizacaoMembro).filter_by(organizacao_id=oid,usuario_id=uid).one();assert alvo.papel=='proprietario' and alvo.usuario.papel=='parceiro'
-        assert client.get('/api/billing/assinatura').status_code==403
-        assert outro.get('/api/billing/assinatura').status_code==200
+        # Ação exclusiva do proprietário: a antiga conta perde, a nova recebe.
+        encerrar={'senha':'SenhaForte123','confirmacao':'ENCERRAR'}
+        assert client.post('/api/parceiro/organizacao/encerrar',json=encerrar,headers=h).status_code==403
+        assert outro.post('/api/parceiro/organizacao/encerrar',json=encerrar,headers=hb).status_code==200
 
 
-def test_cenarios_sao_hipoteses_e_nao_criam_assinaturas(client):
+def test_cenarios_sao_hipoteses(client):
     with db_atual() as db:
         db.add(Usuario(nome='Admin',email='cenario@example.com',senha_hash=hash_senha('SenhaAdmin123'),papel='admin'));db.commit()
     client.post('/api/auth/login',json={'email':'cenario@example.com','senha':'SenhaAdmin123'})
@@ -136,10 +139,9 @@ def test_cenarios_sao_hipoteses_e_nao_criam_assinaturas(client):
     r=client.post('/api/admin/growth/cenarios',json=p,headers=csrf(client));assert r.status_code==200
     assert float(r.json()['cenarios'][0]['mrr_hipotetico'])==500
     assert float(r.json()['cenarios'][0]['resultado_mensal_hipotetico'])==350
-    assert client.get('/api/admin/growth/dashboard').json()['mrr_real'] is None
 
 
-def test_owner_pode_encerrar_org_free_e_excluir_conta(client):
+def test_owner_pode_encerrar_org_e_excluir_conta(client):
     from tests.test_tenants_saas import _ativar
     _,h=cadastro_login(client,'owner-close@example.com');_ativar(client,h)
     assert client.request('DELETE','/api/privacidade/minha-conta',json={'senha':'SenhaForte123','confirmacao':'EXCLUIR'},headers=h).status_code==409

@@ -59,6 +59,13 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/planos.html",
+      "destination": "/codigo-aberto.html",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

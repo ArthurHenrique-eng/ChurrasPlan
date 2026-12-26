@@ -1,4 +1,4 @@
-"""Fase 4A: catálogo por lote e campanhas comerciais moderadas (sem billing)."""
+"""Fase 4A: catálogo por lote e campanhas comerciais moderadas."""
 from __future__ import annotations
 
 import csv
@@ -18,7 +18,7 @@ from models import (CampanhaComercial, CampanhaComercialItem, Estabelecimento,
 from schemas.comercial_b2b import CampanhaCriar, CampanhaRevisao, CatalogoCSV
 from services.auth import agora, exigir_papeis
 from services.catalogo_produtos import slugificar
-from services.entitlements import LIMITES_PLANOS, _contagem_atual, resolver_plano, exigir_cota_criacao
+from services.limites_organizacao import exigir_cota_criacao, vagas_restantes
 from services.equipe_organizacao import exigir_gestao, registrar_acao
 from services.organizacoes import selecionar_organizacao
 from services.seguranca import registrar_auditoria
@@ -156,9 +156,7 @@ def importar_catalogo(
     linhas = list(leitor)
     if not 1 <= len(linhas) <= MAX_LINHAS:
         raise HTTPException(status_code=422, detail="CSV deve conter de 1 a 200 linhas.")
-    plano, _, _ = resolver_plano(db, org.id, bloqueio=True)
-    restante = max(0, LIMITES_PLANOS[plano]["produtos_comerciais"] -
-                   _contagem_atual(db, org.id, "produtos_comerciais", bloqueio=True))
+    restante = vagas_restantes(db, org.id, "produtos_comerciais")
     vistos, eans, erros = set(), set(), []
     criados = atualizados = 0
     for n, dados in enumerate(linhas, start=2):

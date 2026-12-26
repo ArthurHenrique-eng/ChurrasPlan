@@ -177,8 +177,6 @@ jobs:
         run: node scripts/test_partner_operations.mjs
       - name: Partner commercial catalogue and campaign UI
         run: node scripts/test_partner_commercial.mjs
-      - name: Partner billing sandbox and financial RBAC UI
-        run: node scripts/test_partner_billing.mjs
       - name: Frontend CSP security contract
         run: node scripts/test_frontend_csp.mjs
       - name: Hybrid theme, effects and 3D stage reservation
@@ -245,6 +243,9 @@ jobs:
             grep -qi '^Content-Security-Policy:' /tmp/churrasplan-headers.txt
             grep -qi '^X-Content-Type-Options: nosniff' /tmp/churrasplan-headers.txt
           done
+          curl -sSI http://127.0.0.1:8080/planos.html | tr -d '\r' > /tmp/churrasplan-headers.txt
+          grep -q '^HTTP/1.1 301' /tmp/churrasplan-headers.txt
+          grep -qi '^Location: /codigo-aberto.html$' /tmp/churrasplan-headers.txt
           docker stop churrasplan-frontend-headers
 
   e2e:

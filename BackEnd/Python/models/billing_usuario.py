@@ -1,4 +1,7 @@
-"""Assinatura Premium pessoal isolada das assinaturas por organização."""
+"""Tabelas históricas da assinatura pessoal de teste (ver models/billing.py).
+
+Lidas apenas pela exportação de dados do titular (LGPD).
+"""
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
 from database.connection import Base
 

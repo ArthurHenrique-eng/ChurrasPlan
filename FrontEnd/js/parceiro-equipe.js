@@ -6,7 +6,6 @@ const ChurrasPlanEquipe = (() => {
     const PAPEIS = ["proprietario", "gestor", "editor", "leitor"];
     // Só para exibição: os valores enviados à API continuam os códigos acima.
     const ROTULOS_PAPEL = { proprietario: "proprietário", gestor: "gestor", editor: "editor", leitor: "leitor" };
-    const PLANOS_EXIBICAO = { free: "Gratuito", pro: "Pro", business: "Business" };
     const papelTexto = (p) => ROTULOS_PAPEL[p] || String(p ?? "");
     // "1 vaga", "3 vagas". Local de propósito: este módulo também roda isolado
     // (scripts/test_partner_organizations.mjs), sem o contar() do script.js.
@@ -75,7 +74,7 @@ const ChurrasPlanEquipe = (() => {
         const limites = await ChurrasPlanAPI.entitlementsParceiro();
         const equipe = limites.equipe;
         el("org-limites").textContent = equipe
-            ? `Plano ${PLANOS_EXIBICAO[limites.plano] || String(limites.plano || "").toUpperCase()}; equipe: ${quantos(equipe.ativos, "membro", "membros")} + ${quantos(equipe.convites_pendentes, "convite", "convites")} / ${quantos(equipe.limite, "vaga", "vagas")}.`
+            ? `Equipe: ${quantos(equipe.ativos, "membro", "membros")} + ${quantos(equipe.convites_pendentes, "convite", "convites")} / ${quantos(equipe.limite, "vaga", "vagas")}.`
             : "";
         if (!podeGerir()) return;
         const [membros, convites] = await Promise.all([

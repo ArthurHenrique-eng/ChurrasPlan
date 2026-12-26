@@ -1,7 +1,8 @@
 # ChurrasPlan SaaS B2B2C — Memória técnica mestra
 
-> **Documento canônico:** `docs/ChurrasPlanSaaS.md`. **Branch:** `Saas-ChurrasPlan`, nunca confundir com `main`.
-> **Atualizado:** 12/10/2026 (UTC). **Base histórica auditada:** commit `208f34954033dc7bb280bdaa72194ba1e37d854c`. **Revisão de lançamento:** API v6.10.0, Alembic head `20261012_0024`; implementação/evidências/gates na seção 19.
+> **Documento canônico:** `docs/ChurrasPlanSaaS.md`. **Branch:** `main`, que já contém tudo o que estava em `Saas-ChurrasPlan` (conferido em 26/12/2026).
+> **Projeto gratuito e de código aberto (26/12/2026):** licença MIT, sem planos, assinaturas nem meios de pagamento. A seção 29 vale mais que qualquer trecho deste documento sobre Stripe, Premium, planos, entitlements ou monetização, mantido só como histórico.
+> **Atualizado:** 26/12/2026 (seção 29). **Base histórica auditada:** commit `208f34954033dc7bb280bdaa72194ba1e37d854c`. **Revisão de lançamento:** API v6.10.0, Alembic head `20261012_0024`; implementação/evidências/gates na seção 19.
 > **Revisão funcional comprovada:** commit `8b3112a48bd7d271a858a1925e59c982043d6434`, [CI 38195317834](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317834), [CodeQL 38195317935](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317935) e [Container security 38195317810](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317810), todos success em 12/10/2026. Atualizações documentais posteriores não substituem essa identificação exata.
 > **Revisão visual do frontend:** design system Brasa em todas as páginas, sem mudança de API, schema ou regras (seção 20, 27/11/2026).
 > **Experiência imersiva:** tema Hybrid escolhido pela pessoa e palco 3D na página inicial, sem mudança de API, schema ou regras (seção 24, 17/12/2026, em PR).
@@ -19,30 +20,29 @@
 
 ## 1. Identidade e proposta de valor
 
-**ChurrasPlan** é um aplicativo web full stack brasileiro para planejar churrascos de ponta a ponta: dimensionamento de participantes, carnes/bebidas/acompanhamentos/insumos, restrições alimentares, orçamento, lista de compras, custo por pessoa, divisão de despesas, histórico, convites/RSVP e escolha de estabelecimentos. A evolução pretendida é um **SaaS B2B2C**:
+**ChurrasPlan** é um aplicativo web full stack brasileiro para planejar churrascos de ponta a ponta: dimensionamento de participantes, carnes/bebidas/acompanhamentos/insumos, restrições alimentares, orçamento, lista de compras, custo por pessoa, divisão de despesas, histórico, convites/RSVP e escolha de estabelecimentos. O projeto é **gratuito e de código aberto** (seção 29) e atende três públicos:
 
 - **B2C:** organizadores e convidados de churrascos; estimativas transparentes, conveniência e fluxo de planejamento.
 - **B2B:** supermercados, açougues e parceiros comerciais; cadastro de estabelecimentos, produtos/SKUs, preços/ofertas e métricas agregadas.
-- **Operação da plataforma:** administradores, moderação de parceiros, gestão de usuários, políticas, assinatura e cobrança futura.
-- **Monetização pretendida:** planos e benefícios de assinatura, ativação comercial de parceiros e integrações de cobrança. A monetização completa NÃO é inferida de modelos/tabelas existentes.
+- **Operação da plataforma:** administradores, moderação de parceiros, gestão de usuários e políticas.
+- **Sem monetização:** não há planos, assinaturas nem cobrança. As tabelas antigas de cobrança são históricas.
 
 Princípio central: o backend é a fonte de verdade de cálculos, persistência, identidade e autorização; o frontend coleta entradas, apresenta resultados e administra a interação. Preços de referência e ofertas reais têm semânticas diferentes.
 
-## 2. Stack e organização na branch SaaS
+## 2. Stack e organização
 
 | Camada | Stack e responsabilidades atuais |
 |---|---|
-| Frontend | HTML/CSS/JavaScript modular e PWA em `FrontEnd/`; design system Brasa (`css/ds.css` + `css/pages/`, seção 20), SW v7.0.0 e MapLibre GL |
+| Frontend | HTML/CSS/JavaScript modular e PWA em `FrontEnd/`; design system Brasa (`css/ds.css` + `css/pages/`, seção 20), Service Worker e MapLibre GL |
 | API | FastAPI, API v6.10.0, Pydantic, SQLAlchemy; `BackEnd/Python/main.py`, `routers/`, `schemas/`, `services/` |
 | Persistência | PostgreSQL (Neon 18 em produção, PostgreSQL 18 em Docker/CI) via psycopg 3; MySQL 8.4 mantido como compatibilidade; SQLite para unidade; Alembic até `20261012_0024` (seção 10.1) |
 | Tenant B2B | `models/organizacao.py`, `routers/parceiros.py`, `equipe.py`, `operacao_b2b.py`, `comercial_b2b.py` |
-| Direitos | `services/entitlements.py` (B2B) e `entitlements_usuario.py` (B2C) |
-| Stripe TEST | `routers/billing.py`, `billing_usuario.py`, `services/billing.py`, `billing_usuario.py` |
+| Limites técnicos | `services/limites_organizacao.py`, `services/equipe_organizacao.py` e `routers/assistente.py`, iguais para todas as contas (seção 29.2) |
 | Infra | `docker-compose.dev.yml`, `docker-compose.production.yml`, Nginx, Caddy, CI, CodeQL e Dependabot |
 
-**B2C:** Home → planejamento → carnes/bebidas/extras → resultado/checklist → histórico/convites/RSVP → Onde comprar → conta/planos/benefícios. Calculadora física e comercial é determinística no backend, não no frontend.
+**B2C:** Home → planejamento → carnes/bebidas/extras → resultado/checklist → histórico/convites/RSVP → Onde comprar → conta e ferramentas. Calculadora física e comercial é determinística no backend, não no frontend.
 
-**B2B:** parceiro → organização/membros → seleciona tenant → filiais → genéricos/SKU → ofertas/CSV → campanhas moderadas → relatórios e cobrança Test organizacional. Admin global é distinto de proprietário/gestor local.
+**B2B:** parceiro → organização/membros → seleciona tenant → filiais → genéricos/SKU → ofertas/CSV → campanhas moderadas → relatórios. Admin global é distinto de proprietário/gestor local.
 
 **Contratos base:** `GET /api/health` e `GET /api/health/ready`; documentação OpenAPI em `/docs` quando exposta. Monólito modular, preferível a microserviços sem necessidade comprovada.
 
@@ -147,7 +147,9 @@ O subsistema combina **estabelecimentos e preços próprios/verificados** com **
 
 **Pendências legais/operacionais para produção comercial:** definir controlador/razão social/CNPJ, canal de privacidade e encarregado quando aplicável; bases legais e prazos de retenção; subprocessadores reais e acordos; resposta a incidentes e titulares; backups/retenção; política pública revisada juridicamente. Controles técnicos não equivalem a conformidade organizacional concluída.
 
-## 8. SaaS Stripe TEST e direitos dos planos
+## 8. SaaS Stripe TEST e direitos dos planos (histórico, encerrado em 26/12/2026)
+
+> **Removido do código em 26/12/2026.** Rotas, serviços, telas e variáveis descritos aqui não existem mais. O texto fica como registro do que foi construído; o estado atual está na seção 29.
 
 **No código SaaS (não na main):** estão implementados Checkout, portal, webhook, reconciliação, faturas e assinaturas Stripe **Test/Sandbox** para usuário Premium e organizações Pro/Business. **Não** há cobrança Stripe Live habilitada. O backend recusa `sk_live_`; `BILLING_ENABLED` é desligado por padrão. A configuração aceita `STRIPE_SECRET_KEY=sk_test_...` ou uma chave restrita Test `rk_test_...`, `STRIPE_WEBHOOK_SECRET=whsec_...` e Price IDs do sandbox, sem versionar segredos.
 
@@ -175,7 +177,7 @@ Preço vem do Stripe Test e é validado no servidor: modo teste, moeda BRL, Pric
 
 ## 9. Schema e Alembic — linha completa até 0024
 
-**Head `20261012_0024` na branch SaaS.** Alembic é fonte de verdade e `BackEnd/Python/sql/schema.sql` referência de instalação nova; não aplicar SQL manualmente em banco versionado.
+**Head `20261012_0024`.** Alembic é fonte de verdade e `BackEnd/Python/sql/schema.sql` referência de instalação nova; não aplicar SQL manualmente em banco versionado.
 
 | Migration | O que evoluiu |
 |---|---|
@@ -279,7 +281,7 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 
 **Comandos:** `cd BackEnd/Python && pytest -q tests`; configurar `DB_TEST_URL` (e `DATABASE_URL` igual) para um PostgreSQL ou MySQL descartável e executar `alembic upgrade head && alembic check && pytest -q tests_banco_real`; na raiz `python scripts/validate_frontend.py`, `python scripts/validate_schema.py`, `./scripts/test_all.sh` (Windows: `.\scripts\test_all.ps1`), `pytest -q e2e` após instalar Playwright Chromium.
 
-**Regressões SaaS:** `test_tenants_saas.py`, `test_entitlements_saas.py`, `test_equipe_organizacao_saas.py`, `test_operacao_b2b_saas.py`, `test_comercial_b2b_fase4a.py`, `test_billing_saas.py`, `test_billing_usuario_stripe.py`, `test_billing_fase2.py`, `test_entitlements_usuario_fase1.py`: isolamento, quotas/concorrência, webhooks, autenticação, CSRF, replay, assinatura, callbacks e compatibilidade. **Histórico, não resultado atual:** 67 testes v0.2, 83 v3, 90 v6.3, 92 v6.3.1, 96 v6.4.
+**Regressões SaaS:** `test_tenants_saas.py`, `test_limites_organizacao.py`, `test_equipe_organizacao_saas.py`, `test_operacao_b2b_saas.py`, `test_comercial_b2b_fase4a.py`, `test_recursos_gratuitos.py`: isolamento, limites/concorrência, autenticação, CSRF e funções liberadas (os testes de billing e entitlements saíram em 26/12/2026). **Histórico, não resultado atual:** 67 testes v0.2, 83 v3, 90 v6.3, 92 v6.3.1, 96 v6.4.
 
 ## 12. Mapa de maturidade nesta branch
 
@@ -290,13 +292,13 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 | Organizações/multi-tenant, equipes, permissões, quotas e convites 2A–2C | Implementado |
 | Filiais, CSV de ofertas, onboarding e relatórios 2D | Implementado; métricas não equivalem a vendas |
 | Importação CSV de SKUs e campanhas moderadas 4A | Implementado |
-| Stripe Test B2B/B2C, Premium, modelos, PDF/CSV e valores mensais guardados | Implementado para sandbox; não live |
-| Pagamento Premium realizado no Sandbox externo | Relatado pelo mantenedor; não verificado no CI/documentação do snapshot |
+| Análise de custos, comparação avançada, modelos, PDF/CSV e ferramentas profissionais | Implementados e gratuitos para qualquer conta (seção 29) |
+| Stripe Test, Premium e planos Pro/Business | Removidos em 26/12/2026; tabelas históricas preservadas |
 | MFA admin, observabilidade e outbox | Implementados; exigem configuração/monitoramento no ambiente produtivo |
 | Restore em ambiente isolado | Comprovado na revisão 6.10; backup remoto/staging produtivo pendentes |
 | Leads/CRM, SEO/referral, analytics e dashboard operacional do fundador | Implementados; métricas financeiras reais dependem de dados comerciais |
 | Assistência local e contrato de IA | Implementados e testados; LLM externo não ativado |
-| Stripe live, impostos/NFS-e, clientes pagantes e operação comercial | Não homologado |
+| Pagamentos, impostos/NFS-e e clientes pagantes | Fora do escopo: o projeto é gratuito |
 
 **Critério:** classificar separadamente código implementado, teste automatizado, Sandbox manual, produção e operação comercial. O sistema pode estar bem estruturado sem estar pronto para lançar.
 
@@ -306,13 +308,13 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 
 **Prioridade P0:** regras de negócio e isolamento B2B, gates CI/CodeQL, proteção da branch no GitHub, MFA administrativo, monitoramento/alertas de falhas de integração, backup/restore externo, staging e documentação legal. **Próximos incrementos B2B:** testar onboarding de mercado, filial, SKU/genérico, preços/CSV, campanhas, permissões e métricas; leads/CRM, SEO, referral, analytics e assistência local foram acrescentados na revisão 6.10. Os próximos incrementos dependem de staging e validação comercial real.
 
-**Dependências humanas:** chaves/Prices/webhooks sandbox para cada fluxo, preço anual aprovado, domínio/TLS/SMTP, backup real, política jurídica/fiscal, piloto regional e validação de pagamento live. Não inventar vendas por métricas de visualização.
+**Dependências humanas:** domínio/TLS/SMTP, backup real, revisão jurídica dos documentos e piloto regional. Não inventar vendas por métricas de visualização.
 
-**Política do mantenedor:** evoluir e documentar **Saas-ChurrasPlan**, sem criar novas notas `.md` de fase em `docs/` e sem push/merge na `main` sem pedido expresso. Após cada incremento: revisar código, rodar testes e CI da nova revisão, atualizar a memória central.
+**Política do mantenedor:** desenvolver em branch própria com pull request para a `main`, sem criar novas notas `.md` de fase em `docs/` e sem merge na `main` sem pedido expresso. Após cada incremento: revisar código, rodar testes e CI da nova revisão, atualizar a memória central.
 
 ## 14. Decisões arquiteturais que não devem regredir
 
-- Backend: regras de cálculo, autorização, preço elegível e estados de assinatura; frontend não duplica essa lógica.
+- Backend: regras de cálculo, autorização, preço elegível e limites; frontend não duplica essa lógica.
 - Sistema identifica produtos por IDs/slugs estáveis; nome é apresentação, não chave primária de domínio.
 - Separar genericidade do catálogo de comercialização por SKU; definir semântica explícita de unidades.
 - Persistir snapshots de orçamento/preço para reprodutibilidade; não recalcular retrospectivamente o pago real.
@@ -331,6 +333,9 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 `organizacoes` e `organizacao_membros` com papéis `proprietario`, `gestor`, `editor`, `leitor`. Backfill atribui lojas e SKUs somente quando proprietário inequívoco; mantém `usuario_responsavel_id` e preços legados. `POST /api/parceiro/ativar` cria tenant inicial idempotentemente. `GET /api/parceiro/organizacoes` lista memberships ativas. `X-Organizacao-ID` obrigatório se múltiplas organizações (409 sem seleção, 404 para alheia); ID informado no navegador nunca substitui checagem de membership.
 
 ### Entitlements B2B e membros (2B/2C, 0010/0011)
+
+> Desde 26/12/2026 não há tiers nem concessões: toda organização tem os números da linha Business (seção 29.2). Locks, contagem de inativos e regras de convite continuam valendo.
+
 | Tier | Lojas | SKUs comerciais | Ofertas (histórico incluído) | Equipe/convites válidos |
 |---|---:|---:|---:|---:|
 | Free | 3 | 100 | 2.000 | 3 |
@@ -1026,7 +1031,7 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 
 ## 28. Frontend: cartão das peças 3D, escala de 90%, marca d'água e GitHub no rodapé (18/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-zpikt4`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 28.6. Pedido do Arthur (18/12/2026, com três prints): cartões pequenos ao passar o mouse ou clicar nas peças de churrasco do 3D com o que está na folha de contas; o site com cara de zoom de 90% por padrão; uma marca d'água com carnes, o nome e o ícone do ChurrasPlan, facas e acessórios de churrasco no fundo do sistema todo; e botões para o GitHub dele e o repositório do projeto no fim da página. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, CSP ou telemetria.
+**Estado:** EM PRODUÇÃO desde 18/12/2026 (PR #73, commit `e2817af`); TESTADO localmente conforme 28.6. Pedido do Arthur (18/12/2026, com três prints): cartões pequenos ao passar o mouse ou clicar nas peças de churrasco do 3D com o que está na folha de contas; o site com cara de zoom de 90% por padrão; uma marca d'água com carnes, o nome e o ícone do ChurrasPlan, facas e acessórios de churrasco no fundo do sistema todo; e botões para o GitHub dele e o repositório do projeto no fim da página. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, CSP ou telemetria.
 
 ### 28.1 Cartão das peças 3D
 
@@ -1068,3 +1073,67 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 
 - Conferir a escala e a marca d'água no Chrome do Arthur com o zoom do navegador de volta em 100%.
 - Safari e Firefox: o `zoom` do CSS é recente nesses navegadores; o teste do `tema.js` só liga a escala onde ele funciona como no Chrome.
+
+## 29. Projeto gratuito e de código aberto (26/12/2026)
+
+**Estado:** IMPLEMENTADO na branch `claude/project-thread-ge8jq2`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 29.6. Pedido do Arthur (26/12/2026): transformar o ChurrasPlan em um projeto open source definitivo, sem métodos de pagamento, com todas as funções liberadas de graça, inclusive nas próximas atualizações. A licença **MIT** foi escolha do Arthur no mesmo dia.
+
+### 29.1 Decisões
+
+- **Sem cobrança no código.** Saíram as rotas `/api/billing/*`, `/api/planos/*` e `PUT /api/admin/organizacoes/{id}/concessao`, os serviços e telas de assinatura, a dependência `stripe` e as variáveis `BILLING_*` e `STRIPE_*`. A cobrança só existiu em modo de teste, e o checkout já estava desligado em produção.
+- **Funções abertas para qualquer conta.** Planejamentos salvos sem limite, análise de custos, comparação avançada, PDF e CSV, modelos de evento, clientes e propostas profissionais e proposta em PDF. "Liberar tudo" vale para funções pagas: permissões de administrador, papéis da equipe, titularidade, CSRF, MFA e isolamento entre organizações continuam iguais.
+- **Banco intacto, sem migration.** As tabelas `planos_assinatura`, `assinaturas_usuario`, `assinaturas_organizacao`, `assinaturas_stripe_usuario`, `tentativas_checkout`, `tentativas_checkout_usuario`, `eventos_billing` e `concessoes_organizacao` e a coluna `usuarios.plano` ficam como histórico: nenhum código as usa para conceder ou negar recurso. A exportação LGPD continua entregando os registros antigos de assinatura do titular, e a exclusão da conta não depende mais do provedor. Remover as tabelas exige migration própria, backup e autorização.
+- **Licença.** `LICENSE` na raiz, MIT. Modelos 3D de terceiros continuam em CC BY 4.0 (`FrontEnd/creditos-3d.html`), a Archivo em SIL OFL e o Three.js em MIT.
+
+### 29.2 Limites técnicos
+
+Protegem o banco compartilhado e são iguais para todos; não são planos.
+
+| Recurso | Limite | Onde |
+|---|---:|---|
+| Lojas por organização | 200 | `services/limites_organizacao.py` |
+| SKUs comerciais por organização | 10.000 | idem |
+| Ofertas por organização (histórico incluído) | 100.000 | idem |
+| Campanhas por organização | 500 | idem |
+| Importações por mês e organização | 1.000 | idem |
+| Membros e convites pendentes por organização | 100 | `services/equipe_organizacao.py` |
+| Pedidos ao assistente por conta e dia | 50 | `routers/assistente.py` |
+
+São os números do antigo plano Business e do antigo Premium. O erro de cota passou de `LIMITE_PLANO_ATINGIDO` para `LIMITE_ORGANIZACAO_ATINGIDO`, sem o campo `plano`. `GET /api/parceiro/entitlements` manteve o endereço e devolve só `organizacao_id`, `equipe`, `limites` e `uso`.
+
+### 29.3 Site
+
+- `codigo-aberto.html` substitui `planos.html`: o que está liberado, a licença e como participar. O endereço antigo redireciona de forma permanente na Vercel (`vercel.json`) e no Nginx (`nginx.conf`). Menu e rodapé trocaram "Planos" por "Código aberto", inclusive nos guias gerados.
+- `minha-conta.html`: saíram o cartão do plano e a área de assinaturas; as ferramentas aparecem para toda conta que tenha um planejamento salvo.
+- `parceiro.html`: saiu a seção "Assinatura comercial"; o feedback do piloto não pergunta mais quanto a pessoa pagaria.
+- `operacao.html`: saíram os indicadores de receita. Registro de custos e simulação de cenários continuam.
+- `sw.js` v9.3.0 renova o cache dos arquivos estáticos.
+
+### 29.4 Repositório
+
+README, `docs/CONTRIBUTING.md`, `docs/SECURITY.md`, `docs/AGENTS.md`, `.github/copilot-instructions.md`, o modelo de pull request e `PRODUCT.md` foram ajustados para um projeto aberto a contribuições de fora, com branch a partir da `main`.
+
+### 29.5 Segredos no histórico
+
+A varredura por padrões nos 507 commits (26/12/2026) achou uma chave real da Geoapify em `.env.docker.example`, incluída no commit `c256771` e retirada no `7cc70f8` (24/09/2026). Ela não está na versão atual, mas o histórico é público: a chave deve ser trocada no painel da Geoapify e no Render. As demais ocorrências são exemplos ou valores de CI. A auditoria de 01/12/2026 não a tinha visto porque usou um clone parcial.
+
+### 29.6 Comprovação (26/12/2026, local)
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Unidade e integração (SQLite) | `pytest -q -n 4 tests` | 230 aprovados (antes da mudança, na `main`: 242; os testes de cobrança saíram) |
+| PostgreSQL 16 real e Alembic | `alembic upgrade head`, `alembic check` e `pytest tests_banco_real` | 11 aprovados, 1 ignorado (específico do MySQL); sem divergência de schema |
+| Navegador (Chromium e PostgreSQL) | `pytest -q e2e` | 15 aprovados |
+| Frontend estático | `validate_frontend.py`, 10 `scripts/test_*.mjs`, `node --check` | aprovados (37 páginas HTML) |
+| Schema e lint | `validate_schema.py`, `ruff` (E9, F63, F7, F82) | aprovados (53 tabelas) |
+
+`tests/test_recursos_gratuitos.py` prova que uma conta comum usa todas as ferramentas, que outra conta recebe 404, que sem login a resposta é 401 e que as rotas antigas de cobrança não existem mais. `tests/test_limites_organizacao.py` cobre os limites da seção 29.2.
+
+Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `planos.html` no Nginx, que ficam com o CI (o job de Docker ganhou essa conferência), e o redirecionamento na Vercel, a conferir no preview da PR.
+
+### 29.7 Pendências
+
+- Trocar a chave da Geoapify (29.5) e apagar as variáveis `BILLING_*` e `STRIPE_*` do Render, que deixam de ter efeito.
+- Ativar no GitHub o relato privado de vulnerabilidades (Settings, Advanced Security), citado em `docs/SECURITY.md`.
+- Decidir se as tabelas históricas de cobrança serão removidas por migration.
+- A PR #62 (correções de segurança) altera arquivos em comum com esta; a que entrar por último precisa ser atualizada com a `main`.
