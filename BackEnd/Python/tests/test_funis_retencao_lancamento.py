@@ -51,7 +51,7 @@ def test_funis_sao_admin_e_so_retornam_agregados(client):
     r=client.get('/api/admin/growth/dashboard');assert r.status_code==200,r.text
     assert 'contexto-privado' not in r.text and 'contexto_hash' not in r.text
     assert r.json()['retencao_planejamentos']['retencao_pct'] is None
-    assert r.json()['mrr_real'] is None
+    assert 'mrr_real' not in r.json()
 
 
 def test_retencao_usa_contas_distintas_janelas_e_base_correta(client):

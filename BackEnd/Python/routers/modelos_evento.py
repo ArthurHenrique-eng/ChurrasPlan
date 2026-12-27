@@ -1,4 +1,4 @@
-"""Modelos reutilizáveis exclusivos Premium; leitura/exclusão preservadas no downgrade."""
+"""Modelos reutilizáveis de eventos, sempre restritos ao titular."""
 from __future__ import annotations
 
 import secrets
@@ -11,10 +11,9 @@ from database.connection import get_db
 from models import Churrasco, ModeloEventoUsuario, Usuario
 from schemas.churrasco import ChurrascoCreate, ChurrascoOut
 from services.auth import usuario_atual, usuario_atual_com_csrf
-from services.entitlements_usuario import exigir_premium_usuario
 from services.modelos_usuario import snapshot_modelo
 
-router = APIRouter(prefix="/api/modelos-evento", tags=["modelos-evento-premium"])
+router = APIRouter(prefix="/api/modelos-evento", tags=["modelos-evento"])
 
 
 class CriarModeloIn(BaseModel):
@@ -37,7 +36,6 @@ def listar_modelos(usuario: Usuario = Depends(usuario_atual), db: Session = Depe
 @router.post("", status_code=201)
 def criar_modelo(payload: CriarModeloIn, usuario: Usuario = Depends(usuario_atual_com_csrf),
                  db: Session = Depends(get_db)):
-    exigir_premium_usuario(db, usuario, "modelos_eventos")
     origem = db.get(Churrasco, payload.churrasco_id)
     if not origem or origem.usuario_id != usuario.id:
         raise HTTPException(status_code=404, detail="Planejamento não encontrado na conta.")
@@ -57,7 +55,6 @@ def criar_modelo(payload: CriarModeloIn, usuario: Usuario = Depends(usuario_atua
 @router.post("/{modelo_id}/usar", response_model=ChurrascoOut, status_code=201)
 def usar_modelo(modelo_id: int, payload: UsarModeloIn, usuario: Usuario = Depends(usuario_atual_com_csrf),
                db: Session = Depends(get_db)):
-    exigir_premium_usuario(db, usuario, "modelos_eventos")
     m = db.query(ModeloEventoUsuario).filter_by(id=modelo_id, usuario_id=usuario.id).first()
     if not m:
         raise HTTPException(status_code=404, detail="Modelo não encontrado na conta.")

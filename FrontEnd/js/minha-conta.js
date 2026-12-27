@@ -1,10 +1,5 @@
 // Rótulos de exibição para valores internos da API (somente apresentação).
 const ROTULOS_PAPEL = { usuario: "Conta pessoal", parceiro: "Parceiro", admin: "Administrador" };
-const ROTULOS_STATUS_ASSINATURA = {
-    sem_assinatura: "sem assinatura", active: "ativa", trialing: "em período de teste",
-    past_due: "pagamento pendente", canceled: "cancelada", unpaid: "não paga",
-    incomplete: "incompleta", incomplete_expired: "expirada", paused: "pausada",
-};
 function rotuloExibicao(mapa, valor) { return mapa[valor] || String(valor || "").replace(/_/g, " "); }
 
 function fmtData(valor) { if (!valor) return "Sem data definida"; const d = new Date(valor); return Number.isNaN(d.getTime()) ? "Sem data definida" : d.toLocaleString("pt-BR", { dateStyle: "medium", timeStyle: "short" }); }
@@ -83,67 +78,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.getElementById("conta-saudacao").textContent = `Olá, ${usuario.nome.split(" ")[0]}.`;
     document.getElementById("conta-perfil").innerHTML = `<strong>${escaparHTML(usuario.nome)}</strong><p class="texto-suave">${escaparHTML(usuario.email)}</p><div class="restriction-chips"><span class="is-neutral">${escaparHTML(rotuloExibicao(ROTULOS_PAPEL, usuario.papel))}</span>${usuario.email_verificado_em ? '<span>E-mail verificado</span>' : '<span class="is-warn">Verificação pendente</span>'}</div>`;
 
-    try {
-        let assinatura = await ChurrasPlanAPI.minhaAssinatura();
-        // O retorno do Checkout não concede direitos: consulta a Stripe pelo
-        // backend e só mostra Premium após verificar pagamento e titularidade.
-        if (new URLSearchParams(location.search).get("assinatura") === "retorno") {
-            try {
-                // O webhook pode chegar segundos depois do redirecionamento.
-                // Consulte novamente por um período limitado, mas só exiba
-                // Premium quando o servidor confirmar pagamento e titularidade.
-                for (let tentativa = 0; tentativa < 5; tentativa++) {
-                    assinatura = await ChurrasPlanAPI.billingUsuarioSincronizar();
-                    if (assinatura.beneficios_ativos === true) break;
-                    if (tentativa < 4) await new Promise(resolve => setTimeout(resolve, 2000));
-                }
-                if (assinatura.beneficios_ativos) {
-                    mostrarMensagem(document.getElementById("conta-mensagem"), "Sua assinatura Premium de teste foi confirmada.", "sucesso");
-                    history.replaceState(null, "", "minha-conta.html");
-                } else {
-                    mostrarMensagem(document.getElementById("conta-mensagem"),
-                        "Pagamento ainda não confirmado na conta. Confira o webhook Stripe Test e atualize esta página.", "aviso");
-                }
-            } catch (erro) {
-                mostrarMensagem(document.getElementById("conta-mensagem"),
-                    "Não foi possível confirmar a assinatura: " + erro.message, "erro");
-            }
-        }
-        const premiumAtivo = assinatura.beneficios_ativos === true;
-        const status = assinatura.status || "sem_assinatura";
-        document.getElementById("conta-plano").innerHTML =
-            `<span class="plan-card__label">Plano pessoal</span>
-            <strong class="plan-card__name">${escaparHTML(premiumAtivo ? "Premium" : "Gratuito")}</strong>
-            <p>${premiumAtivo ? "Premium de teste ativo, confirmado pela Stripe." : "Você pode conhecer o Premium e os planos comerciais."}</p>
-            <small>Status: ${escaparHTML(rotuloExibicao(ROTULOS_STATUS_ASSINATURA, status))}. Pagamentos reais desativados.</small>
-            <div class="plan-card__actions"><a class="btn btn--secondary btn--sm" href="planos.html">Ver planos</a>
-            ${premiumAtivo ? '<button type="button" id="conta-portal-stripe" class="btn btn--secondary btn--sm">Gerenciar assinatura</button>' : '<button type="button" id="conta-sincronizar-stripe" class="btn btn--secondary btn--sm">Verificar pagamento de teste</button>'}</div>`;
-        const sincronizar = document.getElementById("conta-sincronizar-stripe");
-        if (sincronizar) sincronizar.onclick = async () => {
-            sincronizar.disabled = true;
-            try {
-                const atualizado = await ChurrasPlanAPI.billingUsuarioSincronizar();
-                if (atualizado.beneficios_ativos) {
-                    location.reload();
-                } else {
-                    mostrarMensagem(document.getElementById("conta-mensagem"),
-                        "A Stripe ainda não confirmou uma assinatura Premium paga para esta conta.", "aviso");
-                }
-            } catch (erro) {
-                mostrarMensagem(document.getElementById("conta-mensagem"), erro.message, "erro");
-            } finally {
-                sincronizar.disabled = false;
-            }
-        };
-        const portal = document.getElementById("conta-portal-stripe");
-        if (portal) portal.onclick = async () => {
-            portal.disabled = true;
-            try { const dados = await ChurrasPlanAPI.billingUsuarioPortal(); irPara(dados.portal_url); }
-            catch (erro) { mostrarMensagem(document.getElementById("conta-mensagem"), erro.message, "erro"); portal.disabled = false; }
-        };
-    } catch {
-        document.getElementById("conta-plano").innerHTML = '<a href="planos.html">Conhecer planos ChurrasPlan</a>';
-    }
     await configurarPrivacidadeConta(usuario);
     try {
         const historico = await ChurrasPlanAPI.meusChurrascos(); const lista = document.getElementById("historico-lista");

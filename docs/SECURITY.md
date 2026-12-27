@@ -1,9 +1,19 @@
 # Segurança
 
-A branch Saas-ChurrasPlan está em preparação para lançamento. Reporte falhas pelo recurso privado de relato de vulnerabilidade do GitHub, quando habilitado; não inclua tokens, senhas, dados reais ou provas que acessem contas de terceiros em issues públicas.
+## Relatar uma vulnerabilidade
 
-Superfícies críticas: sessões/cookies/CSRF, MFA, convites públicos, isolamento por organização, permissões, importações, preços, entitlements e webhooks. Dados de uma organização devem permanecer inacessíveis a membros de outra. Nenhum input do navegador pode ativar assinatura paga ou aprovar estabelecimento/campanha.
+Use o [relato privado de vulnerabilidade](https://github.com/ArthurHenrique-eng/ChurrasPlan/security/advisories/new) do GitHub. Se ele não estiver disponível, abra uma issue pedindo um canal privado, sem descrever a falha. Não inclua tokens, senhas, dados reais nem provas que acessem contas de terceiros em issues públicas.
 
-Preços estimativos e métricas de intenção não são transações. Integrações externas usam destinos controlados, timeout e limites. Senhas usam Argon2id, segredos MFA/outbox usam cifra autenticada e backups usam chave independente.
+Conte qual é o impacto, os passos para reproduzir em uma cópia local e a versão ou o commit testado. Não teste contra contas de outras pessoas nem sobrecarregue o site oficial.
 
-Antes de release: resolver vulnerabilidades críticas/altas, executar CI/CodeQL e pip-audit, confirmar MFA administrativo, TLS, SMTP, isolamento, backup/restore e rollback em staging. Configurações externas e permissões GitHub devem ser conferidas na conta real.
+A correção vale para a versão atual da `main`; não há manutenção de versões antigas.
+
+## Superfícies críticas
+
+Sessões, cookies e CSRF, verificação em duas etapas, convites públicos, isolamento por organização, permissões, importações e preços. Dados de uma organização devem permanecer inacessíveis a membros de outra. Nenhum input do navegador pode aprovar estabelecimento ou campanha.
+
+Preços estimativos e métricas de intenção não são transações. O projeto não processa pagamentos. Integrações externas usam destinos controlados, timeout e limites. Senhas usam Argon2id, segredos de MFA e da outbox usam cifra autenticada e backups usam chave independente.
+
+## Antes de publicar uma versão
+
+Resolver vulnerabilidades críticas e altas, executar CI, CodeQL e pip-audit, confirmar MFA administrativo, TLS, SMTP, isolamento, backup com restauração e rollback em ambiente de teste. Configurações externas e permissões do GitHub devem ser conferidas na conta real.

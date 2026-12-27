@@ -1,9 +1,10 @@
-/* Ferramentas B2C. A UI apenas apresenta recursos; a autorização é sempre do backend. */
+/* Ferramentas da conta: análise de custos, comparação, exportação e modelos.
+   Todas gratuitas; o backend só confere de quem é o planejamento. */
 document.addEventListener("DOMContentLoaded", async () => {
-    const plano = document.getElementById("conta-beneficios");
+    const resumo = document.getElementById("conta-ferramentas");
     const areaModelos = document.getElementById("conta-modelos");
-    const resultado = document.getElementById("conta-resultado-premium");
-    if (!plano || !areaModelos || !resultado) return;
+    const resultado = document.getElementById("conta-resultado");
+    if (!resumo || !areaModelos || !resultado) return;
 
     const bloco = (tag, texto, classe) => {
         const e = document.createElement(tag);
@@ -32,37 +33,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         resultado.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     try {
-        const direitos = await ChurrasPlanAPI.meusBeneficios();
-        const n = direitos.planejamentos;
-        plano.textContent = direitos.beneficios_ativos
-            ? "Premium ativo — planejamentos salvos ilimitados e ferramentas exclusivas."
-            : "Plano Gratuito — " + n.uso + " de " + n.limite +
-              " planejamentos salvos. Eventos existentes permanecem acessíveis após atingir o limite.";
-        if (!n.pode_criar) plano.appendChild(bloco("p", "Para salvar um novo evento, exclua um planejamento antigo ou assine o Premium."));
-
         const churrascos = await ChurrasPlanAPI.meusChurrascos();
-        const controles = bloco("div", undefined, "history-actions");
-        const seletor = document.createElement("select");
-        seletor.id = "seletor-evento-premium";
-        seletor.setAttribute("aria-label", "Escolher planejamento para ferramentas Premium");
+        resumo.textContent = churrascos.length
+            ? "Escolha um planejamento para analisar custos, comparar ofertas, exportar ou salvar como modelo."
+            : "Salve um planejamento para analisar custos, comparar ofertas, exportar em PDF ou CSV e criar modelos.";
         if (churrascos.length) {
+            const controles = bloco("div", undefined, "history-actions");
+            const seletor = document.createElement("select");
+            seletor.id = "seletor-evento-ferramentas";
+            seletor.setAttribute("aria-label", "Escolher planejamento");
             for (const evento of churrascos) {
                 const opt = document.createElement("option");
                 opt.value = String(evento.id);
                 opt.textContent = evento.nome || "Churrasco #" + evento.id;
                 seletor.appendChild(opt);
             }
-        } else {
-            const opt = document.createElement("option");
-            opt.textContent = "Nenhum planejamento salvo";
-            seletor.appendChild(opt);
-            seletor.disabled = true;
-        }
-        const selecionado = () => Number(seletor.value);
-        if (direitos.beneficios_ativos && churrascos.length) {
+            const selecionado = () => Number(seletor.value);
             controles.appendChild(seletor);
             controles.appendChild(acao("Análise de custos", async () => {
-                const r = await ChurrasPlanAPI.analiseCustosPremium(selecionado());
+                const r = await ChurrasPlanAPI.analiseCustos(selecionado());
                 const linhas = [
                     "Subtotal conhecido: " + (r.total_estimado_conhecido == null ? "Indisponível" : formatarMoeda(r.total_estimado_conhecido)),
                     r.estimativa_completa ? "Estimativa completa" : "Estimativa parcial; itens sem preço não integram o total.",
@@ -74,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 exibirLinhas("Análise detalhada de custos", linhas);
             }));
             controles.appendChild(acao("Comparar ofertas", async () => {
-                const r = await ChurrasPlanAPI.comparacaoAvancadaPremium(selecionado());
+                const r = await ChurrasPlanAPI.comparacaoAvancada(selecionado());
                 exibirLinhas("Comparação avançada", [
                     "Lojas com ofertas: " + r.lojas_com_ofertas,
                     "Lojas com cesta completa: " + r.lojas_com_cesta_completa,
@@ -102,9 +91,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 await atualizarModelos();
                 exibirLinhas("Modelo salvo", ["Modelo criado com as escolhas do planejamento."]);
             }));
-            plano.parentNode.insertBefore(controles, resultado);
-        } else if (!direitos.beneficios_ativos) {
-            plano.parentNode.insertBefore(bloco("p", "PDF/CSV de planejamento, comparação avançada, análise detalhada e criação de modelos requerem Premium."), resultado);
+            resumo.parentNode.insertBefore(controles, resultado);
         }
         async function atualizarModelos() {
             const modelos = await ChurrasPlanAPI.listarModelosEvento();
@@ -117,13 +104,11 @@ document.addEventListener("DOMContentLoaded", async () => {
                 const cartao = bloco("article", undefined, "history-card");
                 cartao.appendChild(bloco("strong", modelo.nome));
                 const botoes = bloco("div", undefined, "history-actions");
-                if (direitos.beneficios_ativos) {
-                    botoes.appendChild(acao("Usar modelo", async () => {
-                        const evento = await ChurrasPlanAPI.usarModeloEvento(modelo.id);
-                        EstadoChurrasco.carregarResultadoSalvo(evento);
-                        irPara("resultado.html");
-                    }));
-                }
+                botoes.appendChild(acao("Usar modelo", async () => {
+                    const evento = await ChurrasPlanAPI.usarModeloEvento(modelo.id);
+                    EstadoChurrasco.carregarResultadoSalvo(evento);
+                    irPara("resultado.html");
+                }));
                 botoes.appendChild(acao("Excluir", async () => {
                     if (!window.confirm("Excluir o modelo? O churrasco original será preservado.")) return;
                     await ChurrasPlanAPI.excluirModeloEvento(modelo.id);
@@ -135,7 +120,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
         await atualizarModelos();
     } catch (e) {
-        plano.textContent = "Não foi possível consultar os benefícios da conta.";
+        resumo.textContent = "Não foi possível carregar seus planejamentos.";
         areaModelos.textContent = "Não foi possível carregar os modelos.";
         mostrarErro(e);
     }

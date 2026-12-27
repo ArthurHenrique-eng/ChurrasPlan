@@ -1,4 +1,4 @@
-# ChurrasPlan SaaS B2B2C — API v6.10.0
+# ChurrasPlan
 
 <p align="center">
   <img src="docs/assets/LogoChurrasPlan.png" alt="Ícone do ChurrasPlan" width="72" />
@@ -6,25 +6,29 @@
   <img src="docs/assets/LogoTXTChurrasPlan.png" alt="ChurrasPlan" width="230" />
 </p>
 
-O **ChurrasPlan** é uma plataforma Full Stack para planejar churrascos do início ao fim: convidados, quantidades, restrições alimentares, orçamento, lista/checklist de compras, preços, histórico, convites/RSVP, parceiros e otimização de onde comprar.
+O **ChurrasPlan** planeja churrascos do início ao fim: convidados, quantidades, restrições alimentares, orçamento, lista de compras, preços, histórico, convites com confirmação de presença e onde comprar.
 
-A branch SaaS mantém o planejador e Geoapify e implementa organizações, entitlements, filiais, campanhas, Stripe Test para consumidores/mercados e Premium B2C. **Stripe live e comercialização ainda não foram homologados.** Leia [ChurrasPlanSaaS.md](docs/ChurrasPlanSaaS.md).
+É um projeto de **código aberto, com licença [MIT](LICENSE), e totalmente gratuito**. Todas as funções estão liberadas para qualquer conta: não há planos pagos, assinaturas nem meios de pagamento, e isso vale também para as próximas versões.
 
-## Preparação para lançamento
+- No ar: <https://churrasplan.vercel.app>
+- Como contribuir: [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)
+- Relatar uma vulnerabilidade: [docs/SECURITY.md](docs/SECURITY.md)
+- Arquitetura, regras e histórico técnico: [docs/ChurrasPlanSaaS.md](docs/ChurrasPlanSaaS.md)
 
-A revisão 6.10 acrescenta MFA/TOTP e Argon2, filas duráveis para e-mails/webhooks, observabilidade, leads/CRM, analytics opcionais, indicações, SEO, ferramentas profissionais, lembretes, prévias CSV e transferência de propriedade. Os cálculos, preços e fluxos SaaS anteriores foram preservados.
+## O que ele faz
 
-- Consumidor: `index.html` e planejador.
-- Parceiros: `parceiros.html` para interesse comercial; `parceiro.html` para operação.
-- Profissional: `profissional.html` para clientes e propostas.
-- Conta: `seguranca.html` para MFA e recuperação.
-- Administrador: `operacao.html` para funis, leads, custos e alertas.
+- **Quem organiza** (`index.html`, `planejamento.html`, `minha-conta.html`): cálculo de quantidades, lista de compras, planejamentos salvos sem limite, análise de custos, comparação de ofertas, exportação em PDF e CSV e modelos reutilizáveis.
+- **Churrasqueiros e buffets** (`profissional.html`): clientes, propostas com custos e margem e proposta em PDF.
+- **Mercados e açougues** (`parceiro.html`): organizações com filiais e equipe, catálogo por SKU, ofertas por CSV, campanhas moderadas e indicadores.
+- **Administração** (`admin.html`, `operacao.html`): contas, moderação, auditoria e saúde da operação.
 
-**Estado: pré-lançamento/piloto.** Stripe permanece Test; produção comercial exige homologação Live, domínio/TLS/SMTP, secrets, backup independente, revisão legal e gates GitHub. A auditoria dos 30 blocos, migrations, evidências e runbooks estão na seção 19 da [memória técnica](docs/ChurrasPlanSaaS.md).
+Como o servidor é compartilhado, há limites técnicos contra abuso, iguais para todos: 200 lojas, 10.000 SKUs, 100.000 ofertas, 500 campanhas e 1.000 importações por mês em cada organização (`BackEnd/Python/services/limites_organizacao.py`), 100 pessoas por equipe (`services/equipe_organizacao.py`) e 50 pedidos por dia ao assistente (`routers/assistente.py`). Quem hospeda a própria cópia pode mudar esses números.
 
-Antes do Compose produtivo, configure `DATA_ENCRYPTION_KEY` compartilhada entre API/worker e `BACKUP_ENCRYPTION_KEY` independente, além das variáveis existentes. Configure MFA nas contas administrativas. Gere SEO com `python scripts/build_seo.py --base-url https://SEU_DOMINIO`; a versão local/staging permanece noindex. O worker produtivo sobe automaticamente; em desenvolvimento, use `docker compose --profile worker -f docker-compose.dev.yml up --build` após configurar a chave de dados.
+## Antes de publicar a sua cópia
 
-Validação de publicação: `python scripts/smoke.py https://SEU_DOMINIO`; carga básica em staging: `python scripts/load_smoke.py https://STAGING --requests 30 --concurrency 3`. Agende backup cifrado e prove a restauração em banco isolado; não rode seeds demonstrativos em produção.
+Configure `DATA_ENCRYPTION_KEY`, compartilhada entre API e worker, e `BACKUP_ENCRYPTION_KEY`, independente, além das demais variáveis do modelo. Ative a verificação em duas etapas nas contas administrativas. Gere o SEO com `python scripts/build_seo.py --base-url https://SEU_DOMINIO`; a versão local fica fora dos buscadores. O worker de produção sobe junto; em desenvolvimento, use `docker compose --profile worker -f docker-compose.dev.yml up --build` depois de configurar a chave de dados.
+
+Validação da publicação: `python scripts/smoke.py https://SEU_DOMINIO`; carga básica em ambiente de teste: `python scripts/load_smoke.py https://STAGING --requests 30 --concurrency 3`. Agende backup cifrado e prove a restauração em banco isolado; não rode as sementes demonstrativas em produção.
 
 ## Estado da plataforma
 
@@ -51,7 +55,7 @@ Validação de publicação: `python scripts/smoke.py https://SEU_DOMINIO`; carg
 
 ### Produtos, parceiros e compras
 
-A trilha SaaS introduz organizações com papéis locais e isolamento B2B inicial. Consultas do painel usam a organização do membro; para usuários em mais de uma organização, o cabeçalho `X-Organizacao-ID` é obrigatório. **Entitlements, convites e seletor multi-org estão implementados; cobrança real continua desativada.** Veja `docs/ChurrasPlanSaaS.md` para a operação atual.
+As organizações têm papéis locais e isolamento entre si. Consultas do painel usam a organização do membro; para usuários em mais de uma organização, o cabeçalho `X-Organizacao-ID` é obrigatório. Veja `docs/ChurrasPlanSaaS.md` para a operação atual.
 
 - produto genérico + SKU comercial;
 - catálogo genérico amplo por categoria para parceiros: carnes, bebidas, mercearia, laticínios, padaria, hortifruti, congelados, limpeza, higiene e descartáveis;
@@ -109,7 +113,7 @@ ChurrasPlan/
 
 ## Banco e Alembic
 
-O Alembic é a fonte de verdade do schema. Head atual da branch SaaS: **`20261012_0024`**, incluindo as migrations 0009 organizações, 0010 entitlements, 0011 equipe/convites, 0012 filiais/ofertas CSV, 0013 catálogo/campanhas, 0014 Billing B2B, 0015 Billing B2C, 0016 periodicidade B2B, 0017 modelos Premium pessoais, 0018 segurança/MFA/outbox, 0019 growth, 0020 ferramentas profissionais/retenção, 0021 assistente, 0022 privacidade/métricas, 0023 EAN por organização e 0024 contexto mínimo de funis. Veja [a memória técnica mestra](docs/ChurrasPlanSaaS.md) para a matriz integral, rollback e requisitos de validação.
+O Alembic é a fonte de verdade do schema. Head atual: **`20261012_0024`**, incluindo as migrations 0009 organizações, 0010 concessões, 0011 equipe/convites, 0012 filiais/ofertas CSV, 0013 catálogo/campanhas, 0014 a 0016 cobrança de teste (tabelas históricas, sem uso desde 26/12/2026), 0017 modelos de evento, 0018 segurança/MFA/outbox, 0019 growth, 0020 ferramentas profissionais/retenção, 0021 assistente, 0022 privacidade/métricas, 0023 EAN por organização e 0024 contexto mínimo de funis. Veja [a memória técnica mestra](docs/ChurrasPlanSaaS.md) para a matriz integral, rollback e requisitos de validação.
 
 
 `BackEnd/Python/sql/schema.sql` representa uma **instalação nova** no head atual, em sintaxe MySQL. Para banco existente, e em qualquer instalação PostgreSQL, use migrations.
@@ -156,7 +160,8 @@ cd BackEnd/Python
 python -m venv .venv
 # ative a venv
 pip install -r requirements-dev.txt
-cp .env.example .env
+# banco PostgreSQL local já criado
+export DATABASE_URL='postgresql://usuario:senha@127.0.0.1:5432/churrasplan'
 alembic upgrade head
 # Opcional, recomendado para desenvolvimento local:
 python scripts/seed_demo.py
@@ -190,9 +195,10 @@ GET /api/health/ready
 ```
 Readiness incluindo conexão com o banco.
 
-## Segurança da v6.3
+## Segurança
 
-- PBKDF2-HMAC-SHA256 com salt aleatório para senhas;
+- Argon2id para senhas (hashes PBKDF2 antigos são migrados no login);
+- verificação em duas etapas (TOTP), obrigatória para administradores em produção;
 - sessão opaca; só o hash do segredo fica no banco;
 - cookie de sessão HttpOnly;
 - cookies Secure em produção;
@@ -220,7 +226,7 @@ Implementado tecnicamente:
 - minimização de métricas;
 - Política de Privacidade, Termos e Política de Cookies.
 
-**Antes de publicação comercial**, os documentos precisam receber dados reais do controlador (razão social/CNPJ/canal de privacidade), fornecedores efetivamente utilizados e revisão jurídica.
+**Antes de publicar a sua cópia**, os documentos precisam receber os dados reais de quem responde pelo serviço (nome ou razão social e canal de privacidade), os fornecedores efetivamente utilizados e revisão jurídica.
 
 ## Admin inicial
 
@@ -320,9 +326,9 @@ node --check FrontEnd/sw.js
 5. build das imagens Docker e validação de compose;
 6. E2E Chromium contra PostgreSQL real.
 
-Na trilha SaaS, a branch `Saas-ChurrasPlan` também executa os jobs em pushes, além de PRs. A configuração de `CodeQL` faz análise estática de Python e JavaScript; o `Dependabot` propõe atualizações de dependências via PRs direcionados à `main` (minor/patch agrupados por ecossistema, majors em PRs individuais e imagens Docker mensais; veja `.github/dependabot.yml`). As regras de proteção e aprovações obrigatórias ainda devem ser configuradas no GitHub conforme `docs/ChurrasPlanSaaS.md`.
+Os jobs rodam em pull requests para a `main`. O `CodeQL` faz análise estática de Python e JavaScript; o `Dependabot` propõe atualizações de dependências via PRs direcionados à `main` (minor/patch agrupados por ecossistema, majors em PRs individuais e imagens Docker mensais; veja `.github/dependabot.yml`). As regras de proteção e aprovações obrigatórias ainda devem ser configuradas no GitHub conforme `docs/ChurrasPlanSaaS.md`.
 
-A etapa de **deploy** não está ligada a um provedor específico. Isso é intencional: primeiro deve ser definido onde staging/produção serão hospedados e como os segredos serão gerenciados.
+No site oficial, um merge na `main` publica o frontend na Vercel e a API no Render. O workflow deste repositório não faz deploy; quem hospeda a própria cópia escolhe o provedor.
 
 ## Produção com Docker + HTTPS
 
@@ -368,15 +374,24 @@ Sem a chave de servidor, a página continua funcional com os estabelecimentos ca
 
 Ainda exigem credenciais reais:
 - SMTP para verificação/reset de e-mail;
-- Geoapify conforme configuração acima;
-- Stripe TEST configurável no servidor, sem produção live habilitada.
+- Geoapify conforme configuração acima.
 
 Preços de referência do planejador são **estimativas nacionais de orçamento**, não ofertas comerciais nem preços garantidos. Quando há oferta real/verificada para um item, ela substitui a referência no cálculo.
 
-## Documentação centralizada
+## Documentação
 
-O arquivo **[docs/ChurrasPlanSaaS.md](docs/ChurrasPlanSaaS.md)** é o único Markdown atual em `docs/`. Ele reúne arquitetura, regras matemáticas, segurança, banco, deploy, SaaS B2B2C, organizações, Stripe TEST, Premium, campanhas, catálogo, evidências, roadmap e links permanentes para as **35 notas históricas**. As imagens `docs/assets/` foram preservadas.
+O arquivo **[docs/ChurrasPlanSaaS.md](docs/ChurrasPlanSaaS.md)** reúne arquitetura, regras matemáticas, segurança, banco, deploy, organizações, campanhas, catálogo, evidências, decisões e links permanentes para as notas históricas. Atualize esse arquivo em vez de criar notas paralelas. Trechos sobre Stripe, Premium e planos descrevem uma fase encerrada em 26/12/2026 (seção 29).
 
-Para contribuir, examine o código da branch `Saas-ChurrasPlan`, execute os testes/CI e atualize esse arquivo em vez de criar notas paralelas. Não enviar commits para `main` sem autorização explícita.
+## Como contribuir
 
-**B2C Free:** até 5 eventos novos salvos. **B2C Premium TEST reconciliado:** eventos ilimitados, modelos, relatórios, PDF/CSV e comparação avançada. **Mercados:** Free/Pro/Business com quotas por organização. Valores mensais-alvo do Sandbox: Premium pessoal R$ 9,90, Mercado Básico R$ 49,90, Mercado Pro R$ 99,90. Somente Price Stripe Test validado e webhook reconciliado liberam direito.
+Relatos de falhas e pull requests são bem-vindos. O [guia de contribuição](docs/CONTRIBUTING.md) mostra como preparar o ambiente, quais testes rodar e o que a revisão observa.
+
+## Licença
+
+O código é distribuído sob a licença [MIT](LICENSE): pode ser usado, copiado, alterado e redistribuído, inclusive comercialmente, mantendo o aviso de autoria e sem garantia.
+
+Alguns arquivos de terceiros têm licença própria:
+
+- modelos 3D de outros autores em `FrontEnd/assets/3d/`: Creative Commons Atribuição 4.0, com autores e alterações em [`FrontEnd/creditos-3d.html`](FrontEnd/creditos-3d.html) e no manifesto [`scripts/3d/modelos-reais.json`](scripts/3d/modelos-reais.json). Ao reutilizá-los, mantenha o crédito a cada autor;
+- fonte Archivo em `FrontEnd/fonts/`: SIL Open Font License 1.1;
+- Three.js em `FrontEnd/vendor/`: MIT, com o aviso no próprio diretório.

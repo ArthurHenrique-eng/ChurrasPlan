@@ -177,8 +177,6 @@ jobs:
         run: node scripts/test_partner_operations.mjs
       - name: Partner commercial catalogue and campaign UI
         run: node scripts/test_partner_commercial.mjs
-      - name: Partner billing sandbox and financial RBAC UI
-        run: node scripts/test_partner_billing.mjs
       - name: Frontend CSP security contract
         run: node scripts/test_frontend_csp.mjs
       - name: Hybrid theme, effects and 3D stage reservation
@@ -205,9 +203,12 @@ jobs:
           cache-dependency-path: BackEnd/Python/requirements.txt
       - run: pip install -r BackEnd/Python/requirements.txt pip-audit bandit
       - name: Dependency vulnerabilities (runtime and test tooling)
+        # Exceção única, aprovada pelo mantenedor em 26/12/2026: a CVE-2026-137940
+        # (Pillow até 13.0.0, via ReportLab) ainda não tem versão corrigida e só
+        # afeta o ImageMath, que o projeto não usa. Remover quando sair a correção.
         run: |
-          pip-audit -r BackEnd/Python/requirements.txt
-          pip-audit -r BackEnd/Python/requirements-dev.txt
+          pip-audit -r BackEnd/Python/requirements.txt --ignore-vuln CVE-2026-137940
+          pip-audit -r BackEnd/Python/requirements-dev.txt --ignore-vuln CVE-2026-137940
       - name: Static Python security scan
         run: bandit -q -r BackEnd/Python -x BackEnd/Python/tests,BackEnd/Python/tests_banco_real -lll
 
@@ -245,6 +246,9 @@ jobs:
             grep -qi '^Content-Security-Policy:' /tmp/churrasplan-headers.txt
             grep -qi '^X-Content-Type-Options: nosniff' /tmp/churrasplan-headers.txt
           done
+          curl -sSI http://127.0.0.1:8080/planos.html | tr -d '\r' > /tmp/churrasplan-headers.txt
+          grep -q '^HTTP/1.1 301' /tmp/churrasplan-headers.txt
+          grep -qi '^Location: /codigo-aberto.html$' /tmp/churrasplan-headers.txt
           docker stop churrasplan-frontend-headers
 
   e2e:

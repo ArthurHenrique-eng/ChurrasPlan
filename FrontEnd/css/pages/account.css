@@ -3,7 +3,7 @@
    segurança (MFA) e preferências de comunicação. Depende de css/ds.css.
 
    Classes antigas geradas por scripts (history-card, history-actions,
-   billing-block, plan-summary, saas-card) são estilizadas aqui para que a
+   tools-summary, saas-card) são estilizadas aqui para que a
    lógica em js/ continue intacta. */
 
 /* 1. Autenticação ========================================================== */
@@ -398,7 +398,7 @@
   margin: 0;
 }
 
-/* Coluna lateral: perfil, plano e atalhos */
+/* Coluna lateral: perfil e atalhos */
 .account-aside {
   display: grid;
   gap: var(--s-5);
@@ -431,61 +431,6 @@
 .account-profile .skeleton--title {
   width: 60%;
   margin: 0 0 var(--s-2);
-}
-
-/* Plano pessoal: bloco recuado com o nome do plano em destaque */
-.plan-card {
-  display: grid;
-  gap: var(--s-1);
-  padding: var(--s-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--superficie);
-}
-
-.plan-card__label {
-  color: var(--texto-secundario);
-  font-size: var(--fs-13);
-  font-weight: 600;
-}
-
-.plan-card__name {
-  color: var(--texto-principal);
-  font-size: var(--fs-30);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-.plan-card p {
-  margin-top: var(--s-1);
-  color: var(--text-2);
-  font-size: var(--fs-14);
-}
-
-.plan-card small {
-  color: var(--text-3);
-  font-size: var(--fs-13);
-}
-
-.plan-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-  margin-top: var(--s-3);
-}
-
-.plan-card__actions .btn {
-  flex: 1 1 auto;
-  background: var(--surface);
-}
-
-.plan-card > a:only-child {
-  font-weight: 600;
-}
-
-.plan-card .skeleton {
-  background-color: var(--superficie-recuada);
 }
 
 .account-menu {
@@ -557,106 +502,20 @@
   }
 }
 
-/* Assinaturas e faturas (js/billing-conta-fase2.js) */
-.billing-block {
-  margin-top: var(--s-4);
-  padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  background: var(--superficie);
-  color: var(--text-2);
-  font-size: var(--fs-14);
-}
-
-.billing-block:empty {
-  display: none;
-}
-
-.billing-block h3 {
-  color: var(--text);
-  font-size: var(--fs-16);
-  font-weight: 600;
-}
-
-.billing-block h3 + p {
-  margin-top: var(--s-1);
-}
-
-.billing-block > p {
-  color: var(--text-2);
-  font-size: var(--fs-14);
-}
-
-.billing-block .history-actions {
-  margin-top: var(--s-3);
-}
-
-.billing-block .history-actions .botao,
-.billing-block .history-actions .btn {
-  min-height: 38px;
-  padding: 0 14px;
-  font-size: var(--fs-14);
-}
-
-.billing-block .history-actions + h3,
-.billing-block > p + h3 {
-  margin-top: var(--s-5);
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-15);
-}
-
-.billing-block ul {
-  display: grid;
-  margin: var(--s-2) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.billing-block li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px var(--s-4);
-  margin: 0;
-  padding: var(--s-2) 0;
-  border-top: 1px solid var(--border);
-  color: var(--text-2);
-  font-size: var(--fs-13);
-  font-variant-numeric: tabular-nums;
-}
-
-.billing-block li:first-child {
-  border-top: 0;
-}
-
-.invoice-id {
-  flex: 1 1 12rem;
-  min-width: 0;
-  color: var(--text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.invoice-total {
-  color: var(--text);
-  font-weight: 600;
-}
-
-/* Benefícios e ferramentas Premium (js/b2c-fase1.js) */
-.plan-summary {
+/* Ferramentas do planejamento (js/b2c-fase1.js) */
+.tools-summary {
   max-width: 68ch;
   color: var(--text);
   font-size: var(--fs-15);
 }
 
-.plan-summary > p {
+.tools-summary > p {
   margin-top: var(--s-2);
   color: var(--text-2);
   font-size: var(--fs-14);
 }
 
-#conta-beneficios-secao > .history-actions {
+#conta-ferramentas-secao > .history-actions {
   margin-top: var(--s-4);
   padding: var(--s-4);
   border: 1px solid var(--border);
@@ -664,30 +523,30 @@
   background: var(--superficie);
 }
 
-#conta-beneficios-secao > .history-actions select {
+#conta-ferramentas-secao > .history-actions select {
   flex: 1 1 220px;
   width: auto;
   min-width: 0;
   max-width: 340px;
 }
 
-#conta-beneficios-secao > .history-actions .botao {
+#conta-ferramentas-secao > .history-actions .botao {
   min-height: 40px;
   padding: 0 14px;
   font-size: var(--fs-14);
 }
 
-#conta-beneficios-secao > p:not([class]) {
+#conta-ferramentas-secao > p:not([class]) {
   margin-top: var(--s-3);
   color: var(--text-2);
   font-size: var(--fs-14);
 }
 
-.premium-result:empty {
+.tools-result:empty {
   display: none;
 }
 
-.premium-result {
+.tools-result {
   margin-top: var(--s-4);
   padding: var(--s-4) var(--s-5);
   border: 1px solid var(--border);
@@ -696,17 +555,17 @@
   color: var(--text);
 }
 
-.premium-result h3 {
+.tools-result h3 {
   font-size: var(--fs-16);
 }
 
-.premium-result ul {
+.tools-result ul {
   margin-top: var(--s-2);
   color: var(--text-2);
   font-size: var(--fs-14);
 }
 
-.premium-result .mensagem {
+.tools-result .mensagem {
   margin: 0;
 }
 
@@ -1145,8 +1004,7 @@
   .auth-topbar,
   .account-menu,
   .privacy-center,
-  .history-actions,
-  .plan-card__actions {
+  .history-actions {
     display: none !important;
   }
 }

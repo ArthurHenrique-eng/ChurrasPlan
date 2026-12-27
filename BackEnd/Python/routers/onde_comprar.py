@@ -12,7 +12,6 @@ from schemas.otimizacao import (
 from services.auth import usuario_atual, usuario_atual_com_csrf
 from services.geoapify import autocomplete_enderecos, buscar_proximos, buscar_tile_mapa
 from services.otimizacao import distancia_km, otimizar_compra
-from services.entitlements_usuario import exigir_premium_usuario
 
 router = APIRouter(prefix="/api/onde-comprar", tags=["onde-comprar"])
 
@@ -152,8 +151,7 @@ def comparacao_avancada(
     churrasco_id: int, payload: OtimizacaoConsultaIn,
     usuario: Usuario = Depends(usuario_atual), db: Session = Depends(get_db),
 ):
-    """Indicadores Premium além do comparador básico, com ofertas verificadas."""
-    exigir_premium_usuario(db, usuario, "comparacao_avancada")
+    """Indicadores além do comparador básico, com ofertas verificadas."""
     churrasco = _churrasco_usuario(db, churrasco_id, usuario)
     if not churrasco.lista_compras:
         raise HTTPException(status_code=404, detail="Lista de compras não encontrada.")

@@ -32,8 +32,7 @@ function mensagemErroApi(detalhe) {
     if (Array.isArray(detalhe)) return "Alguns dados enviados não são válidos. Confira e tente novamente.";
     if (detalhe && typeof detalhe === "object") {
         if (typeof detalhe.mensagem === "string" && detalhe.mensagem) return detalhe.mensagem;
-        if (detalhe.codigo === "LIMITE_MEMBROS_ATINGIDO") return "O limite de membros do plano foi atingido.";
-        if (detalhe.codigo === "RECURSO_PLANO_NECESSARIO") return "Este recurso não está incluído no plano atual.";
+        if (detalhe.codigo === "LIMITE_MEMBROS_ATINGIDO") return "O limite de membros da organização foi atingido.";
     }
     return JSON.stringify(detalhe);
 }
@@ -201,12 +200,11 @@ const ChurrasPlanAPI = {
     obterChurrasco(id, opcoes = {}) { return requisitar(`/api/churrascos/${id}`, opcoes); },
     atualizarChurrasco(id, payload, opcoes = {}) { return requisitar(`/api/churrascos/${id}`, { ...opcoes, method: "PUT", body: JSON.stringify(payload) }); },
     meusChurrascos(opcoes = {}) { return requisitar("/api/churrascos/meus", opcoes); },
-    meusBeneficios(opcoes = {}) { return requisitar("/api/planos/meus-beneficios", opcoes); },
-    analiseCustosPremium(id, opcoes = {}) { return requisitar(`/api/churrascos/${id}/analise-custos`, opcoes); },
+    analiseCustos(id, opcoes = {}) { return requisitar(`/api/churrascos/${id}/analise-custos`, opcoes); },
     exportarPlanejamento(id, formato, opcoes = {}) {
         return requisitar(`/api/churrascos/${id}/exportar${queryString({ formato })}`, { ...opcoes, comoArquivo: true });
     },
-    comparacaoAvancadaPremium(id, opcoes = {}) {
+    comparacaoAvancada(id, opcoes = {}) {
         return requisitar(`/api/onde-comprar/churrasco/${id}/comparacao-avancada`, {
             ...opcoes, method: "POST", body: JSON.stringify({ modo: "equilibrio" }),
         });
@@ -276,25 +274,6 @@ const ChurrasPlanAPI = {
     relatorioComercialParceiro(dias = 30, opcoes = {}) { return requisitar(`/api/parceiro/relatorios/comercial?periodo_dias=${Number(dias)}`, opcoesOrganizacao(opcoes)); },
     importarOfertasCSV(payload, opcoes = {}) { return requisitar("/api/parceiro/importacoes/ofertas", { ...opcoesOrganizacao(opcoes), method: "POST", body: JSON.stringify(payload) }); },
     importarCatalogoCSV(payload, opcoes = {}) { return requisitar("/api/parceiro/importacoes/catalogo", { ...opcoesOrganizacao(opcoes), method: "POST", body: JSON.stringify(payload) }); },
-    billingUsuarioCatalogo(opcoes = {}) { return requisitar("/api/billing/usuario/catalogo", opcoes); },
-    billingUsuarioAssinatura(opcoes = {}) { return requisitar("/api/billing/usuario/assinatura", opcoes); },
-    billingUsuarioCheckout(payload, opcoes = {}) { return requisitar("/api/billing/usuario/checkout", { ...opcoes, method: "POST", body: JSON.stringify(payload) }); },
-    billingUsuarioSincronizar(opcoes = {}) { return requisitar("/api/billing/usuario/sincronizar", { ...opcoes, method: "POST" }); },
-    billingUsuarioPortal(opcoes = {}) { return requisitar("/api/billing/usuario/portal", { ...opcoes, method: "POST" }); },
-    billingUsuarioFaturas(opcoes = {}) { return requisitar("/api/billing/usuario/faturas", opcoes); },
-    billingUsuarioCancelar(opcoes = {}) { return requisitar("/api/billing/usuario/cancelar", { ...opcoes, method: "POST" }); },
-    billingUsuarioReativar(opcoes = {}) { return requisitar("/api/billing/usuario/reativar", { ...opcoes, method: "POST" }); },
-    billingUsuarioTrocarPeriodo(payload, opcoes = {}) { return requisitar("/api/billing/usuario/trocar-periodo", { ...opcoes, method: "POST", body: JSON.stringify(payload) }); },
-    billingPlanosPublicos(opcoes = {}) { return requisitar("/api/billing/planos-publicos", opcoes); },
-    billingAssinatura(opcoes = {}) { return requisitar("/api/billing/assinatura", opcoesOrganizacao(opcoes)); },
-    billingCatalogo(opcoes = {}) { return requisitar("/api/billing/catalogo", opcoesOrganizacao(opcoes)); },
-    billingFaturas(opcoes = {}) { return requisitar("/api/billing/faturas", opcoesOrganizacao(opcoes)); },
-    billingCheckout(payload, opcoes = {}) { return requisitar("/api/billing/checkout", { ...opcoesOrganizacao(opcoes), method: "POST", body: JSON.stringify(payload) }); },
-    billingTrocarPlano(payload, opcoes = {}) { return requisitar("/api/billing/trocar-plano", { ...opcoesOrganizacao(opcoes), method: "POST", body: JSON.stringify(payload) }); },
-    billingCancelar(opcoes = {}) { return requisitar("/api/billing/cancelar", { ...opcoesOrganizacao(opcoes), method: "POST" }); },
-    billingReativar(opcoes = {}) { return requisitar("/api/billing/reativar", { ...opcoesOrganizacao(opcoes), method: "POST" }); },
-    billingSincronizar(opcoes = {}) { return requisitar("/api/billing/sincronizar", { ...opcoesOrganizacao(opcoes), method: "POST" }); },
-    billingPortal(opcoes = {}) { return requisitar("/api/billing/portal", { ...opcoesOrganizacao(opcoes), method: "POST" }); },
     ofertasCampanhaParceiro(opcoes = {}) { return requisitar("/api/parceiro/ofertas/campanhas", opcoesOrganizacao(opcoes)); },
     campanhasParceiro(opcoes = {}) { return requisitar("/api/parceiro/campanhas", opcoesOrganizacao(opcoes)); },
     criarCampanhaParceiro(payload, opcoes = {}) { return requisitar("/api/parceiro/campanhas", { ...opcoesOrganizacao(opcoes), method: "POST", body: JSON.stringify(payload) }); },
@@ -328,9 +307,6 @@ const ChurrasPlanAPI = {
             ...opcoes, method: "POST", body: JSON.stringify({ tipo, estabelecimento_ids: estabelecimentoIds, churrasco_id: churrascoId, contexto }),
         });
     },
-
-    listarPlanos(opcoes = {}) { return requisitar("/api/planos", opcoes); },
-    minhaAssinatura(opcoes = {}) { return requisitar("/api/planos/minha-assinatura", opcoes); },
 
     documentosPrivacidade(opcoes = {}) { return requisitar("/api/privacidade/documentos", opcoes); },
     meusConsentimentos(opcoes = {}) { return requisitar("/api/privacidade/meus-consentimentos", opcoes); },

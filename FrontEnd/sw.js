@@ -1,4 +1,4 @@
-const VERSION = "churrasplan-v9.2.0";
+const VERSION = "churrasplan-v9.3.0";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 // Tudo o que as páginas de SAFE_PAGES precisam para abrir sem rede.

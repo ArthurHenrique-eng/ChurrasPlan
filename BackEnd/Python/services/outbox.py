@@ -53,10 +53,7 @@ def processar_um(db: Session, *, enviar=None) -> bool:
     tarefa = db.get(TarefaOutbox, tarefa_id)
     try:
         dados = json.loads(decifrar(tarefa.payload_cifrado))
-        if tarefa.tipo == "billing_webhook":
-            from routers.billing import processar_evento_billing
-            processar_evento_billing(db, dados)
-        elif tarefa.tipo == "email":
+        if tarefa.tipo == "email":
             if enviar is None:
                 from services.auth import enviar_email
                 enviar = enviar_email

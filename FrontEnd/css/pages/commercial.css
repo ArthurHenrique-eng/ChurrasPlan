@@ -1,8 +1,7 @@
 /* Páginas comerciais (Persuade) no Padrão 3d =================================
-   planos.html (planos e assinaturas) e parceiros.html (ChurrasPlan Parceiros).
-   Depende de css/ds.css. Planos em cards claros de mesmo peso; o Premium se
-   destaca só pelo contorno em tinta e pela elevação, nunca por cor de fundo.
-   Na página de parceiros, a oferta aparece dentro da lista de quem planeja. */
+   codigo-aberto.html (o que é gratuito e como participar) e parceiros.html
+   (ChurrasPlan Parceiros). Depende de css/ds.css. Na página de parceiros, a
+   oferta aparece dentro da lista de quem planeja. */
 
 /* Mesmo respiro do fim da página inicial: 80 px no celular, 96 px a partir de 1000 px */
 .commercial-main {
@@ -18,13 +17,6 @@
 /* O respiro do fim já vem do main; o rodapé não soma outro */
 .commercial-main + .site-footer {
   margin-top: 0;
-}
-
-/* A marca do cabeçalho de planos mantém o texto "ChurrasPlan" para leitores
-   de tela e testes (o logotipo é decorativo dentro do link rotulado). */
-.planos-brand-name {
-  display: inline-flex;
-  align-items: center;
 }
 
 /* 1. Abertura ============================================================ */
@@ -66,66 +58,13 @@
   }
 }
 
-/* Planos: título à esquerda, periodicidade à direita */
-.pricing-hero {
-  display: grid;
-  gap: var(--space-24);
-}
+/* 2. Seções =============================================================== */
 
-@media (min-width: 900px) {
-  .pricing-hero {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    column-gap: var(--space-48);
-  }
-}
-
-.pricing-hero .sandbox-warning {
-  grid-column: 1 / -1;
-  max-width: 760px;
-}
-
-.period-switch {
-  display: grid;
-  gap: var(--space-8);
-  justify-self: start;
-}
-
-.period-switch label {
-  color: var(--texto-principal);
-  font-size: var(--tipo-legenda);
-  font-weight: 500;
-}
-
-.period-switch select {
-  width: auto;
-  min-width: 168px;
-  font-weight: 500;
-}
-
-/* Aviso de checkout (js/planos.js) */
-.planos-feedback {
-  margin-top: var(--space-24);
-  padding: var(--space-12) var(--space-16);
-  border: 1px solid color-mix(in oklab, var(--informacao) 38%, var(--borda));
-  border-radius: var(--raio-controle);
-  background: var(--informacao-veu);
-  color: var(--texto-principal);
-  font-size: var(--fs-15);
-}
-
-.planos-feedback[data-tipo="erro"] {
-  border-color: color-mix(in oklab, var(--erro) 42%, var(--borda));
-  background: var(--erro-veu);
-}
-
-/* 2. Seções de planos ===================================================== */
-
-.pricing-section {
+.commercial-section {
   margin-top: var(--space-64);
 }
 
-.pricing-section__head {
+.commercial-section__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -136,75 +75,18 @@
   border-top: 1px solid var(--borda);
 }
 
-.pricing-section__head h2 {
+.commercial-section__head h2 {
   font-size: var(--tipo-h2);
   line-height: var(--lh-h2);
   letter-spacing: -0.01em;
 }
 
-.pricing-section__head p {
+.commercial-section__head p {
   max-width: 52ch;
   color: var(--texto-secundario);
 }
 
-.planos-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: var(--space-24);
-  align-items: stretch;
-}
-
-/* Card de plano ------------------------------------------------------------ */
-.plano-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-  min-width: 0;
-  padding: var(--space-32) clamp(20px, 3vw, 32px) clamp(20px, 3vw, 32px);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-card);
-  background: var(--superficie-elevada);
-  color: var(--texto-secundario);
-}
-
-.plano-tag {
-  color: var(--texto-secundario);
-  font-size: var(--fs-13);
-  font-weight: 500;
-}
-
-.plano-card h3 {
-  color: var(--texto-principal);
-  font-size: var(--tipo-h3);
-  line-height: var(--lh-h3);
-}
-
-/* Preço e o estado da consulta ao Stripe Test */
-.plano-valor {
-  display: grid;
-  gap: var(--space-4);
-  padding-bottom: var(--space-16);
-  border-bottom: 1px solid var(--borda);
-}
-
-.plano-preco {
-  color: var(--texto-principal);
-  font-size: 2.5rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-/* "Carregando..." e "Indisponível no teste" não usam o número grande */
-.plano-preco.is-indisponivel {
-  color: var(--texto-principal);
-  font-size: var(--fs-18);
-  line-height: 1.4;
-  letter-spacing: 0;
-}
-
-.plano-lista {
+.free-list {
   display: grid;
   gap: var(--space-8);
   margin: 0;
@@ -214,7 +96,7 @@
   font-size: var(--fs-15);
 }
 
-.plano-lista li {
+.free-list li {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -222,7 +104,7 @@
   line-height: 1.45;
 }
 
-.plano-lista li::before {
+.free-list li::before {
   content: "";
   flex: none;
   width: 18px;
@@ -233,94 +115,15 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.plano-complemento {
-  font-size: var(--fs-14);
-}
-
-.plano-acao {
-  display: grid;
-  gap: var(--space-8);
-  margin-top: auto;
-  padding-top: var(--space-8);
-}
-
-.plano-card .plano-cta {
-  width: 100%;
-  white-space: normal;
-}
-
-.plano-nota {
-  color: var(--texto-secundario);
-  font-size: var(--fs-13);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-
-/* Sem nada a acrescentar ao preço, a nota some (planos.js) */
-.plano-nota:empty {
-  display: none;
-}
-
-/* Premium: mesmo card, contorno em tinta e elevação */
-.plano-card--destaque {
-  border-color: var(--texto-principal);
-  box-shadow: var(--sombra-2);
-}
-
-/* 3. Como funciona (sequência real: plano, conta, pagamento, liberação) === */
-
-.pricing-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--space-32);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: passo;
-}
-
-.pricing-steps li {
-  display: grid;
-  align-content: start;
-  gap: var(--space-8);
-  margin: 0;
-  padding-top: var(--space-24);
-  border-top: 1px solid var(--borda-controle);
-  counter-increment: passo;
-}
-
-.pricing-steps li::before {
-  content: counter(passo);
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-bottom: var(--space-8);
-  border: 1px solid var(--borda-controle);
-  border-radius: var(--raio-pequeno);
-  color: var(--texto-principal);
-  font-size: var(--fs-13);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.pricing-steps h3 {
-  font-size: 1.25rem;
-}
-
-.pricing-steps p {
+/* Observação no fim da seção: limites técnicos, licenças de terceiros */
+.commercial-note {
+  max-width: 72ch;
+  margin-top: var(--space-32);
   color: var(--texto-secundario);
   font-size: var(--fs-15);
 }
 
-.pricing-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-24);
-  margin-top: var(--space-32);
-}
-
-/* 4. ChurrasPlan Parceiros ================================================ */
+/* 3. ChurrasPlan Parceiros ================================================ */
 
 .partner-hero {
   display: grid;
@@ -539,15 +342,7 @@
 }
 
 @media print {
-  .period-switch,
-  .plano-acao,
-  .plano-cta,
   .lead-section {
     display: none !important;
-  }
-
-  .plano-card {
-    break-inside: avoid;
-    box-shadow: none;
   }
 }

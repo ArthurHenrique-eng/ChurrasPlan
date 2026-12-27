@@ -1,4 +1,4 @@
-"""Snapshots reutilizáveis de eventos Premium, sempre vinculados ao titular."""
+"""Snapshots reutilizáveis de eventos, sempre vinculados ao titular."""
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, JSON, String, func
 from database.connection import Base
 
