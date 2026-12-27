@@ -14,6 +14,8 @@ Sessões, cookies e CSRF, verificação em duas etapas, convites públicos, isol
 
 Preços estimativos e métricas de intenção não são transações. O projeto não processa pagamentos. Integrações externas usam destinos controlados, timeout e limites. Senhas usam Argon2id, segredos de MFA e da outbox usam cifra autenticada e backups usam chave independente.
 
+Planejamentos criados sem login só abrem com a chave aleatória do navegador que os criou (cabeçalho `X-Chave-Planejamento`); o id sequencial não é segredo. Login, 2FA, senha de confirmação e recuperação de senha têm limites por conta, além dos limites por IP, porque o IP vem de `X-Forwarded-For` e pode ser forjado por quem chama o host da API diretamente. Detalhes e limites restantes em `docs/ChurrasPlanSaaS.md`, seção 23.
+
 ## Antes de publicar uma versão
 
 Resolver vulnerabilidades críticas e altas, executar CI, CodeQL e pip-audit, confirmar MFA administrativo, TLS, SMTP, isolamento, backup com restauração e rollback em ambiente de teste. Configurações externas e permissões do GitHub devem ser conferidas na conta real.

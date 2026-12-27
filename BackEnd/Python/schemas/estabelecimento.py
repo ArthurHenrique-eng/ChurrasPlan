@@ -4,11 +4,10 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class EstabelecimentoOut(BaseModel):
+class EstabelecimentoPublicoOut(BaseModel):
+    """Dados de vitrine: sem ids internos de conta ou organização."""
     model_config = ConfigDict(from_attributes=True)
     id: int
-    usuario_responsavel_id: Optional[int] = None
-    organizacao_id: Optional[int] = None
     slug: str
     nome: str
     tipo: str
@@ -31,6 +30,11 @@ class EstabelecimentoOut(BaseModel):
     parceiro_verificado: bool = False
     ativo: bool
     distancia_km: Optional[float] = None
+
+
+class EstabelecimentoOut(EstabelecimentoPublicoOut):
+    usuario_responsavel_id: Optional[int] = None
+    organizacao_id: Optional[int] = None
 
 
 def _normalizar_coordenada(valor, limite: float):

@@ -152,10 +152,11 @@ def criar_sessao(db: Session, usuario: Usuario, request: Request, response: Resp
     db.add(sessao)
     usuario.ultimo_login_em = agora()
     db.flush()
-    # Vercel e Render possuem origens diferentes. Em produção, SameSite=None
-    # é necessário para que o navegador envie o cookie nas chamadas fetch
-    # autenticadas entre os dois domínios; COOKIE_SECURE já exige HTTPS.
-    same_site = "none" if settings.APP_ENV == "production" else "lax"
+    # O site chama /api pelo próprio domínio (rewrite da Vercel para o Render),
+    # então o cookie é first-party e SameSite=Lax basta: o navegador não o
+    # envia em requisições disparadas por outros sites. COOKIE_SAMESITE=none
+    # só é necessário se a API for chamada direto por outra origem.
+    same_site = settings.COOKIE_SAMESITE
     response.set_cookie(
         settings.SESSION_COOKIE_NAME, segredo,
         httponly=True, secure=settings.COOKIE_SECURE, samesite=same_site,
@@ -169,8 +170,11 @@ def criar_sessao(db: Session, usuario: Usuario, request: Request, response: Resp
 
 
 def limpar_cookies(response: Response) -> None:
-    response.delete_cookie(settings.SESSION_COOKIE_NAME, path="/")
-    response.delete_cookie(settings.CSRF_COOKIE_NAME, path="/")
+    # Mesmos atributos da criação, para o navegador apagar o cookie certo.
+    response.delete_cookie(settings.SESSION_COOKIE_NAME, path="/", httponly=True,
+                           secure=settings.COOKIE_SECURE, samesite=settings.COOKIE_SAMESITE)
+    response.delete_cookie(settings.CSRF_COOKIE_NAME, path="/",
+                           secure=settings.COOKIE_SECURE, samesite=settings.COOKIE_SAMESITE)
 
 
 def _buscar_sessao(db: Session, segredo: str | None) -> SessaoUsuario | None:
@@ -179,10 +183,33 @@ def _buscar_sessao(db: Session, segredo: str | None) -> SessaoUsuario | None:
     sessao = db.query(SessaoUsuario).filter(SessaoUsuario.token_hash == hash_token(segredo)).first()
     if not sessao or sessao.revogada or sessao.expira_em <= agora() or not sessao.usuario.ativo:
         return None
+    if _sessao_ociosa(sessao):
+        return None
     if settings.REQUIRE_EMAIL_VERIFICATION and sessao.usuario.email_verificado_em is None:
         return None
-    sessao.ultimo_uso_em = agora()
     return sessao
+
+
+def _sessao_ociosa(sessao: SessaoUsuario) -> bool:
+    if settings.SESSION_IDLE_DAYS <= 0 or sessao.ultimo_uso_em is None:
+        return False
+    return sessao.ultimo_uso_em <= agora() - timedelta(days=settings.SESSION_IDLE_DAYS)
+
+
+# Gravar o último uso a cada requisição custaria uma escrita por chamada;
+# uma vez por hora basta para a expiração por inatividade (dias).
+INTERVALO_MARCAR_USO = timedelta(hours=1)
+
+
+def _registrar_uso(db: Session, sessao: SessaoUsuario) -> None:
+    """Atualiza ``ultimo_uso_em`` com commit próprio.
+
+    Roda nas dependências, antes do handler, quando a sessão do banco só tem
+    o que o limitador HTTP já gravou; por isso o commit não leva meia operação.
+    """
+    if sessao.ultimo_uso_em is None or sessao.ultimo_uso_em <= agora() - INTERVALO_MARCAR_USO:
+        sessao.ultimo_uso_em = agora()
+        db.commit()
 
 
 def usuario_opcional(
@@ -192,6 +219,7 @@ def usuario_opcional(
 ) -> Usuario | None:
     sessao = _buscar_sessao(db, session_cookie)
     if sessao:
+        _registrar_uso(db, sessao)
         _verificar_mfa(request, db, sessao)
     return sessao.usuario if sessao else None
 
@@ -204,6 +232,7 @@ def usuario_atual(
     sessao = _buscar_sessao(db, session_cookie)
     if not sessao:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Faça login para acessar este recurso.")
+    _registrar_uso(db, sessao)
     _verificar_mfa(request, db, sessao)
     return sessao.usuario
 
@@ -222,6 +251,7 @@ def usuario_atual_com_csrf(
         raise HTTPException(status_code=403, detail="Token CSRF ausente ou inválido.")
     if not hmac.compare_digest(sessao.csrf_hash, hash_token(csrf_header)):
         raise HTTPException(status_code=403, detail="Token CSRF não pertence à sessão atual.")
+    _registrar_uso(db, sessao)
     _verificar_mfa(request, db, sessao)
     return sessao.usuario
 
@@ -250,6 +280,7 @@ def usuario_opcional_com_csrf(
         raise HTTPException(status_code=403, detail="Token CSRF ausente ou inválido.")
     if not hmac.compare_digest(sessao.csrf_hash, hash_token(csrf_header)):
         raise HTTPException(status_code=403, detail="Token CSRF não pertence à sessão atual.")
+    _registrar_uso(db, sessao)
     _verificar_mfa(request, db, sessao)
     return sessao.usuario
 

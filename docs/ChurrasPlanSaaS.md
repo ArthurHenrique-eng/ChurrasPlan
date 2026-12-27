@@ -139,7 +139,7 @@ O subsistema combina **estabelecimentos e preços próprios/verificados** com **
 
 ## 7. Autenticação, segurança, LGPD e limites do PWA
 
-**Controles implementados:** senhas novas em Argon2id e migração de hashes PBKDF2 legados no login; segredos de sessão e tokens opacos persistidos somente por hash; cookie churrasplan_session HttpOnly, SameSite=Lax e Secure em produção; cookie churrasplan_csrf para o frontend; checagem CSRF em mutações autenticadas; rate limiting com identificadores HMAC; headers de segurança/HSTS; CORS e Trusted Hosts explícitos; limite de payload; auditoria admin; validação de configuração de produção; pip-audit e bandit em CI.
+**Controles implementados:** senhas novas em Argon2id e migração de hashes PBKDF2 legados no login; segredos de sessão e tokens opacos persistidos somente por hash; cookie churrasplan_session HttpOnly, SameSite=Lax e Secure em produção (correção: até 01/12/2026 o código usava SameSite=None em produção, apesar deste texto; ver seção 23); cookie churrasplan_csrf para o frontend; checagem CSRF em mutações autenticadas; rate limiting com identificadores HMAC; headers de segurança/HSTS; CORS e Trusted Hosts explícitos; limite de payload; auditoria admin; validação de configuração de produção; pip-audit e bandit em CI.
 
 **LGPD técnica:** termos/privacidade versionados, aceite de documentos, marketing opcional e separado, exportação JSON e exclusão autenticada/reconfirmada da conta. Dados pessoais envolvidos: cadastro, churrascos salvos, respostas de convidados, restrições voluntárias, dados comerciais e registros técnicos mínimos. Sem cookies de publicidade/analytics habilitados por padrão na base documentada.
 
@@ -795,6 +795,25 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 
 **Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.
 
+## 23. Correções da auditoria de segurança da API (01/12/2026)
+
+**Origem:** auditoria da `main` em `47803bb` pedida pelo proprietário. Teste em produção apenas passivo (headers, CORS, respostas sem login). Duas falhas altas e várias médias/baixas; todas corrigidas no mesmo PR, sem migration nova.
+
+**O que mudou:**
+- **Planejamento sem login (alta, IDOR):** `GET/PUT/DELETE /api/churrascos/{id}`, `PATCH /api/churrascos/{id}/divisao`, `GET /api/lista-compras/{id}` e `PUT /api/lista-compras/item/{id}` passaram a exigir, para planejamentos sem dono, o cabeçalho `X-Chave-Planejamento` com a `chave_cliente` (UUID gerado pelo navegador). Sem a chave certa a resposta é 404, para não revelar se o id existe. Planejamentos com dono continuam restritos ao dono ou admin. Regra única em `services/acesso_planejamento.py` (comparação em tempo constante, também usada em `/vincular`). O frontend (`js/api.js`) envia a chave de `EstadoChurrasco` nessas rotas. Consequência: um planejamento sem login só abre no navegador que o criou; para levar a outro aparelho, a pessoa entra na conta e vincula.
+- **Limites que dependiam do IP (alta):** o IP vem de `X-Forwarded-For`, que pode ser forjado chamando direto o host do Render. Foram acrescentados limites por conta, sem IP: falhas de login por e-mail (`RATE_LIMIT_LOGIN_ACCOUNT_FAILURES`, 20 em 15 min), falhas de 2FA por usuário (`RATE_LIMIT_MFA_ACCOUNT_FAILURES`, 10), pedidos de recuperação por e-mail (`RATE_LIMIT_FORGOT_PASSWORD_PER_ACCOUNT`, 5) e um teto global de escritas públicas por minuto (`RATE_LIMIT_GLOBAL_PUBLIC_WRITES_PER_MINUTE`, 300). Um login certo não conta como falha. Os contadores HTTP de minutos passados e os eventos de segurança vencidos são apagados pelo próprio limitador, no máximo a cada 5 minutos por processo, sem depender do worker.
+- **Senha de confirmação:** configurar, revogar ou substituir 2FA, excluir a conta, transferir e encerrar organização usam `confirmar_senha_atual` (`services/seguranca.py`), com limite de erros por conta (`RATE_LIMIT_REAUTH_ACCOUNT_FAILURES`, 5).
+- **Enumeração de e-mails:** com verificação de e-mail obrigatória (padrão em produção), o cadastro de um e-mail já usado devolve a mesma resposta 201 de um cadastro novo, sem dados da conta (`AuthOut.usuario` ficou opcional), e o dono do e-mail recebe um aviso. Sem verificação obrigatória (dev/E2E) o 409 continua. O login com e-mail inexistente roda o Argon2 contra um hash descartável, para o tempo de resposta não revelar se a conta existe.
+- **Cookies e sessão:** SameSite configurável (`COOKIE_SAMESITE`, padrão `lax`), porque o site chama `/api` pelo próprio domínio (rewrite da Vercel). `none` só se a API for chamada direto por outra origem. O logout apaga os cookies com os mesmos atributos. Sessão sem uso por `SESSION_IDLE_DAYS` (padrão 7) expira antes dos 30 dias; o último uso é gravado no máximo uma vez por hora.
+- **Documentação interativa:** `/docs`, `/redoc` e `/openapi.json` fechados em produção (`API_DOCS_ENABLED`, padrão false em produção e true nos outros ambientes).
+- **Rotas públicas:** `GET /api/estabelecimentos` lista só lojas ativas, paginada (`pagina`, `por_pagina` até 200) e sem `usuario_responsavel_id`/`organizacao_id`; o parâmetro `apenas_ativos` saiu e `GET /api/estabelecimentos/{id}` devolve 404 para loja inativa. `GET /api/precos` aceita `limite` (padrão 200, máximo 500) e mostra a fonte `painel-parceiro:<id>` como `painel-parceiro`. O frontend não usava essas rotas públicas.
+
+**Comprovação (local, SQLite + Chromium, 01/12/2026):** `pytest tests` 257 aprovados, incluindo 15 testes novos em `tests/test_seguranca_api_auditoria.py`; checks do job Frontend static checks aprovados; E2E local 13 de 14 aprovados. O que falhou (`test_parceiro_seleciona_genericos_apos_ativacao`) depende da categoria "Limpeza" criada pela migration `0007`, ausente quando o banco local é criado sem Alembic; no CI o E2E roda com `alembic upgrade head` em PostgreSQL.
+
+**Compatibilidade:** sem migration. Planejamentos sem login criados antes desta versão continuam abrindo no navegador que os criou, porque a chave já estava no `localStorage`. Um link com o id de um planejamento sem login, aberto em outro navegador, passa a dar 404. Variáveis novas têm padrões seguros e aparecem em `.env.production.example` e `.env.docker.example`; os docker-compose não as repassam.
+
+**Limite conhecido:** os limites por IP continuam forjáveis por quem chama direto o host do Render. A correção completa exige que a API só aceite tráfego da Vercel (cabeçalho secreto adicionado por um proxy ou middleware) ou um IP confiável no `--forwarded-allow-ips`; ficou para decisão do proprietário.
+
 ## 24. Frontend: experiência imersiva 3D e tema Hybrid (17/12/2026)
 
 **Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #68, squash `43c2f55` em `main`; fases P1 a P4 do pedido "CHURRASPLAN IMMERSIVE 3D EXPERIENCE"), VALIDADO localmente conforme 24.7. Os modelos desenhados em código (24.1) e as fontes Newsreader e Inter foram trocados depois: veja a seção 25. A mudança é de apresentação: API, rotas, schema, cálculos, autenticação, 2FA, Stripe Test, PWA e telemetria mantêm os mesmos contratos. O relatório da fase P0 (auditoria e preservação) está no documento "Design 3D ChurrasPlan: relatório P0", fora do repositório.
@@ -1076,7 +1095,7 @@ Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaq
 
 ## 29. Projeto gratuito e de código aberto (26/12/2026)
 
-**Estado:** IMPLEMENTADO na branch `claude/project-thread-ge8jq2`, com PR para `main` aguardando o OK do Arthur; TESTADO localmente conforme 29.6. Pedido do Arthur (26/12/2026): transformar o ChurrasPlan em um projeto open source definitivo, sem métodos de pagamento, com todas as funções liberadas de graça, inclusive nas próximas atualizações. A licença **MIT** foi escolha do Arthur no mesmo dia.
+**Estado:** EM PRODUÇÃO desde 27/12/2026 (PR #74, commit `9f1312e`); TESTADO localmente conforme 29.6 e no CI. Pedido do Arthur (26/12/2026): transformar o ChurrasPlan em um projeto open source definitivo, sem métodos de pagamento, com todas as funções liberadas de graça, inclusive nas próximas atualizações. A licença **MIT** foi escolha do Arthur no mesmo dia.
 
 ### 29.1 Decisões
 
@@ -1129,7 +1148,7 @@ A varredura por padrões nos 507 commits (26/12/2026) achou uma chave real da Ge
 
 `tests/test_recursos_gratuitos.py` prova que uma conta comum usa todas as ferramentas, que outra conta recebe 404, que sem login a resposta é 401 e que as rotas antigas de cobrança não existem mais. `tests/test_limites_organizacao.py` cobre os limites da seção 29.2.
 
-Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `planos.html` no Nginx, que ficam com o CI (o job de Docker ganhou essa conferência), e o redirecionamento na Vercel, a conferir no preview da PR.
+Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `planos.html` no Nginx, que ficam com o CI (o job de Docker ganhou essa conferência). O redirecionamento na Vercel foi conferido em produção em 27/12/2026 (308 para `codigo-aberto.html`).
 
 ### 29.7 Pendências
 
@@ -1137,4 +1156,3 @@ Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `p
 - Ativar no GitHub o relato privado de vulnerabilidades (Settings, Advanced Security), citado em `docs/SECURITY.md`.
 - Decidir se as tabelas históricas de cobrança serão removidas por migration.
 - Remover do CI a exceção do `pip-audit` para a CVE-2026-137940 assim que o Pillow publicar uma versão corrigida. A falha derruba o processo em divisões do `ImageMath` com imagens preparadas; nem o projeto nem o ReportLab usam esse módulo, e a API não recebe imagens. Exceção aprovada pelo Arthur em 26/12/2026.
-- A PR #62 (correções de segurança) altera arquivos em comum com esta; a que entrar por último precisa ser atualizada com a `main`.

@@ -36,7 +36,8 @@ class UsuarioOut(BaseModel):
 
 
 class AuthOut(BaseModel):
-    usuario: UsuarioOut
+    # Ausente no cadastro quando a verificação de e-mail é obrigatória.
+    usuario: UsuarioOut | None = None
     mensagem: str
     dev_verification_token: str | None = None
 
