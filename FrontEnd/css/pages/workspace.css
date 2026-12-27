@@ -177,7 +177,8 @@
 }
 
 .account-form textarea {
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--fs-14);
 }
 
@@ -551,38 +552,6 @@
 
 #relatorio-comercial > p:first-child {
   margin-bottom: var(--s-2);
-}
-
-#billing-planos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: var(--s-3);
-  margin-top: var(--s-4);
-}
-
-#billing-planos:empty {
-  display: none;
-}
-
-#billing-planos .basket-row {
-  align-content: start;
-  padding: var(--s-4);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-}
-
-#billing-planos .basket-row > strong {
-  font-size: var(--fs-16);
-}
-
-#billing-resumo {
-  margin-top: var(--s-4);
-  color: var(--text);
-  font-size: var(--fs-15);
-}
-
-#billing-resumo:empty {
-  display: none;
 }
 
 #importar-csv-resultado,

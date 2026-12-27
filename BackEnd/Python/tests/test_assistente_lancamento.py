@@ -34,7 +34,8 @@ def test_budget_brasileiro_e_perfil_do_motor():
     assert assistir('10 adultos econômico')['necessidade_carne_total_kg']==3.4
 
 
-def test_assistente_cota_csrf_e_formulario_manual_continua_disponivel(client):
+def test_assistente_cota_csrf_e_formulario_manual_continua_disponivel(client,monkeypatch):
+    monkeypatch.setattr('routers.assistente.LIMITE_DIARIO',10)
     assert client.post('/api/assistente/planejamento',json={'texto':'10 pessoas'}).status_code==401
     cadastro_login(client,'assistente@example.com');h={'X-CSRF-Token':client.cookies.get('churrasplan_csrf')}
     assert client.post('/api/assistente/planejamento',json={'texto':'10 pessoas'}).status_code==403

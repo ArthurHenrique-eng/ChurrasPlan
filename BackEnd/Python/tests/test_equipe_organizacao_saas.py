@@ -7,7 +7,6 @@ from database.connection import get_db
 from main import app
 from models import AuditoriaOrganizacao, ConviteOrganizacao, OrganizacaoMembro, Usuario
 from services.auth import agora, hash_token
-from services.equipe_organizacao import LIMITES_MEMBROS
 from tests.test_fases_3_a_6 import cadastro_login
 from tests.test_integracao_churrascos import client
 from tests.test_tenants_saas import _ativar, _mercado
@@ -129,7 +128,7 @@ def test_permissoes_gestor_proprietario_e_remocao(client):
 
 
 def test_convites_lotacao_revogacao_expiracao_e_csrf(client, monkeypatch):
-    monkeypatch.setitem(LIMITES_MEMBROS, "free", 2)
+    monkeypatch.setattr("services.equipe_organizacao.LIMITE_MEMBROS", 2)
     _, hd = cadastro_login(client, "dono-quota2c@example.com")
     org = _ativar(client, hd)
     assert client.post("/api/parceiro/equipe/convites",
@@ -183,7 +182,7 @@ def test_multiorg_header_e_admin_sem_participacao(client):
 
 
 def test_admin_global_nao_pode_administrar_equipe_sem_membership(client):
-    from tests.test_entitlements_saas import _admin_logado
+    from tests.test_limites_organizacao import _admin_logado
     _, h = cadastro_login(client, "dono-admin-scope@example.com")
     org = _ativar(client, h)
     admin, ha = _admin_logado()

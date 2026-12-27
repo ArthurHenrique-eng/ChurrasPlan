@@ -91,7 +91,7 @@ def limitar_http(request: Request, db: Session = Depends(get_db)) -> None:
     elif request.url.path.startswith("/api/auth") and request.method != "GET":
         escopo, limite = "auth", settings.RATE_LIMIT_AUTH_PER_MINUTE
     elif request.method not in {"GET", "HEAD"} and any(part in request.url.path for part in (
-        "transferir-propriedade", "organizacao/encerrar", "/privacidade/minha-conta", "/reprocessar", "/concessao")):
+        "transferir-propriedade", "organizacao/encerrar", "/privacidade/minha-conta", "/reprocessar")):
         escopo, limite = "sensivel", settings.RATE_LIMIT_SENSITIVE_PER_MINUTE
     elif request.method in {"GET", "HEAD"}:
         escopo, limite = "leitura", settings.RATE_LIMIT_READ_PER_MINUTE

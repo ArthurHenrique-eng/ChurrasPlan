@@ -7,8 +7,8 @@ from database.connection import get_db
 from main import app
 from models import CampanhaComercial, ImportacaoCatalogo, Preco, Produto, Estabelecimento
 from services.auth import agora
-from services.entitlements import LIMITES_PLANOS
-from tests.test_entitlements_saas import _admin_logado
+from services.limites_organizacao import LIMITES_ORGANIZACAO
+from tests.test_limites_organizacao import _admin_logado
 from tests.test_equipe_organizacao_saas import convite
 from tests.test_fases_3_a_6 import cadastro_login
 from tests.test_integracao_churrascos import client
@@ -66,7 +66,7 @@ def test_catalogo_criacao_atualizacao_parcial_e_idempotencia(client):
 
 
 def test_catalogo_quota_erro_e_cross_tenant(client, monkeypatch):
-    monkeypatch.setitem(LIMITES_PLANOS["free"], "produtos_comerciais", 1)
+    monkeypatch.setitem(LIMITES_ORGANIZACAO, "produtos_comerciais", 1)
     _, ha = cadastro_login(client, "fase4a-quota-a@example.com")
     org_a = _ativar(client, ha)
     pai_id = next(p["id"] for p in client.get("/api/produtos/genericos").json() if p["slug"] == "agua")
@@ -93,7 +93,6 @@ def test_catalogo_quota_erro_e_cross_tenant(client, monkeypatch):
     inválido = client.post("/api/parceiro/importacoes/catalogo", headers=ha,
                             json=lote("fase4a-lote-errado-2026", "sku;nome\nXX;Produto"))
     assert inválido.status_code == 422
-    assert client.get("/api/parceiro/entitlements").json()["pagamentos_habilitados"] is False
 
 
 def test_editor_importa_mas_nao_gera_campanha(client):
@@ -179,7 +178,6 @@ def test_campanha_revisao_aprovacao_publicidade_cancelamento(client):
     cancelado = client.post(f"/api/parceiro/campanhas/{cid}/cancelar", headers=h)
     assert cancelado.status_code == 200 and cancelado.json()["status"] == "cancelada"
     assert client.get("/api/campanhas/ativas").json() == []
-    assert client.get("/api/parceiro/entitlements").json()["checkout_habilitado"] is False
 
 
 def test_campanha_rejeitada_pode_ser_corrigida_e_nao_aceita_preco_alheio(client):

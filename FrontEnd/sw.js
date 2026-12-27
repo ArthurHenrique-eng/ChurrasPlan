@@ -1,4 +1,4 @@
-const VERSION = "churrasplan-v8.0.0";
+const VERSION = "churrasplan-v9.3.0";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 // Tudo o que as páginas de SAFE_PAGES precisam para abrir sem rede.
@@ -11,10 +11,10 @@ const STATIC_ASSETS = [
   "/assets/logo-icon-96.webp",
   "/assets/logo-wordmark-320.webp",
   "/assets/logo-wordmark-escuro-320.webp",
+  "/assets/marca-dagua.svg",
   "/assets/pwa/icon-192.png",
   "/assets/pwa/icon-512.png",
-  "/fonts/newsreader-var.woff2",
-  "/fonts/inter-var.woff2",
+  "/fonts/archivo-var.woff2",
   "/css/ds.css",
   "/css/pages/home.css",
   "/css/pages/planner.css",
@@ -26,7 +26,9 @@ const STATIC_ASSETS = [
   "/js/icons.js",
   "/js/volume.js",
   "/js/ui.js",
-  "/js/pwa.js"
+  "/js/pwa.js",
+  "/js/core/tema.js",
+  "/js/core/movimento.js"
 ];
 const SAFE_PAGES = new Set([
   "/", "/index.html", "/planejamento.html", "/carnes.html", "/bebidas.html", "/extras.html",
@@ -46,8 +48,12 @@ self.addEventListener("activate", (event) => {
 });
 
 function isApi(requestUrl) { return requestUrl.pathname.startsWith("/api/"); }
-function isStatic(requestUrl) { return /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2?|webmanifest)$/.test(requestUrl.pathname); }
-function isApplicationCode(requestUrl) { return /\.(?:js|css)$/.test(requestUrl.pathname); }
+function isStatic(requestUrl) { return /\.(?:css|js|png|jpg|jpeg|svg|webp|woff2?|webmanifest|glb)$/.test(requestUrl.pathname); }
+// Bibliotecas e modelos 3D levam a versão no caminho (vendor/three-0.187.0/,
+// assets/3d/v2/): o mesmo endereço nunca muda de conteúdo, então podem vir do
+// cache primeiro, mesmo sendo .js. Uma versão nova chega com outro endereço.
+function isVersioned(requestUrl) { return /^\/(?:vendor\/[a-z0-9-]+-\d[\w.]*\/|assets\/3d\/v\d+\/)/.test(requestUrl.pathname); }
+function isApplicationCode(requestUrl) { return /\.(?:js|css)$/.test(requestUrl.pathname) && !isVersioned(requestUrl); }
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;

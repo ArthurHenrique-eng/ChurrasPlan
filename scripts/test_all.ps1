@@ -43,6 +43,10 @@ Get-ChildItem "FrontEnd\js" -Filter "*.js" -Recurse | ForEach-Object {
 }
 node --check "FrontEnd\sw.js"
 Assert-Success "Service Worker"
+node scripts/test_tema.mjs
+Assert-Success "tema Hybrid e reserva do palco 3D"
+node scripts/test_palco_3d.mjs
+Assert-Success "palco 3D: biblioteca, modelos, cache e CSP"
 Pop-Location
 
 if ($MySQL) {

@@ -6,4 +6,4 @@ Informe testes backend, banco real/Alembic (PostgreSQL e MySQL), frontend/E2E e 
 
 ## Compatibilidade e operação
 
-Informe migration/rollback, impacto em B2C/B2B/admin, entitlements, privacidade e gates externos.
+Informe migration/rollback, impacto em consumidores, profissionais, parceiros e administração, limites, privacidade e dependências externas.

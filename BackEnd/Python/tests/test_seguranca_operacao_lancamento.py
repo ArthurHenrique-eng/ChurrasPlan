@@ -180,21 +180,3 @@ def test_telemetria_rejeita_texto_livre_e_segredos(client):
     assert client.post('/api/telemetria/frontend',json={'codigo':'falha_api','pagina':'home'}).status_code==204
     assert client.post('/api/telemetria/frontend',json={'codigo':'falha_api','pagina':'home','email':'privado@example.com'}).status_code==422
     assert client.post('/api/telemetria/frontend',json={'codigo':'token=secreto','pagina':'home'}).status_code==422
-
-
-def test_stripe_client_timeout_rak_e_idempotencia_sem_request_real(monkeypatch):
-    from services import billing
-    monkeypatch.setattr(settings,'BILLING_ENABLED',True)
-    monkeypatch.setattr(settings,'STRIPE_SECRET_KEY','rk_test_example')
-    monkeypatch.setattr(settings,'STRIPE_WEBHOOK_SECRET','whsec_example')
-    calls=[]
-    class Cliente:
-        def __init__(self,key,**kwargs):
-            assert key=='rk_test_example' and kwargs['max_network_retries']==1
-        def raw_request(self,method,path,**kwargs):
-            calls.append((method,path,kwargs));return {'id':'cs_test_example'}
-    monkeypatch.setattr(billing.stripe,'StripeClient',Cliente)
-    assert billing.stripe_request('POST','/v1/checkout/sessions',{},idempotency='test-same-key')['id']=='cs_test_example'
-    billing.stripe_request('POST','/v1/checkout/sessions',{},idempotency='test-same-key')
-    assert calls[0][2]['integration_identifier']==calls[1][2]['integration_identifier']
-    assert calls[0][2]['idempotency_key']=='test-same-key'

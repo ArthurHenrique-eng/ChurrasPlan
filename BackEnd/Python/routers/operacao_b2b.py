@@ -18,7 +18,7 @@ from models import (Estabelecimento, ImportacaoOfertas, MetricaEstabelecimento,
 from schemas.estabelecimento import EstabelecimentoOut
 from schemas.operacao_b2b import FilialMetaUpdate, ImportacaoOfertasCSV
 from services.auth import agora, exigir_papeis
-from services.entitlements import LIMITES_PLANOS, _contagem_atual, resolver_plano, exigir_cota_criacao
+from services.limites_organizacao import exigir_cota_criacao, vagas_restantes
 from services.equipe_organizacao import exigir_gestao
 from services.organizacoes import selecionar_organizacao
 
@@ -228,8 +228,7 @@ def importar_ofertas_csv(
     if not linhas or len(linhas) > MAX_LINHAS_CSV:
         raise HTTPException(status_code=422, detail=f"O CSV deve conter de 1 a {MAX_LINHAS_CSV} linhas de dados.")
 
-    slug, _, _ = resolver_plano(db, org.id, bloqueio=True)
-    restantes = max(0, LIMITES_PLANOS[slug]["ofertas"] - _contagem_atual(db, org.id, "ofertas", bloqueio=True))
+    restantes = vagas_restantes(db, org.id, "ofertas")
     erros = []
     aceitos = []
     vistos = set()

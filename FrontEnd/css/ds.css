@@ -1,7 +1,7 @@
 /* ==========================================================================
    ChurrasPlan — Design system "Padrão 3d"
    Sóbrio, editorial, humano e preciso: base neutra quente e acento
-   controlado. Títulos em Newsreader, interface e números em Inter. A
+   controlado. Uma só família (Archivo) em títulos, interface e números. A
    assinatura são volumes isométricos que mostram quantidades (js/volume.js).
 
    Organização
@@ -12,6 +12,7 @@
      5. Componentes: botões, campos, cartões, selos, alertas, tabelas,
         diálogos, nota, etapas, conta, consentimento, carregamento, vazios,
         volumes
+     6. Imersivo: aparência (tema), transições, texto cinético, luz, palco 3D
    Os estilos de cada área ficam em css/pages/*.css.
 
    Os tokens usam os nomes do Padrão 3d (--fundo-principal, --marca-acento…).
@@ -21,63 +22,52 @@
 
 /* 1. Fontes e tokens ===================================================== */
 
-/* Newsreader variável (peso 400–600, tamanho óptico 12–72) e Inter variável
-   (peso 100–900), só o subconjunto latino que o português usa. Nenhuma das
-   duas é pré-carregada: as faces "Fallback" abaixo têm as métricas medidas
-   no texto real, então a troca não muda a quebra das linhas. */
+/* Uma família só no site inteiro: Archivo variável (peso 400–800, largura
+   100–125%), só o subconjunto latino que o português usa. O texto e a
+   interface usam a largura normal; os títulos, a semiexpandida (112,5%),
+   que dá o tom de letreiro. Não é pré-carregada: as faces "Archivo
+   Fallback" abaixo têm as larguras medidas no texto real das páginas
+   (Arial / Liberation Sans), então a troca não muda a quebra das linhas.
+   Alturas: as da Archivo (878/210 por 1000) divididas pelo ajuste. */
 @font-face {
-  font-family: "Newsreader";
+  font-family: "Archivo";
   font-style: normal;
-  font-weight: 400 600;
+  font-weight: 400 800;
+  font-stretch: 100% 125%;
   font-display: swap;
-  src: url("../fonts/newsreader-var.woff2") format("woff2");
+  src: url("../fonts/archivo-var.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url("../fonts/inter-var.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Inter Fallback";
+  font-family: "Archivo Fallback";
   font-weight: 100 549;
+  font-stretch: 50% 105%;
   src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo");
-  size-adjust: 106.4%;
-  ascent-override: 91%;
-  descent-override: 22.7%;
+  size-adjust: 97.2%;
+  ascent-override: 90.3%;
+  descent-override: 21.6%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Inter Fallback";
+  font-family: "Archivo Fallback";
   font-weight: 550 900;
+  font-stretch: 50% 105%;
   src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
-  size-adjust: 101.2%;
-  ascent-override: 95.7%;
-  descent-override: 23.8%;
+  size-adjust: 93.8%;
+  ascent-override: 93.6%;
+  descent-override: 22.4%;
   line-gap-override: 0%;
 }
 
 @font-face {
-  font-family: "Newsreader Fallback";
-  font-weight: 100 549;
-  src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Tinos");
-  size-adjust: 106%;
-  ascent-override: 69.3%;
-  descent-override: 25%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Newsreader Fallback";
-  font-weight: 550 900;
-  src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("Tinos Bold");
-  size-adjust: 104.4%;
-  ascent-override: 70.4%;
-  descent-override: 25.4%;
+  font-family: "Archivo Fallback";
+  font-weight: 100 900;
+  font-stretch: 105.1% 200%;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold");
+  size-adjust: 112.4%;
+  ascent-override: 78.1%;
+  descent-override: 18.7%;
   line-gap-override: 0%;
 }
 
@@ -113,12 +103,31 @@
   --sombra-2: 0 4px 12px rgba(36, 33, 30, 0.08), 0 12px 28px rgba(36, 33, 30, 0.06);
   --sombra-3: 0 8px 24px rgba(36, 33, 30, 0.12), 0 24px 48px rgba(36, 33, 30, 0.08);
 
+  /* Hybrid: luz quente. O brilho de brasa é cor de luz (lugar do palco 3D
+     enquanto carrega, luz que segue o mouse nos cartões), nunca de texto,
+     controle ou fundo de seção; a ação continua no acento. */
+  --brasa-brilho: #f2a25c;
+  --luz-quente: color-mix(in oklab, var(--brasa-brilho) 22%, transparent);
+  --luz-hover: color-mix(in oklab, var(--marca-acento) 12%, transparent);
+
+  /* Ícones que mudam de traço com o tema */
+  --icone-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --marca-feito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fffdf9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
+
+  /* Volumes (js/volume.js): materiais que dependem do tema */
+  --volume-carvao: color-mix(in oklab, var(--texto-principal) 35%, var(--texto-secundario));
+  --volume-gelo: color-mix(in oklab, var(--informacao) 9%, var(--superficie-elevada));
+  --volume-sombra: rgba(36, 33, 30, 0.09);
+
   /* Tipografia */
-  --font-display: "Newsreader", "Newsreader Fallback", ui-serif, Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* Uma família para tudo; os três nomes continuam para os estilos que já
+     os usam. --largura-titulo é a largura (font-stretch) dos títulos. */
+  --font-sans: "Archivo", "Archivo Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+  --largura-titulo: 112.5%;
   /* Escala do Padrão 3d: valores de celular; a partir de 768 px, os de tela grande */
-  --tipo-display: 3rem;
+  --tipo-display: 2.625rem;
   --tipo-h1: 2.5rem;
   --tipo-h2: 2rem;
   --tipo-h3: 1.5rem;
@@ -167,6 +176,10 @@
   --t-menu: 200ms;
   --t-modal: 240ms;
   --t-content: 320ms;
+  /* Movimento imersivo (js/core/movimento.js): revelações, tema e cenas */
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-revelar: 720ms;
+  --t-tema: 560ms;
 
   /* Apelidos usados pelas páginas e pelos scripts (nomes da versão anterior) */
   --bg: var(--fundo-principal);
@@ -233,7 +246,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --tipo-display: 4.5rem;
+    --tipo-display: 4rem;
     --tipo-h1: 3.5rem;
     --tipo-h2: 2.5rem;
     --tipo-h3: 1.75rem;
@@ -259,10 +272,55 @@
   }
 }
 
-/* Tema escuro do Padrão 3d: segue o aparelho. Profundidade por superfície
-   elevada e contorno de 1 px, não por sombra. */
+/* Tema escuro do Padrão 3d (Hybrid). js/core/tema.js grava a escolha da
+   pessoa (automático, claro ou escuro) no atributo data-tema antes da pintura.
+   Sem JavaScript o atributo não existe e o tema segue o aparelho pela media
+   query. Os dois blocos declaram exatamente os mesmos valores, e
+   scripts/test_tema.mjs confere. Profundidade por superfície elevada e
+   contorno de 1 px, não por sombra. */
+:root[data-tema="escuro"] {
+  --fundo-principal: #171614;
+  --superficie: #211f1c;
+  --superficie-elevada: #2b2824;
+  --texto-principal: #f5f0e8;
+  --texto-secundario: #c7bfb5;
+  --borda: #4a443e;
+  --borda-controle: #7d746b;
+  --marca-acento: #d97858;
+  --marca-acento-forte: #e8957a;
+  --texto-sobre-acento: #171614;
+  --sucesso: #70c09d;
+  --atencao: #e7b866;
+  --erro: #f08383;
+  --informacao: #83b9d5;
+  --superficie-recuada: #1d1b19;
+  --acento-veu: color-mix(in oklab, var(--marca-acento) 16%, var(--superficie-elevada));
+  --acento-veu-forte: color-mix(in oklab, var(--marca-acento) 26%, var(--superficie-elevada));
+  --sucesso-veu: color-mix(in oklab, var(--sucesso) 14%, var(--superficie-elevada));
+  --atencao-veu: color-mix(in oklab, var(--atencao) 14%, var(--superficie-elevada));
+  --erro-veu: color-mix(in oklab, var(--erro) 14%, var(--superficie-elevada));
+  --informacao-veu: color-mix(in oklab, var(--informacao) 14%, var(--superficie-elevada));
+  --contorno-card: var(--borda);
+  --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --sombra-2: 0 4px 12px rgba(0, 0, 0, 0.36), 0 12px 28px rgba(0, 0, 0, 0.24);
+  --sombra-3: 0 8px 24px rgba(0, 0, 0, 0.44), 0 24px 48px rgba(0, 0, 0, 0.32);
+  --brasa-brilho: #ffb070;
+  --luz-quente: color-mix(in oklab, var(--brasa-brilho) 16%, transparent);
+  --luz-hover: color-mix(in oklab, var(--marca-acento) 16%, transparent);
+  --icone-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c7bfb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --marca-feito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171614' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
+  --volume-carvao: color-mix(in oklab, var(--borda-controle) 50%, var(--borda));
+  --volume-gelo: color-mix(in oklab, var(--informacao) 40%, var(--texto-principal));
+  --volume-sombra: rgba(0, 0, 0, 0.42);
+  color-scheme: dark;
+}
+
+:root[data-tema="claro"] {
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema]) {
     --fundo-principal: #171614;
     --superficie: #211f1c;
     --superficie-elevada: #2b2824;
@@ -288,6 +346,14 @@
     --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.32);
     --sombra-2: 0 4px 12px rgba(0, 0, 0, 0.36), 0 12px 28px rgba(0, 0, 0, 0.24);
     --sombra-3: 0 8px 24px rgba(0, 0, 0, 0.44), 0 24px 48px rgba(0, 0, 0, 0.32);
+    --brasa-brilho: #ffb070;
+    --luz-quente: color-mix(in oklab, var(--brasa-brilho) 16%, transparent);
+    --luz-hover: color-mix(in oklab, var(--marca-acento) 16%, transparent);
+    --icone-select: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c7bfb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --marca-feito: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23171614' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3C/svg%3E");
+    --volume-carvao: color-mix(in oklab, var(--borda-controle) 50%, var(--borda));
+    --volume-gelo: color-mix(in oklab, var(--informacao) 40%, var(--texto-principal));
+    --volume-sombra: rgba(0, 0, 0, 0.42);
   }
 }
 
@@ -302,7 +368,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: calc(var(--header-h) + 16px);
+  scroll-padding-top: calc((var(--header-h) + 16px) * var(--escala-site));
   interpolate-size: allow-keywords;
   scrollbar-color: var(--borda-controle) var(--fundo-principal);
   background: var(--fundo-principal);
@@ -311,17 +377,63 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--fundo-principal);
+  /* O html pinta o fundo; aqui fica transparente para a marca d'água
+     (body::before, mais abaixo) aparecer. */
+  background: transparent;
   color: var(--texto-principal);
   font-family: var(--font-sans);
   font-size: var(--fs-16);
   font-weight: 400;
   line-height: var(--lh-corpo);
   font-synthesis-weight: none;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+}
+
+/* Escala do computador (data-escala vem de js/core/tema.js). Em tela grande
+   com mouse, o site é desenhado a 90%, como o zoom de 90% do navegador: em
+   notebook cabe mais da página sem a pessoa mexer no zoom. O palco 3D fica de
+   fora (o canvas mede a janela inteira), e o cartão das peças também (é
+   posicionado em pixels da tela e aplica a escala no próprio texto). Celular
+   e tablet continuam a 100%, com campos de 16 px e alvos de toque inteiros. */
+:root {
+  --escala-site: 1;
+}
+
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  :root[data-escala="90"] {
+    --escala-site: 0.9;
+  }
+
+  :root[data-escala="90"] body > :not(.palco-3d, .palco-cartao) {
+    zoom: 0.9;
+  }
+}
+
+/* Marca d'água: carnes, facas, utensílios, o ícone e o nome ChurrasPlan em
+   traço, repetidos atrás de todas as páginas. O desenho (assets/marca-dagua.svg,
+   gerado por scripts/marca-dagua/gerar.py) é só a máscara; a cor vem do texto
+   do tema, a 5%, então acompanha claro e escuro sem um segundo arquivo. Fica
+   fixa (não repinta na rolagem), atrás do palco 3D (z-index -1) e de qualquer
+   superfície; nunca recebe clique. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: color-mix(in oklab, var(--texto-principal) 5%, transparent);
+  /* A primeira fileira começa abaixo do cabeçalho, para o nome não nascer
+     escondido atrás dele. */
+  -webkit-mask: url("../assets/marca-dagua.svg") 50% calc(var(--header-h) * var(--escala-site)) / calc(clamp(480px, 62vw, 720px) * var(--escala-site)) repeat;
+  mask: url("../assets/marca-dagua.svg") 50% calc(var(--header-h) * var(--escala-site)) / calc(clamp(480px, 62vw, 720px) * var(--escala-site)) repeat;
+}
+
+@media (forced-colors: active) {
+  body::before {
+    content: none;
+  }
 }
 
 h1,
@@ -333,7 +445,8 @@ h6 {
   margin: 0;
   color: var(--texto-principal);
   font-family: var(--font-display);
-  font-weight: 600;
+  font-weight: 700;
+  font-stretch: var(--largura-titulo);
   text-wrap: balance;
 }
 
@@ -356,6 +469,8 @@ h3 {
 
 h4 {
   font-family: var(--font-sans);
+  font-weight: 600;
+  font-stretch: 100%;
   font-size: var(--fs-15);
   line-height: 1.35;
 }
@@ -419,6 +534,7 @@ li::marker {
 code,
 kbd {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.875em;
   background: var(--superficie-recuada);
   border: 1px solid var(--borda);
@@ -499,9 +615,26 @@ table,
   }
 }
 
+/* "Efeitos reduzidos" escolhido em Aparência vale como movimento reduzido */
+:root[data-efeitos="reduzidos"] *,
+:root[data-efeitos="reduzidos"] *::before,
+:root[data-efeitos="reduzidos"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not([data-efeitos="reduzidos"]) {
     scroll-behavior: smooth;
+  }
+
+  /* Transição entre páginas (View Transitions entre documentos: Chrome, Edge
+     e Safari 18.2+). O cabeçalho fica parado; o conteúdo sai e entra. Com
+     efeitos reduzidos, js/core/tema.js pula a transição. */
+  @view-transition {
+    navigation: auto;
   }
 }
 
@@ -606,6 +739,12 @@ table,
 
 .brand-lockup picture {
   display: contents;
+}
+
+/* Com display: contents, o <source> do <picture> virava um item flexível
+   vazio e somava outro gap: ícone e logotipo ficavam a 20 px, não a 10 px. */
+.brand-lockup source {
+  display: none;
 }
 
 .brand-lockup__icon {
@@ -915,6 +1054,31 @@ table,
   }
 }
 
+/* Celular: marca, Aparência e conta numa linha só. O logotipo encolhe com a
+   tela, o nome na conta corta com reticências e, abaixo de 360 px, a marca
+   fica só no ícone (o link continua dizendo "ChurrasPlan, página inicial"). */
+@media (max-width: 480px) {
+  .app-bar .brand-lockup__wordmark {
+    width: clamp(96px, 30vw - 12px, 118px);
+  }
+
+  .app-bar__end {
+    gap: var(--space-8);
+  }
+
+  .app-bar .account-chip > span:last-child {
+    max-width: 8ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 359px) {
+  .app-bar .brand-lockup__wordmark {
+    display: none;
+  }
+}
+
 /* Cabeçalho de página dentro do app: título no degrau h2 do Padrão 3d */
 .page-header {
   display: flex;
@@ -1085,6 +1249,38 @@ table,
   margin-top: var(--space-16);
 }
 
+/* Botões do GitHub no rodapé: perfil do autor e código do projeto. A marca do
+   GitHub (Octicons, MIT) é máscara em currentColor, então segue o tema e o
+   foco/hover do botão sem segundo arquivo. */
+.site-footer__github {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-top: var(--space-24);
+}
+
+.site-footer__github .btn::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (pointer: coarse) {
+  .site-footer__github .btn {
+    min-height: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .site-footer__github .btn::before {
+    forced-color-adjust: none;
+  }
+}
+
 .site-footer__nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1215,8 +1411,7 @@ svg.icon {
 .btn,
 .botao,
 .primary-button,
-.secondary-button,
-.plano-cta {
+.secondary-button {
   --btn-bg: var(--superficie-elevada);
   --btn-fg: var(--texto-principal);
   --btn-border: var(--borda-controle);
@@ -1249,8 +1444,7 @@ svg.icon {
   .btn:hover,
   .botao:hover,
   .primary-button:hover,
-  .secondary-button:hover,
-  .plano-cta:hover {
+  .secondary-button:hover {
     background: var(--btn-bg-hover);
     border-color: var(--btn-border-hover);
     color: var(--btn-fg);
@@ -1260,8 +1454,7 @@ svg.icon {
 .btn:active:not(:disabled),
 .botao:active:not(:disabled),
 .primary-button:active:not(:disabled),
-.secondary-button:active:not(:disabled),
-.plano-cta:active:not(:disabled) {
+.secondary-button:active:not(:disabled) {
   transform: scale(0.98);
   transition-duration: var(--t-press);
   transition-timing-function: var(--ease-in);
@@ -1269,8 +1462,7 @@ svg.icon {
 
 .btn--primary,
 .botao--primario,
-.primary-button,
-.plano-cta {
+.primary-button {
   --btn-bg: var(--marca-acento);
   --btn-fg: var(--texto-sobre-acento);
   --btn-border: var(--marca-acento);
@@ -1289,8 +1481,7 @@ svg.icon {
 
 .btn--secondary,
 .botao--secundario,
-.secondary-button,
-.plano-cta--outline {
+.secondary-button {
   --btn-bg: var(--superficie-elevada);
   --btn-fg: var(--texto-principal);
   --btn-border: var(--borda-controle);
@@ -1354,7 +1545,6 @@ svg.icon {
 .botao:disabled,
 .primary-button:disabled,
 .secondary-button:disabled,
-.plano-cta:disabled,
 .btn[aria-disabled="true"] {
   opacity: 0.5;
   transform: none;
@@ -1510,17 +1700,11 @@ textarea {
 
 select {
   padding-right: 40px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23665f58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: var(--icone-select);
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 18px;
   cursor: pointer;
-}
-
-@media (prefers-color-scheme: dark) {
-  select {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c7bfb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  }
 }
 
 select[multiple] {
@@ -2519,8 +2703,9 @@ dialog::backdrop {
     flex: 1 1 0;
   }
 
+  /* 3.4 deixa "Planejamento", o nome mais longo, inteiro até em 320 px */
   .steps li.active {
-    flex-grow: 2.8;
+    flex-grow: 3.4;
   }
 
   .steps li:not(.active) .step-label,
@@ -3009,21 +3194,11 @@ body:has(#analytics-choice.analytics-choice--inline) {
 .volume {
   --volume-carne: var(--marca-acento);
   --volume-bebidas: var(--informacao);
-  --volume-carvao: color-mix(in oklab, var(--texto-principal) 35%, var(--texto-secundario));
-  --volume-gelo: color-mix(in oklab, var(--informacao) 9%, var(--superficie-elevada));
   --volume-traco: var(--superficie);
-  --volume-sombra: rgba(36, 33, 30, 0.09);
   container-type: inline-size;
   margin: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  .volume {
-    --volume-carvao: color-mix(in oklab, var(--borda-controle) 50%, var(--borda));
-    --volume-gelo: color-mix(in oklab, var(--informacao) 40%, var(--texto-principal));
-    --volume-sombra: rgba(0, 0, 0, 0.42);
-  }
-}
 
 .volume__palco {
   position: relative;
@@ -3162,6 +3337,354 @@ body:has(#analytics-choice.analytics-choice--inline) {
   line-height: 1.5;
 }
 
+/* 6. Imersivo: aparência, movimento e palco 3D ============================
+   Hybrid + EXTREME. Os motores ficam em js/core/tema.js, js/core/movimento.js
+   e js/3d/. Regras: o movimento orienta (entrada, resposta, continuidade) e
+   some com movimento reduzido ou "Efeitos reduzidos"; o conteúdo nunca depende
+   dele para aparecer. Veja docs/ChurrasPlanSaaS.md §24 e DESIGN.md. */
+
+/* Transição entre páginas ------------------------------------------------- */
+.site-header,
+.app-bar,
+.auth-topbar {
+  view-transition-name: cabecalho;
+}
+
+::view-transition-old(root) {
+  animation: pagina-sai 200ms var(--ease-in) both;
+}
+
+::view-transition-new(root) {
+  animation: pagina-entra 420ms var(--ease-out) both;
+}
+
+@keyframes pagina-sai {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.995);
+  }
+}
+
+@keyframes pagina-entra {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Troca de tema: o tema novo se abre num círculo a partir do botão Aparência */
+html.tema-revelando .site-header,
+html.tema-revelando .app-bar,
+html.tema-revelando .auth-topbar {
+  view-transition-name: none;
+}
+
+html.tema-revelando::view-transition-old(root) {
+  animation: none;
+}
+
+html.tema-revelando::view-transition-new(root) {
+  animation: tema-revela var(--t-tema) var(--ease-in-out) both;
+}
+
+@keyframes tema-revela {
+  from {
+    clip-path: circle(0 at var(--tema-x, 50%) var(--tema-y, 0));
+  }
+  to {
+    clip-path: circle(var(--tema-raio, 150vmax) at var(--tema-x, 50%) var(--tema-y, 0));
+  }
+}
+
+/* Aparência (js/core/tema.js): botão no cabeçalho e menu de tema --------- */
+.aparencia {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.site-header__inner > .aparencia {
+  margin-left: calc(var(--space-12) - var(--space-24));
+}
+
+@media (max-width: 900px) {
+  .site-header__inner > .aparencia {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .site-header__inner > .nav-toggle {
+    order: 2;
+    margin-left: calc(var(--space-8) - var(--space-24));
+  }
+
+  .site-header__inner > .site-nav {
+    order: 3;
+  }
+}
+
+.aparencia__botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--borda-controle);
+  border-radius: var(--raio-controle);
+  background: var(--superficie-elevada);
+  color: var(--texto-principal);
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out), border-color var(--t-hover) var(--ease-out);
+}
+
+.aparencia__botao .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.75;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .aparencia__botao:hover {
+    background: var(--superficie-recuada);
+  }
+}
+
+.aparencia__botao:active {
+  transform: scale(0.96);
+}
+
+.app-bar__end .aparencia__botao,
+.auth-topbar__inner .aparencia__botao {
+  width: 40px;
+  height: 40px;
+}
+
+/* Páginas de conta: o botão fica junto de "Voltar ao site", à direita */
+.auth-topbar__inner > .aparencia {
+  margin-left: auto;
+}
+
+.aparencia__menu {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--header-h) + 8px);
+  right: max(var(--gutter), calc((100vw - var(--container)) / 2));
+  width: min(300px, calc(100vw - 2 * var(--gutter)));
+  margin: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-card);
+  background: var(--superficie-elevada);
+  color: var(--texto-principal);
+  box-shadow: var(--sombra-3);
+}
+
+.aparencia__menu[hidden] {
+  display: none;
+}
+
+.aparencia__menu:popover-open {
+  animation: menu-abre var(--t-menu) var(--ease-out);
+}
+
+@keyframes menu-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+
+.aparencia__grupo {
+  margin: 0 0 var(--space-12);
+  padding: 0;
+  border: 0;
+}
+
+.aparencia__grupo legend {
+  margin-bottom: var(--space-8);
+  color: var(--texto-secundario);
+  font-size: var(--fs-13);
+  font-weight: 500;
+}
+
+.aparencia__opcao {
+  display: grid;
+  grid-template-columns: 20px 22px 1fr;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-8);
+  border-radius: var(--raio-controle);
+  cursor: pointer;
+}
+
+.aparencia__opcao small,
+.aparencia__efeitos small {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: var(--fs-12);
+}
+
+.aparencia__opcao:has(input:checked) {
+  background: var(--acento-veu);
+}
+
+.aparencia__opcao-icone .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.aparencia__efeitos {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-8) 0;
+  border-top: 1px solid var(--borda);
+  cursor: pointer;
+  font-size: var(--fs-15);
+}
+
+.aparencia__efeitos input {
+  margin-top: 3px;
+}
+
+.aparencia__efeitos strong {
+  font-weight: 500;
+}
+
+/* Texto cinético: palavras marcadas no HTML (título da home) -------------
+   Cada palavra sobe meia linha e entra em foco, em sequência (--i). O texto
+   fica opaco e do tamanho final desde o primeiro quadro, para o maior
+   elemento da tela (LCP) ser medido na primeira pintura. */
+.texto-cinetico .linha {
+  display: block;
+}
+
+.texto-cinetico .palavra {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-efeitos="reduzidos"]) .texto-cinetico .palavra {
+    animation: palavra-sobe 1000ms var(--ease-out) both;
+    animation-delay: calc(60ms + var(--i, 0) * 90ms);
+  }
+}
+
+@keyframes palavra-sobe {
+  from {
+    transform: translateY(0.32em) rotate(1.5deg);
+    filter: blur(10px);
+  }
+}
+
+/* Revelação ao rolar (js/core/movimento.js) -------------------------------
+   Só recebe .revelar o que começa abaixo da dobra; sem JavaScript ou com
+   efeitos reduzidos, nada fica escondido. Usa as propriedades translate e
+   opacity, separadas do transform que a perspectiva dos cartões usa. */
+.revelar {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity var(--t-revelar) var(--ease-out),
+    translate var(--t-revelar) var(--ease-out),
+    transform 320ms var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 80ms), calc(var(--i, 0) * 80ms), 0ms;
+}
+
+.revelar--contextual {
+  translate: 0 12px;
+  --t-revelar: 420ms;
+}
+
+.revelar.is-revelado {
+  opacity: 1;
+  translate: none;
+}
+
+html[data-efeitos="reduzidos"] .revelar {
+  opacity: 1;
+  translate: none;
+  transition: none;
+}
+
+/* Luz que acompanha o ponteiro e cartões com perspectiva ------------------ */
+[data-luz] {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-luz]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(300px circle at var(--luz-x, 50%) var(--luz-y, 50%), var(--luz-hover), transparent 65%);
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  [data-luz].is-iluminado::after {
+    opacity: 1;
+  }
+
+  [data-inclinar] {
+    transition: transform 320ms var(--ease-out);
+  }
+
+  [data-inclinar].is-inclinado {
+    transform: perspective(900px) rotateX(var(--inclinar-x, 0deg)) rotateY(var(--inclinar-y, 0deg));
+    transition-duration: 120ms;
+  }
+
+  /* Botões magnéticos: o deslocamento vem do motor (propriedade translate) */
+  [data-magnetico] {
+    translate: var(--magnetico-x, 0) var(--magnetico-y, 0);
+    transition: translate 260ms var(--ease-mola), background-color var(--t-hover) var(--ease-out), border-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out), transform var(--t-hover) var(--ease-out);
+  }
+}
+
+html[data-efeitos="reduzidos"] [data-inclinar].is-inclinado {
+  transform: none;
+}
+
+/* Contadores animados mantêm a largura dos algarismos */
+[data-contar] {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Palco 3D (js/3d/): canvas fixo atrás do conteúdo, nunca recebe clique e
+   aparece depois do primeiro quadro. A altura é a da janela grande (lvh),
+   para a barra de endereço do celular não redimensionar o canvas a cada
+   rolagem. Sem palco, nada disto existe na página. */
+.palco-3d {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+
+.palco-3d.is-pronto {
+  opacity: 1;
+}
+
+.palco-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 /* Impressão: lista de compras e resultado legíveis em papel */
 @media print {
   .site-header,
@@ -3173,13 +3696,26 @@ body:has(#analytics-choice.analytics-choice--inline) {
   .section-index,
   .steps,
   .acoes-navegacao,
-  .skip-link {
+  .skip-link,
+  .aparencia,
+  .palco-3d,
+  .palco-janela,
+  .palco-cartao {
     display: none !important;
+  }
+
+  .revelar {
+    opacity: 1 !important;
+    translate: none !important;
   }
 
   body {
     background: #fff;
     color: #24211e;
+  }
+
+  body::before {
+    content: none;
   }
 
   .card,

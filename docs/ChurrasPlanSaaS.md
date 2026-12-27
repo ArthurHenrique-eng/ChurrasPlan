@@ -1,9 +1,11 @@
 # ChurrasPlan SaaS B2B2C — Memória técnica mestra
 
-> **Documento canônico:** `docs/ChurrasPlanSaaS.md`. **Branch:** `Saas-ChurrasPlan`, nunca confundir com `main`.
-> **Atualizado:** 12/10/2026 (UTC). **Base histórica auditada:** commit `208f34954033dc7bb280bdaa72194ba1e37d854c`. **Revisão de lançamento:** API v6.10.0, Alembic head `20261012_0024`; implementação/evidências/gates na seção 19.
+> **Documento canônico:** `docs/ChurrasPlanSaaS.md`. **Branch:** `main`, que já contém tudo o que estava em `Saas-ChurrasPlan` (conferido em 26/12/2026).
+> **Projeto gratuito e de código aberto (26/12/2026):** licença MIT, sem planos, assinaturas nem meios de pagamento. A seção 29 vale mais que qualquer trecho deste documento sobre Stripe, Premium, planos, entitlements ou monetização, mantido só como histórico.
+> **Atualizado:** 26/12/2026 (seção 29). **Base histórica auditada:** commit `208f34954033dc7bb280bdaa72194ba1e37d854c`. **Revisão de lançamento:** API v6.10.0, Alembic head `20261012_0024`; implementação/evidências/gates na seção 19.
 > **Revisão funcional comprovada:** commit `8b3112a48bd7d271a858a1925e59c982043d6434`, [CI 38195317834](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317834), [CodeQL 38195317935](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317935) e [Container security 38195317810](https://github.com/ArthurHenrique-eng/ChurrasPlan/actions/runs/38195317810), todos success em 12/10/2026. Atualizações documentais posteriores não substituem essa identificação exata.
 > **Revisão visual do frontend:** design system Brasa em todas as páginas, sem mudança de API, schema ou regras (seção 20, 27/11/2026).
+> **Experiência imersiva:** tema Hybrid escolhido pela pessoa e palco 3D na página inicial, sem mudança de API, schema ou regras (seção 24, 17/12/2026, em PR).
 > **Objetivo:** consolidar as **35 notas Markdown** pré-existentes em `docs/` num único contexto de leitura. Os originais permanecem recuperáveis por links imutáveis no Git, listados na seção de histórico, sem manter arquivos obsoletos concorrentes. O README e imagens de `docs/assets/` são preservados.
 
 ## 0. Como uma IA deve usar e manter este documento
@@ -18,30 +20,29 @@
 
 ## 1. Identidade e proposta de valor
 
-**ChurrasPlan** é um aplicativo web full stack brasileiro para planejar churrascos de ponta a ponta: dimensionamento de participantes, carnes/bebidas/acompanhamentos/insumos, restrições alimentares, orçamento, lista de compras, custo por pessoa, divisão de despesas, histórico, convites/RSVP e escolha de estabelecimentos. A evolução pretendida é um **SaaS B2B2C**:
+**ChurrasPlan** é um aplicativo web full stack brasileiro para planejar churrascos de ponta a ponta: dimensionamento de participantes, carnes/bebidas/acompanhamentos/insumos, restrições alimentares, orçamento, lista de compras, custo por pessoa, divisão de despesas, histórico, convites/RSVP e escolha de estabelecimentos. O projeto é **gratuito e de código aberto** (seção 29) e atende três públicos:
 
 - **B2C:** organizadores e convidados de churrascos; estimativas transparentes, conveniência e fluxo de planejamento.
 - **B2B:** supermercados, açougues e parceiros comerciais; cadastro de estabelecimentos, produtos/SKUs, preços/ofertas e métricas agregadas.
-- **Operação da plataforma:** administradores, moderação de parceiros, gestão de usuários, políticas, assinatura e cobrança futura.
-- **Monetização pretendida:** planos e benefícios de assinatura, ativação comercial de parceiros e integrações de cobrança. A monetização completa NÃO é inferida de modelos/tabelas existentes.
+- **Operação da plataforma:** administradores, moderação de parceiros, gestão de usuários e políticas.
+- **Sem monetização:** não há planos, assinaturas nem cobrança. As tabelas antigas de cobrança são históricas.
 
 Princípio central: o backend é a fonte de verdade de cálculos, persistência, identidade e autorização; o frontend coleta entradas, apresenta resultados e administra a interação. Preços de referência e ofertas reais têm semânticas diferentes.
 
-## 2. Stack e organização na branch SaaS
+## 2. Stack e organização
 
 | Camada | Stack e responsabilidades atuais |
 |---|---|
-| Frontend | HTML/CSS/JavaScript modular e PWA em `FrontEnd/`; design system Brasa (`css/ds.css` + `css/pages/`, seção 20), SW v7.0.0 e MapLibre GL |
+| Frontend | HTML/CSS/JavaScript modular e PWA em `FrontEnd/`; design system Brasa (`css/ds.css` + `css/pages/`, seção 20), Service Worker e MapLibre GL |
 | API | FastAPI, API v6.10.0, Pydantic, SQLAlchemy; `BackEnd/Python/main.py`, `routers/`, `schemas/`, `services/` |
 | Persistência | PostgreSQL (Neon 18 em produção, PostgreSQL 18 em Docker/CI) via psycopg 3; MySQL 8.4 mantido como compatibilidade; SQLite para unidade; Alembic até `20261012_0024` (seção 10.1) |
 | Tenant B2B | `models/organizacao.py`, `routers/parceiros.py`, `equipe.py`, `operacao_b2b.py`, `comercial_b2b.py` |
-| Direitos | `services/entitlements.py` (B2B) e `entitlements_usuario.py` (B2C) |
-| Stripe TEST | `routers/billing.py`, `billing_usuario.py`, `services/billing.py`, `billing_usuario.py` |
+| Limites técnicos | `services/limites_organizacao.py`, `services/equipe_organizacao.py` e `routers/assistente.py`, iguais para todas as contas (seção 29.2) |
 | Infra | `docker-compose.dev.yml`, `docker-compose.production.yml`, Nginx, Caddy, CI, CodeQL e Dependabot |
 
-**B2C:** Home → planejamento → carnes/bebidas/extras → resultado/checklist → histórico/convites/RSVP → Onde comprar → conta/planos/benefícios. Calculadora física e comercial é determinística no backend, não no frontend.
+**B2C:** Home → planejamento → carnes/bebidas/extras → resultado/checklist → histórico/convites/RSVP → Onde comprar → conta e ferramentas. Calculadora física e comercial é determinística no backend, não no frontend.
 
-**B2B:** parceiro → organização/membros → seleciona tenant → filiais → genéricos/SKU → ofertas/CSV → campanhas moderadas → relatórios e cobrança Test organizacional. Admin global é distinto de proprietário/gestor local.
+**B2B:** parceiro → organização/membros → seleciona tenant → filiais → genéricos/SKU → ofertas/CSV → campanhas moderadas → relatórios. Admin global é distinto de proprietário/gestor local.
 
 **Contratos base:** `GET /api/health` e `GET /api/health/ready`; documentação OpenAPI em `/docs` quando exposta. Monólito modular, preferível a microserviços sem necessidade comprovada.
 
@@ -146,7 +147,9 @@ O subsistema combina **estabelecimentos e preços próprios/verificados** com **
 
 **Pendências legais/operacionais para produção comercial:** definir controlador/razão social/CNPJ, canal de privacidade e encarregado quando aplicável; bases legais e prazos de retenção; subprocessadores reais e acordos; resposta a incidentes e titulares; backups/retenção; política pública revisada juridicamente. Controles técnicos não equivalem a conformidade organizacional concluída.
 
-## 8. SaaS Stripe TEST e direitos dos planos
+## 8. SaaS Stripe TEST e direitos dos planos (histórico, encerrado em 26/12/2026)
+
+> **Removido do código em 26/12/2026.** Rotas, serviços, telas e variáveis descritos aqui não existem mais. O texto fica como registro do que foi construído; o estado atual está na seção 29.
 
 **No código SaaS (não na main):** estão implementados Checkout, portal, webhook, reconciliação, faturas e assinaturas Stripe **Test/Sandbox** para usuário Premium e organizações Pro/Business. **Não** há cobrança Stripe Live habilitada. O backend recusa `sk_live_`; `BILLING_ENABLED` é desligado por padrão. A configuração aceita `STRIPE_SECRET_KEY=sk_test_...` ou uma chave restrita Test `rk_test_...`, `STRIPE_WEBHOOK_SECRET=whsec_...` e Price IDs do sandbox, sem versionar segredos.
 
@@ -174,7 +177,7 @@ Preço vem do Stripe Test e é validado no servidor: modo teste, moeda BRL, Pric
 
 ## 9. Schema e Alembic — linha completa até 0024
 
-**Head `20261012_0024` na branch SaaS.** Alembic é fonte de verdade e `BackEnd/Python/sql/schema.sql` referência de instalação nova; não aplicar SQL manualmente em banco versionado.
+**Head `20261012_0024`.** Alembic é fonte de verdade e `BackEnd/Python/sql/schema.sql` referência de instalação nova; não aplicar SQL manualmente em banco versionado.
 
 | Migration | O que evoluiu |
 |---|---|
@@ -278,7 +281,7 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 
 **Comandos:** `cd BackEnd/Python && pytest -q tests`; configurar `DB_TEST_URL` (e `DATABASE_URL` igual) para um PostgreSQL ou MySQL descartável e executar `alembic upgrade head && alembic check && pytest -q tests_banco_real`; na raiz `python scripts/validate_frontend.py`, `python scripts/validate_schema.py`, `./scripts/test_all.sh` (Windows: `.\scripts\test_all.ps1`), `pytest -q e2e` após instalar Playwright Chromium.
 
-**Regressões SaaS:** `test_tenants_saas.py`, `test_entitlements_saas.py`, `test_equipe_organizacao_saas.py`, `test_operacao_b2b_saas.py`, `test_comercial_b2b_fase4a.py`, `test_billing_saas.py`, `test_billing_usuario_stripe.py`, `test_billing_fase2.py`, `test_entitlements_usuario_fase1.py`: isolamento, quotas/concorrência, webhooks, autenticação, CSRF, replay, assinatura, callbacks e compatibilidade. **Histórico, não resultado atual:** 67 testes v0.2, 83 v3, 90 v6.3, 92 v6.3.1, 96 v6.4.
+**Regressões SaaS:** `test_tenants_saas.py`, `test_limites_organizacao.py`, `test_equipe_organizacao_saas.py`, `test_operacao_b2b_saas.py`, `test_comercial_b2b_fase4a.py`, `test_recursos_gratuitos.py`: isolamento, limites/concorrência, autenticação, CSRF e funções liberadas (os testes de billing e entitlements saíram em 26/12/2026). **Histórico, não resultado atual:** 67 testes v0.2, 83 v3, 90 v6.3, 92 v6.3.1, 96 v6.4.
 
 ## 12. Mapa de maturidade nesta branch
 
@@ -289,13 +292,13 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 | Organizações/multi-tenant, equipes, permissões, quotas e convites 2A–2C | Implementado |
 | Filiais, CSV de ofertas, onboarding e relatórios 2D | Implementado; métricas não equivalem a vendas |
 | Importação CSV de SKUs e campanhas moderadas 4A | Implementado |
-| Stripe Test B2B/B2C, Premium, modelos, PDF/CSV e valores mensais guardados | Implementado para sandbox; não live |
-| Pagamento Premium realizado no Sandbox externo | Relatado pelo mantenedor; não verificado no CI/documentação do snapshot |
+| Análise de custos, comparação avançada, modelos, PDF/CSV e ferramentas profissionais | Implementados e gratuitos para qualquer conta (seção 29) |
+| Stripe Test, Premium e planos Pro/Business | Removidos em 26/12/2026; tabelas históricas preservadas |
 | MFA admin, observabilidade e outbox | Implementados; exigem configuração/monitoramento no ambiente produtivo |
 | Restore em ambiente isolado | Comprovado na revisão 6.10; backup remoto/staging produtivo pendentes |
 | Leads/CRM, SEO/referral, analytics e dashboard operacional do fundador | Implementados; métricas financeiras reais dependem de dados comerciais |
 | Assistência local e contrato de IA | Implementados e testados; LLM externo não ativado |
-| Stripe live, impostos/NFS-e, clientes pagantes e operação comercial | Não homologado |
+| Pagamentos, impostos/NFS-e e clientes pagantes | Fora do escopo: o projeto é gratuito |
 
 **Critério:** classificar separadamente código implementado, teste automatizado, Sandbox manual, produção e operação comercial. O sistema pode estar bem estruturado sem estar pronto para lançar.
 
@@ -305,13 +308,13 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 
 **Prioridade P0:** regras de negócio e isolamento B2B, gates CI/CodeQL, proteção da branch no GitHub, MFA administrativo, monitoramento/alertas de falhas de integração, backup/restore externo, staging e documentação legal. **Próximos incrementos B2B:** testar onboarding de mercado, filial, SKU/genérico, preços/CSV, campanhas, permissões e métricas; leads/CRM, SEO, referral, analytics e assistência local foram acrescentados na revisão 6.10. Os próximos incrementos dependem de staging e validação comercial real.
 
-**Dependências humanas:** chaves/Prices/webhooks sandbox para cada fluxo, preço anual aprovado, domínio/TLS/SMTP, backup real, política jurídica/fiscal, piloto regional e validação de pagamento live. Não inventar vendas por métricas de visualização.
+**Dependências humanas:** domínio/TLS/SMTP, backup real, revisão jurídica dos documentos e piloto regional. Não inventar vendas por métricas de visualização.
 
-**Política do mantenedor:** evoluir e documentar **Saas-ChurrasPlan**, sem criar novas notas `.md` de fase em `docs/` e sem push/merge na `main` sem pedido expresso. Após cada incremento: revisar código, rodar testes e CI da nova revisão, atualizar a memória central.
+**Política do mantenedor:** desenvolver em branch própria com pull request para a `main`, sem criar novas notas `.md` de fase em `docs/` e sem merge na `main` sem pedido expresso. Após cada incremento: revisar código, rodar testes e CI da nova revisão, atualizar a memória central.
 
 ## 14. Decisões arquiteturais que não devem regredir
 
-- Backend: regras de cálculo, autorização, preço elegível e estados de assinatura; frontend não duplica essa lógica.
+- Backend: regras de cálculo, autorização, preço elegível e limites; frontend não duplica essa lógica.
 - Sistema identifica produtos por IDs/slugs estáveis; nome é apresentação, não chave primária de domínio.
 - Separar genericidade do catálogo de comercialização por SKU; definir semântica explícita de unidades.
 - Persistir snapshots de orçamento/preço para reprodutibilidade; não recalcular retrospectivamente o pago real.
@@ -330,6 +333,9 @@ Pendência registrada: `ruff check --select F` acusa 226 avisos antigos (127 `F8
 `organizacoes` e `organizacao_membros` com papéis `proprietario`, `gestor`, `editor`, `leitor`. Backfill atribui lojas e SKUs somente quando proprietário inequívoco; mantém `usuario_responsavel_id` e preços legados. `POST /api/parceiro/ativar` cria tenant inicial idempotentemente. `GET /api/parceiro/organizacoes` lista memberships ativas. `X-Organizacao-ID` obrigatório se múltiplas organizações (409 sem seleção, 404 para alheia); ID informado no navegador nunca substitui checagem de membership.
 
 ### Entitlements B2B e membros (2B/2C, 0010/0011)
+
+> Desde 26/12/2026 não há tiers nem concessões: toda organização tem os números da linha Business (seção 29.2). Locks, contagem de inativos e regras de convite continuam valendo.
+
 | Tier | Lojas | SKUs comerciais | Ofertas (histórico incluído) | Equipe/convites válidos |
 |---|---:|---:|---:|---:|
 | Free | 3 | 100 | 2.000 | 3 |
@@ -789,7 +795,6 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 
 **Pendências:** o diálogo de valor pago de `resultado.js` usa o mesmo padrão de botão "Cancelar" sem `formnovalidate`; com um valor inválido digitado (por exemplo negativo), o cancelamento também fica bloqueado. Não foi alterado nesta entrega.
 
-
 ## 23. Correções da auditoria de segurança da API (01/12/2026)
 
 **Origem:** auditoria da `main` em `47803bb` pedida pelo proprietário. Teste em produção apenas passivo (headers, CORS, respostas sem login). Duas falhas altas e várias médias/baixas; todas corrigidas no mesmo PR, sem migration nova.
@@ -808,3 +813,346 @@ As regras 1 a 8 da seção 20.4 continuam valendo, com estas trocas e acréscimo
 **Compatibilidade:** sem migration. Planejamentos sem login criados antes desta versão continuam abrindo no navegador que os criou, porque a chave já estava no `localStorage`. Um link com o id de um planejamento sem login, aberto em outro navegador, passa a dar 404. Variáveis novas têm padrões seguros e aparecem em `.env.production.example` e `.env.docker.example`; os docker-compose não as repassam.
 
 **Limite conhecido:** os limites por IP continuam forjáveis por quem chama direto o host do Render. A correção completa exige que a API só aceite tráfego da Vercel (cabeçalho secreto adicionado por um proxy ou middleware) ou um IP confiável no `--forwarded-allow-ips`; ficou para decisão do proprietário.
+
+## 24. Frontend: experiência imersiva 3D e tema Hybrid (17/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #68, squash `43c2f55` em `main`; fases P1 a P4 do pedido "CHURRASPLAN IMMERSIVE 3D EXPERIENCE"), VALIDADO localmente conforme 24.7. Os modelos desenhados em código (24.1) e as fontes Newsreader e Inter foram trocados depois: veja a seção 25. A mudança é de apresentação: API, rotas, schema, cálculos, autenticação, 2FA, Stripe Test, PWA e telemetria mantêm os mesmos contratos. O relatório da fase P0 (auditoria e preservação) está no documento "Design 3D ChurrasPlan: relatório P0", fora do repositório.
+
+### 24.1 Decisões
+
+- **Three.js r187 (0.187.0, MIT) hospedado no próprio site**, num recorte com só os 33 nomes usados (`vendor/three-0.187.0/three.min.js`, 627 KB, cerca de 157 KB com gzip). Nada vem de CDN em tempo de execução, e a CSP continua `script-src 'self' https://cdn.jsdelivr.net` (o jsDelivr segue só para o MapLibre).
+- **Sem GSAP, Lenis e Lottie.** GSAP foi avaliado (o pedido o citava) e não entrou: revelação ao rolar, mola, contadores e o mapa de rolagem do 3D cabem em IntersectionObserver, Web Animations e CSS, sem 46 KB a mais e sem a licença própria do GSAP. Lenis troca a rolagem nativa e prejudica leitores de tela e teclado. Lottie não tem uso aqui.
+- **Sem Draco, Meshopt e KTX2.** Esses decodificadores usam WASM, e a CSP não tem `'wasm-unsafe-eval'`; abrir a política por efeito visual foi descartado. Os modelos usam `KHR_mesh_quantization` (posições em int16, normais em int8), que o GLTFLoader lê sem decodificador.
+- **Modelos gerados no repositório**, não baixados nem desenhados à mão: `scripts/3d/gerar-modelos.mjs` monta churrasqueira, espetos (picanha, linguiça, pão de alho, queijo coalho, coração), carvão, pratos, bebidas, gelo, saco de carvão, carrinho, fachada de loja e pinos com geometria do Three.js e grava dois kits: `assets/3d/v1/churrasco.glb` (144 KB, 5.888 vértices, carregado com a página) e `mercado.glb` (108 KB, 4.561 vértices, carregado quando a pessoa rola até o segundo capítulo). Sem texturas: as cores vêm dos materiais e do tema.
+- **Tema escolhido pela pessoa:** automático (segue o aparelho), claro ou escuro, mais "Efeitos 3D e animações" ligados ou não, no botão Aparência de todos os cabeçalhos. A escolha fica em `localStorage` (`churrasplan.tema`, `churrasplan.efeitos`). Movimento reduzido no sistema sempre desliga os efeitos.
+- **Canvas único e fixo atrás da página** (`.palco-3d`, `z-index: -1`, `pointer-events: none`). As seções reservam "janelas" (`.palco-janela[data-palco-foco]`) por onde a cena aparece; a câmera desloca a lente (`setViewOffset`) para centralizar o objeto do capítulo na janela visível. O texto, os formulários e os links continuam no DOM, acima do canvas.
+
+### 24.2 Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `js/core/tema.js` | novo, no `<head>` de todas as páginas, sem `defer`: grava `data-tema`, `data-tema-preferencia`, `data-efeitos` e `data-palco` em `<html>` antes da primeira pintura (a CSP não permite script inline). Desenha o botão Aparência (popover nativo, com alternativa para navegador sem popover), troca o tema com revelação circular por View Transition, sincroniza logotipo e `theme-color` com a escolha e avisa as cenas pelo evento `churrasplan:aparencia`. Expõe `window.ChurrasPlanTema` e `window.ChurrasPlanCapacidade` |
+| `js/core/movimento.js` | novo, com `defer` em todas as páginas menos `offline.html`: movimento por perfil (intenso nas páginas públicas, contextual no planejador e no resultado, discreto na conta, nos painéis, no login e no pagamento), contadores `[data-contar]` e a entrada do palco 3D (`main[data-palco-cena]`) |
+| `js/3d/three.js` | lista única dos nomes do Three.js usados no site; os módulos 3D importam só daqui |
+| `js/3d/motor.js` | `Palco`: renderizador (alfa, NeutralToneMapping, sombras PCF), ambiente RoomEnvironment pré-filtrado, laço só com a cena visível, compilação de shaders antes de mostrar, qualidade adaptativa por tempo de quadro, perda de contexto, limite de 2 contextos por página e descarte |
+| `js/3d/carregador.js`, `descarte.js`, `qualidade.js`, `luzes.js`, `particulas.js`, `camera.js`, `interacao.js` | carga dos kits GLB com cache por arquivo; descarte de geometrias, materiais e texturas; níveis "alto" e "medio"; luzes que seguem as cores do tema (lidas dos tokens CSS); brasas e fumaça em shader de pontos; enquadramento por capítulo; paralaxe do mouse, arrasto para girar a churrasqueira e balanço leve no toque |
+| `js/3d/cenas/home.js` | a história da página inicial em cinco capítulos (24.4) |
+| `vendor/three-0.187.0/` | recorte do Three.js e `LICENSE` (MIT). Ver `vendor/README.md` |
+| `assets/3d/v1/*.glb` | os dois kits de modelos |
+| `css/ds.css` | tokens Hybrid, tema escuro por atributo e por media query, efeitos reduzidos, botão Aparência, revelação, texto cinético, luz e inclinação de cartões, botões magnéticos, canvas do palco e View Transitions entre páginas |
+| `css/pages/home.css` | janelas do palco por capítulo; no desktop, a primeira dobra em duas colunas (folha à esquerda, churrasqueira à direita) e a folha por consulta de contêiner |
+| `index.html` | `data-palco` na tag de `tema.js`, `data-palco-cena="home"` no `<main>`, título em palavras para o texto cinético, janelas do palco e nova ordem das seções: churrasco, cardápio, como funciona, lista de compras, para negócios |
+| `js/home-unificado.js` | depois de cada mudança na folha, publica os números já calculados (`window.ChurrasPlanContaHome` e o evento `churrasplan:conta`) para a cena 3D. Nenhuma regra mudou |
+| `sw.js` | v9.0.0; pré-carrega `tema.js` e `movimento.js`; pastas versionadas (`/vendor/<nome>-<versão>/`, `/assets/3d/v<n>/`) servidas do cache primeiro; o resto do código continua indo à rede a cada visita |
+| `vercel.json`, `nginx.conf` | `/vendor/` e `/assets/3d/` com `Cache-Control: public, max-age=31536000, immutable`; GLB com `Content-Type: model/gltf-binary`. CSP inalterada |
+| `manifest.webmanifest` | `background_color` e `theme_color` nos tons do Padrão 3d |
+| `scripts/3d/` | ferramentas de build, fora do deploy: `construir-vendor.mjs` (esbuild 0.28.2) e `gerar-modelos.mjs`; `npm run verificar` refaz os dois e compara byte a byte com o que está no repositório |
+| `scripts/test_tema.mjs`, `scripts/test_palco_3d.mjs` | testes novos (24.7), no job "Frontend static checks" do CI e em `scripts/test_all.*` |
+| `scripts/build_seo.py`, `guias/*.html` | o modelo dos guias passa a carregar `tema.js` e `movimento.js`; guias regerados |
+
+### 24.3 Quem recebe 3D
+
+`tema.js` decide antes da primeira pintura se a página reserva as janelas do palco (`<html data-palco="sim">`). Recebe 3D o aparelho com efeitos ligados, sem movimento reduzido, sem economia de dados nem rede 2g, com pelo menos 2 GB de memória e 2 núcleos (quando o navegador informa) e com WebGL 2 acelerado. Na página com palco, na primeira visita, um contexto WebGL 2 de teste é aberto com `failIfMajorPerformanceCaveat` (recusa renderização por software) e fechado; o resultado fica em `churrasplan.webgl` (`"1:<quando>"` ou `"0:<quando>"`, a recusa é testada de novo depois de 30 dias). Assim a decisão sai antes da pintura e o espaço reservado não some depois.
+
+Nível "alto" (mouse, 4 GB e 4 núcleos ou mais): sombras reais, até 2× de densidade de pixels, 240 brasas e 16 sopros de fumaça. Nível "medio" (toque ou aparelho menor): mancha de sombra desenhada, até 1,5×, 110 brasas e 8 sopros. Se os quadros passam de 25 ms em duas janelas seguidas, a cena reduz a densidade de pixels, depois tira as sombras, depois corta as partículas pela metade (nas nuvens já montadas, só as primeiras são desenhadas, por `setDrawRange`).
+
+Sem 3D (efeitos desligados, movimento reduzido, WebGL recusado, contexto perdido ou falha de carga) a página fica com o layout anterior: as janelas não ocupam espaço, o fundo volta a ser opaco e todo o conteúdo aparece sem animação. Se o renderizador falhar depois de uma sonda bem-sucedida, a cena é descartada, as janelas somem e a recusa fica guardada para a próxima visita.
+
+Teste local: `?efeitos3d=forcar` em `localhost` ou `127.0.0.1` aceita WebGL por software (SwiftShader) e ignora memória e núcleos, sem gravar nada. Fora desses endereços o parâmetro não tem efeito.
+
+### 24.4 A história da página inicial
+
+A cena acompanha a rolagem por um valor contínuo entre os cinco capítulos, calculado pela posição de cada janela na tela, com patamar suavizado no meio de cada capítulo:
+
+1. **Churrasco** (primeira dobra): churrasqueira com carvão aceso, brasas subindo, fumaça e espetos. O número de espetos acompanha a carne da folha (um a cada 0,75 kg, de 2 a 8) e o calor das brasas acompanha o carvão calculado. A churrasqueira gira com arrasto (mouse ou dedo, eixo horizontal; a rolagem vertical continua livre).
+2. **Ingredientes** (cardápio): os espetos saem da grelha e se alinham em leque, ao lado de saco de carvão, refrigerante, água, long neck, lata e gelo.
+3. **Planejamento** (como funciona): pratos em roda, um por pessoa até 40, e quatro blocos de volume (carne, bebidas, carvão e gelo) proporcionais aos totais da folha.
+4. **Lista de compras**: carrinho com os itens.
+5. **Estabelecimentos** (para negócios): fachada de loja com toldo, carrinho e pinos de mapa.
+
+Os números da cena vêm de `ChurrasPlanContaHome`, publicado por `home-unificado.js` com o resultado do cálculo que já existia; a cena não calcula quantidades. Toda quantidade continua escrita na folha. A cena é decorativa para leitores de tela (`aria-hidden`), desenha só quando alguma janela está na tela e para ao sair da página.
+
+### 24.5 Tema Hybrid e movimento
+
+- Tokens novos em `css/ds.css`, com par no tema escuro: `--brasa-brilho`, `--luz-quente` e `--luz-hover` (luz, nunca texto nem controle), `--volume-carvao`, `--volume-gelo` e `--volume-sombra` (antes fixos no volume isométrico e agora lidos também pela cena 3D), `--icone-select` e `--marca-feito` (ícones dos campos que mudam de traço com o tema); curva `--ease-mola`; durações `--t-revelar` (720 ms) e `--t-tema` (560 ms).
+- Tema escuro em dois blocos com os mesmos valores: `:root[data-tema="escuro"]` (escolha da pessoa) e `@media (prefers-color-scheme: dark) { :root:not([data-tema]) }` (sem JavaScript). `scripts/test_tema.mjs` compara os dois.
+- Movimento intenso (páginas públicas): blocos entram ao rolar (opacidade e 28 px, escalonados por 80 ms), só os que começam fora da tela, e o foco do teclado revela na hora; título da home com palavras subindo e saindo do desfoque (sem esconder o texto, para não atrasar o LCP); cartões da home com luz quente que segue o mouse e inclinação até 4°; botões primários grandes atraídos até 6 px; o total "R$ 412,80" conta ao aparecer e termina no texto original. Contextual (planejador e resultado): só revelação curta de 12 px. Discreto (conta, painéis, login, pagamento): nada além das transições de interface.
+- Entre páginas, View Transition de documento com o cabeçalho fixo; troca de tema com revelação circular a partir do botão. Tudo some com efeitos reduzidos.
+- Efeitos reduzidos (escolha em Aparência ou movimento reduzido do sistema) também valem para o que é animado por script: os volumes isométricos (`js/volume.js`) são desenhados direto no valor final e o índice de seções (`js/ui.js`) rola sem suavização. `scripts/test_tema.mjs` recusa script que consulte `prefers-reduced-motion` sem olhar `data-efeitos`.
+
+### 24.6 Desempenho
+
+Laboratório local, Chromium do Playwright, 390 × 844, CPU 4× mais lenta, rede de 1,6 Mbit/s, sem cache (mesmo roteiro da linha de base da fase P0):
+
+| Página | Antes (P0) | Depois |
+|---|---|---|
+| `index.html` | 207 KB, LCP 644 ms, CLS 0, TBT 237 ms | LCP 484 ms, CLS 0; com efeitos reduzidos, TBT 83 ms |
+| `planejamento.html` | LCP abaixo de 0,7 s | LCP 472 ms, CLS 0,0002, TBT 41 ms |
+| `login.html` | LCP abaixo de 0,7 s | LCP 408 ms, CLS 0, TBT 0 ms |
+
+O 3D começa depois do evento `load`, quando o navegador fica ocioso, e não entra no LCP. Custo medido nessa CPU: cerca de 110 a 270 ms para avaliar o Three.js e três tarefas de 159, 52 e 97 ms para montar a cena, cedendo a vez ao navegador entre as etapas. O primeiro quadro no SwiftShader (WebGL por software do ambiente de teste) levou 1,1 s; esse número não representa um aparelho com GPU, que compila os shaders em paralelo (`KHR_parallel_shader_compile`) antes do primeiro quadro. Os quadros seguintes ficaram abaixo de 50 ms mesmo no SwiftShader. Peso extra na home com 3D: cerca de 157 KB (Three.js com gzip) mais 144 KB do primeiro kit; o segundo kit (108 KB) só baixa na rolagem. Pastas versionadas ficam em cache por um ano.
+
+### 24.7 Comprovação (17/12/2026, local)
+
+- Checks do job "Frontend static checks": sintaxe de todo `FrontEnd/js` e do `sw.js`, os nove testes `.mjs` existentes, `validate_frontend.py` (36 HTML) e os dois novos: `test_tema.mjs` (tokens do escuro iguais nos dois blocos; `tema.js` no `<head>` antes do CSS em 36 páginas; cenários de tema, efeitos, sonda, recusa guardada, teste local forçado e nível 3D) e `test_palco_3d.mjs` (recorte do Three.js igual à lista; imports só relativos e só de nomes do recorte; 21 modelos pedidos pela cena existem nos kits; GLB sem extensões que exigem WASM; SW, Vercel e Nginx com cache imutável; CSP sem WASM). Os testes foram conferidos quebrando de propósito um modelo, um nome do recorte e um token.
+- `npm run verificar` em `scripts/3d`: recorte e GLB refeitos e idênticos ao repositório.
+- Backend: `pytest tests`, 242 aprovados (sem mudança no backend). `validate_schema.py` OK.
+- E2E: `pytest e2e`, 14 aprovados, com PostgreSQL 16 local migrado pelo Alembic e o frontend servido com a CSP da Vercel.
+- Navegador (Chromium com SwiftShader): os cinco capítulos em 1440 × 900 claro e escuro, 390 × 844 claro e escuro e 320 × 700 claro, sem rolagem horizontal; a 1440 × 900 a folha inteira, com o botão, fica na primeira tela; sem 3D (movimento reduzido, efeitos desligados, sonda recusada, renderizador recusado, recusa guardada) o layout é o anterior e o CLS medido foi 0; botão Aparência por teclado (Enter abre, Espaço escolhe, Esc fecha e devolve o foco) nos três tipos de cabeçalho.
+- axe-core 4 (WCAG 2.1 A/AA e boas práticas) em `index.html`, `planejamento.html`, `login.html` e `planos.html`, claro e escuro, com o 3D ligado: nenhuma violação.
+
+### 24.8 Pendências e riscos
+
+- **Não visto em aparelho real com GPU**: desempenho, aquecimento e bateria em celular Android e iPhone, e o 3D no Safari e no Firefox. Recomendado antes do merge: abrir a prévia da Vercel num celular intermediário e num iPhone.
+- No celular, a janela da churrasqueira (200 a 260 px) fica entre a frase e a folha, e o botão "Planejar para N pessoas" sai da primeira tela de 390 × 844. Sem 3D, continua como antes.
+- O renderizador que falha depois de uma sonda bem-sucedida tira as janelas já com a página aberta (um salto de layout, uma vez por aparelho). Não foi reproduzido com GPU real.
+- Fases seguintes do pedido, em PRs próprias: P5 (planejador), P6 (resultado e lista de compras), P7 (estabelecimentos e parceiros), P8 (conta, assinatura e profissional) e P9 (otimização e homologação).
+
+## 25. Frontend: objetos reais no 3D, página inicial ligada à cena e fonte única (17/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #69, squash `4a47432`; ajuste dos pratos no PR #70, `4d834bd`). Validado localmente conforme 25.6 e conferido no ar (seção 26). Pedido do Arthur: trocar os desenhos do 3D por objetos reais (carne, carrinho, churrasqueira; só a loja do último capítulo pode continuar desenhada), fazer o conteúdo da página inicial interagir com o 3D e deixar uma só fonte no site. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+
+### 25.1 Modelos reais
+
+- **Origem:** escaneamentos e modelagens de objetos de verdade publicados no Sketchfab sob **CC BY 4.0**, baixados do espelho do conjunto Objaverse no Hugging Face (`allenai/objaverse`). O manifesto `scripts/3d/modelos-reais.json` guarda, por modelo, o `uid`, o arquivo, o SHA-256 da fonte, título, autor, link e os ajustes. A atribuição exigida pela licença está em `creditos-3d.html`, com link no rodapé da home ("Créditos dos modelos 3D").
+- **Doze modelos:** churrasqueira (Grill, TatariN_174; tambor escurecido por tinta `#5c5652`), carvão (Coal, EDUROCK), bife (Cote de boeuf, alban; ganha cor de selado na grelha), linguiça (Kielbasa Sausage, mingu3307), caixa térmica (Esky Cooler, rileylane), lata (Generic Beverage Can, CGoutset; rótulo trocado por pintura lisa, sem marca), bifes no papel (Eataly steak, alban), picanha (Picanha, ceroeurosproducciones), pão (Hotdog lowpoly 3D scan, Xeverian; virado para esconder o corte), prato (Salad plate, alban), saco de carvão (Brown Paper Bag Standing, jimmygunawan; recortado) e carrinho (Shopping Trolley, MehraN).
+- **Continuam desenhados:** a loja e os pinos do mapa (copiados do kit `v1`, como o Arthur permitiu), os cubos de gelo (`BoxGeometry`; o recorte do Three.js não tem `MeshPhysicalMaterial` para gelo realista) e as miniaturas da folha de contas (`js/volume.js`, SVG isométrico, não fazem parte do palco). A página de créditos diz isso.
+- **Preparo** (`scripts/3d/preparar-reais.mjs`, `npm run reais`): baixa para `scripts/3d/.fontes/` (fora do Git) conferindo o SHA-256; recorta o que não é o objeto; reduz a malha (meshoptimizer 1.3.0); recalcula normais; põe em metros, centrado e com a base em y = 0; regrava as texturas em WebP (sharp 0.35.6) só com os mapas que aparecem; quantiza (`KHR_mesh_quantization`); junta em kits (gltf-transform 4.5.1). A saída é determinística: `node preparar-reais.mjs --verificar` refaz os kits na memória e compara byte a byte com o repositório. Esse modo precisa das fontes baixadas e por isso não roda no CI; o CI segue com `npm run verificar` (recorte do Three.js e kit `v1`) e `test_palco_3d.mjs`.
+- **Texturas em arquivo separado:** o GLB aponta para `churrasco-N.webp` e `mercado-N.webp` ao lado dele. Embutidas, o GLTFLoader as abriria por endereço `blob:` com `fetch`, e a CSP (`connect-src`) não permite `blob:`; a CSP não foi alterada. Sem Draco, Meshopt e KTX2, pelo mesmo motivo da seção 24 (WASM).
+- **Kits `assets/3d/v2/`:** `churrasco.glb` (269 KB, 11.533 triângulos, 19 texturas com 218 KB), carregado com a página; `mercado.glb` (332 KB, 16.356 triângulos, 7 texturas com 132 KB), carregado na rolagem. Total 952 KB, contra 252 KB dos kits `v1` sem textura. O 3D continua começando depois do `load`, só em aparelho que recebe 3D (24.3), e a pasta versionada fica em cache por um ano. A pasta `v1` continua no repositório porque é a entrada da loja e do pino e é conferida por `npm run verificar`; a home não a carrega mais.
+- `js/3d/carregador.js` exige a versão no caminho do kit (`v2/churrasco.glb`). `sw.js` v9.1.0; `vercel.json` e `nginx.conf` dão `Content-Type: model/gltf-binary` só aos `.glb` (as texturas saem como `image/webp`).
+
+### 25.2 Página inicial ligada à cena
+
+- 23 elementos de `index.html` levam `data-palco-alvo` (linhas da folha, cartões do cardápio, passos de "como funciona", itens da lista, cartões de público e links): `carne`, `linguica`, `pao`, `picanha`, `bebidas`, `gelo`, `carvao`, `fogo`, `pratos`, `carrinho`, `loja` ou `tudo`.
+- **Texto para cena:** ponteiro, toque ou foco de teclado visível num desses elementos destaca os objetos do mesmo nome no capítulo do elemento: sobem de leve, a câmera se aproxima um pouco e o material ganha brilho quente na cor do acento (emissão de 24%); com `fogo`, a brasa aviva. Recipientes (churrasqueira, caixa térmica, brasas) só brilham, não se movem. `tudo` dura no máximo 1,6 s. O foco por clique de mouse não dispara o destaque.
+- **Cena para texto:** apontar ou tocar um objeto marca com `palco-ligado` as linhas do texto que falam dele (fundo `--luz-hover`; no cartão de público, contorno interno de 1 px no acento). Quando objetos se sobrepõem, vence o de menor raio projetado na tela.
+- Objetos de um kit que chega com a pessoa já no capítulo crescem a partir de zero em vez de surgirem de repente.
+- A cena continua decorativa (`aria-hidden`), só lê os números da folha (`churrasplan:conta`) e não calcula nada. Todo conteúdo, rótulo e ação seguem no HTML; sem 3D, os atributos não têm efeito.
+
+### 25.3 Fonte única: Archivo
+
+- Escolhida pelo Arthur em 17/12/2026, entre Archivo, Inter e Bricolage Grotesque.
+- **Archivo variável** (SIL OFL 1.1, `fonts/Archivo-LICENSE.txt`), subconjunto latino do pacote `@fontsource-variable/archivo` 5.3.1, com os eixos limitados por `fontTools.varLib.instancer` a peso 400–800 e largura 100–125%: `fonts/archivo-var.woff2`, 59.040 bytes (as duas fontes anteriores somavam cerca de 129 KB). Substitui Newsreader e Inter, removidas junto com as licenças.
+- Tokens em `ds.css`: `--font-sans` é Archivo; `--font-display` e `--font-mono` apontam para ela; `--largura-titulo: 112.5%`. Títulos h1 a h3 em 700 com essa largura; h4 em 600 na largura normal; números tabulares onde há quantidade, preço ou código. `--tipo-display` passa a 2.625rem no celular e 4rem a partir de 768 px; o título do herói fica em `min(display, 10vw)` e 15ch para seguir em duas linhas de 320 a 1440 px, e no desktop com o palco usa `clamp(2.625rem, 4.5vw, 4rem)`. O título das páginas de login e cadastro usa `clamp(2.25rem, 1.2rem + 2.8vw, 3.25rem)` e 17ch.
+- **Faces de reserva** (`Archivo Fallback`, métricas medidas contra Liberation Sans sobre o texto real do site): Arial para peso até 549 e largura até 105% (`size-adjust` 97,2%), Arial Bold para peso 550 a 900 na mesma largura (93,8%) e Arial Bold para largura acima de 105% (112,4%). A fonte não é pré-carregada; a troca não muda a quebra das linhas (25.6).
+- `.github/workflows/ci.yml` passa a pedir `/fonts/archivo-var.woff2` na checagem de cabeçalhos do Nginx. `DESIGN.md`, `.impeccable/design.json` e o resumo da home em `.impeccable/surfaces/` foram atualizados.
+- Os caracteres "≈" e "→" não existem na Archivo; aparecem só em textos montados por script (`carnes.js`, `bebidas.js`, `onde-comprar.js`, `resultado.js`) e saem na fonte do sistema.
+
+### 25.4 Arquivos
+
+| Arquivo | Mudança |
+|---|---|
+| `scripts/3d/modelos-reais.json`, `preparar-reais.mjs`, `package.json` | manifesto, preparo dos kits reais e `npm run reais`; dependências de build novas (gltf-transform, meshoptimizer, sharp), fora do deploy |
+| `FrontEnd/assets/3d/v2/` | kits e texturas gerados |
+| `FrontEnd/js/3d/cenas/home.js`, `carregador.js` | cena com os modelos reais, ligação texto e cena nos dois sentidos, brilho de destaque e entrada dos objetos que chegam tarde |
+| `FrontEnd/index.html`, `css/pages/home.css` | alvos `data-palco-alvo`, estilo `palco-ligado`, link para os créditos e tamanhos do título |
+| `FrontEnd/creditos-3d.html` | nova: atribuição CC BY 4.0 de cada modelo e o que foi alterado |
+| `FrontEnd/css/ds.css`, `css/pages/account.css`, `css/pages/workspace.css`, `fonts/` | Archivo como família única |
+| `FrontEnd/sw.js`, `vercel.json`, `nginx.conf` | v9.1.0, pré-carga da Archivo, tipos de `.glb` e `.webp` em `/assets/3d/` |
+| `scripts/test_palco_3d.mjs` | confere kits `v2` contra o manifesto, extensões sem WASM, texturas externas existentes e sem sobra, orçamento (560 KB por GLB, 300 KB de texturas por kit, 1.400 KB no total), créditos de cada modelo e link na home, cache e tipos |
+| `.github/workflows/ci.yml`, `README.md`, `DESIGN.md`, `FrontEnd/vendor/README.md`, `.gitignore` | referências à fonte e aos kits; `.fontes/` fora do Git |
+
+### 25.5 Revisão de design
+
+Os revisores de acabamento e de movimento do plugin impeccable apontaram: destaque fraco demais, churrasqueira se mexendo junto com as carnes, foco por clique disparando o destaque, objetos atravessando o cesto do carrinho, pão mostrando o corte de cachorro-quente e o título quebrando em três linhas a 360 px. Tudo isso foi corrigido. Ficaram como estão, por decisão: as miniaturas desenhadas da folha (são o diagrama do volume, não objetos), os pratos do escaneamento "Salad plate" (folhas verdes no prato), o gelo desenhado e o logotipo (imagem com outra letra, que só muda com um logotipo novo).
+
+### 25.6 Comprovação (17/12/2026, local)
+
+- `node scripts/test_palco_3d.mjs`: "20 modelos em 2 kits (952 KB com texturas), créditos, cache e CSP: OK". Conferido quebrando de propósito o nome de um modelo e o autor de um crédito. `test_tema.mjs` (37 páginas), os demais `scripts/test_*.mjs` e `validate_frontend.py` (37 HTML): OK. `npm run verificar` e `node preparar-reais.mjs --verificar`: kits idênticos.
+- E2E: `pytest e2e`, 14 aprovados (PostgreSQL 16 local com Alembic, frontend com a CSP da Vercel).
+- axe-core 4 (WCAG 2.1 A/AA e boas práticas), claro e escuro, com o 3D ligado: `index.html`, `creditos-3d.html`, `login.html` e `planejamento.html`, nenhuma violação.
+- Troca de fonte com a Archivo atrasada 1,2 s (CLS só da troca): `index` 0,0004 (390 px) e 0,0034 (1440 px); `login` 0 e 0,0255; `planejamento` 0,0001 e 0,0173; `planos` 0,0002 e 0,0524 (metade dos deslocamentos é anterior à fonte); `parceiros` e `guias` abaixo de 0,002.
+- Laboratório 390 × 844, CPU 4× mais lenta: `index.html` 164 KB transferidos (58 KB de fonte) contra 230 KB (129 KB de fonte) antes, LCP 668 ms, CLS 0,0004; `planejamento.html` 145 KB contra 217 KB, LCP 460 ms; `login.html` 134 KB contra 206 KB, LCP 432 ms.
+- Navegador (Chromium com SwiftShader): os cinco capítulos em 1440 × 900 e 390 × 844, claro e escuro; título do herói em duas linhas a 320, 360, 375, 390, 414, 768, 1024 e 1440 px; destaque nos dois sentidos conferido em capturas.
+
+### 25.7 Pendências e riscos
+
+- **Peso do 3D:** a home com 3D baixa cerca de 487 KB de modelos e texturas no primeiro kit (antes 144 KB) e mais 464 KB na rolagem. Não entra no LCP, mas pesa em rede móvel lenta; não foi medido em aparelho real.
+- **Quadro em renderização por software:** no SwiftShader com CPU 4× mais lenta, o quadro médio ficou em cerca de 52 ms (antes, abaixo de 50 ms), quase todo no desenho nativo. Não representa aparelho com GPU, que ainda não foi testado (mesma pendência de 24.8).
+- Erro de console já existente em produção: no redirecionamento de `minha-conta.html` para `login.html` sem sessão, o Chrome às vezes registra "Transition was aborted because of invalid state" (View Transition entre documentos). Sem efeito visível; uma tentativa de correção em `tema.js` não reduziu o erro e foi desfeita.
+
+## 26. Frontend: revisão no ar do design 3D e da fonte única (17/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 17/12/2026 (PR #71, squash `91a841e`, merge com o OK do Arthur); TESTADO localmente conforme 26.4 e conferido no ar depois do merge. Pedido do Arthur: colocar o resultado no ar e verificar fluidez, encaixe dos textos, posição e funcionamento de tudo, usando plugins e skills. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA ou telemetria.
+
+### 26.1 Revisão no ar
+
+- As 37 páginas de `churrasplan.vercel.app` em 320 × 700 (claro), 390 × 844 (escuro), 1024 × 768 (claro) e 1440 × 900 (escuro), com consentimento de análise recusado para não enviar telemetria: nenhuma rolagem lateral, nenhuma imagem quebrada, 5.825 elementos de texto todos em Archivo, redirecionamentos sem sessão como esperado.
+- O alerta de contraste do axe em `.benefit p` (index, 320 e 1024 px) era a medição no meio da animação de revelação: depois de a revelação terminar, axe (WCAG 2.0, 2.1 e 2.2 A/AA) não acha violação no index em 320 e 1024 px, claro e escuro.
+- Alvos de toque: nenhum alvo abaixo de 24 × 24 px sem o espaçamento exigido pelo WCAG 2.2 (2.5.8) em index, login, cadastro, planejamento, planos e onde-comprar (390 px).
+
+### 26.2 Textos que não cabiam
+
+- **Cabeçalho das páginas de conta** (`login`, `cadastro`, `preferencias`, `verificar-email`, `recuperar-senha`, `redefinir-senha`): "Voltar ao site" e "Voltar ao login" quebravam em duas linhas de 360 a 414 px e em três a 320 px, saindo da tela. Até 480 px a marca usa o tamanho do cabeçalho do app e o logotipo encolhe com a tela (`clamp(96px, 30vw - 12px, 118px)`); o link fica em uma linha. Abaixo de 360 px a marca fica só no ícone (o link continua com o nome acessível "ChurrasPlan, página inicial"). `css/pages/account.css`.
+- **Cabeçalho do app** (planejador e conta): a 320 px quebrava em duas linhas (86 px). Mesma regra do logotipo; o nome na conta corta com reticências a partir de 8 caracteres até 480 px. `css/ds.css`.
+- **Marca em todo o site:** com `picture { display: contents }`, o `<source>` do logotipo escuro virava um item flexível vazio e somava outro intervalo, deixando ícone e logotipo a 20 px em vez dos 10 px do token. `.brand-lockup source { display: none }`; a troca do logotipo claro e escuro continua funcionando.
+- **Etapas do planejador:** a 320 px o nome da etapa atual saía "Planejame…". A etapa atual ganha mais espaço no celular (`flex-grow` 3.4).
+- **Barra de ações do planejador:** "Voltar ao início" fica em uma linha; quando falta espaço (320 px), quem quebra é o botão principal, em duas linhas equilibradas.
+- **Resultado:** a 320 px "R$ 25,22" quebrava no meio do valor. O número do resumo encolhe com a tela abaixo de 395 px; até "R$ 125,50" cabe em uma linha de 320 a 1280 px.
+
+### 26.3 Fluidez da home
+
+- Medido no Chromium com SwiftShader (sem GPU; serve para achar causa, não para medir quadros de aparelho): a cada vez que a churrasqueira saía ou voltava, `luzes.brasa.visible` mudava o número de luzes da cena e o three.js recompilava o shader de todo material na tela. Foram 29 compilações durante uma rolagem completa, com travadas de 200 a 590 ms. A luz da brasa agora fica sempre na cena e apaga pela intensidade, que já ia a 0 sem fogo (`js/3d/cenas/home.js`). Depois: 14 compilações e a maior travada, 586 ms, sumiu.
+- As compilações que restam vêm de duas fontes: o material de profundidade da sombra, compilado no primeiro quadro com sombra (2 vezes), e a redução de qualidade do motor, que desliga as sombras quando o quadro passa de 25 ms (sempre no SwiftShader). Ao desligar as sombras, o motor agora já pede a compilação de todos os materiais pela `compileAsync` quando o navegador tem `KHR_parallel_shader_compile`, em vez de compilar um por um quando cada capítulo aparece (`js/3d/motor.js`). O SwiftShader não tem essa extensão; o caminho foi exercitado simulando a extensão: as compilações passaram a sair juntas no momento da redução, sem erro.
+- Na rolagem: 1,8 ms de JavaScript, 0,03 ms de layout e 0,07 ms de estilo por quadro (antes do PR #69: 1,7 ms; 0,03; 0,10). CLS na carga e na rolagem da home: 0,003 (antes do PR #69: 0,074).
+- Efeitos do ponteiro (luz e inclinação dos cartões) custam cerca de 1 ms de estilo por movimento; tornar as variáveis não herdadas (`@property`) não mudou a medida, então ficaram como estão.
+
+### 26.4 Comprovação (17/12/2026, local)
+
+- E2E: `pytest e2e`, 14 aprovados (PostgreSQL 16 local com Alembic, ambiente do job de E2E do CI).
+- `node --check` em `FrontEnd/js` e `sw.js`, os 11 `scripts/test_*.mjs` do CI, `validate_frontend.py` (37 HTML) e `npm run verificar` em `scripts/3d`: OK.
+- Fluxo completo com conta de teste local: cadastro, planejamento, carnes, bebidas, extras e resultado salvos na conta; `minha-conta`, `onde-comprar` e `resultado` em 390 e 320 px sem rolagem lateral nem texto cortado.
+- Cabeçalhos em uma linha (64 px) de 320 a 414 px em `login` e `planejamento`; nome da etapa inteiro de 320 a 414 px.
+- Detector do impeccable em index, login, planejamento, carnes e planos (1280 e 390 px): só "paleta creme" (a paleta Brasa definida no `DESIGN.md`) e "uma coluna passa da dobra" no planejador (formulário com coluna lateral curta, padrão de formulário). Nenhuma mudança por esses dois.
+
+### 26.5 Pendências
+
+- Não testado em celular real nem em Safari ou Firefox; o custo de quadro com GPU real continua sem medida.
+- Abas da área logada (`app-nav`) rolam para o lado no celular e cortam o último nome na borda; é o sinal de que há mais abas. Mantido.
+- O erro "Transition was aborted because of invalid state" no redirecionamento sem sessão (25.7) continua; sem efeito visível.
+
+## 27. Frontend: 3D da home melhorado a partir do PC do Arthur (18/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 18/12/2026 (PR #72, squash `132ea28`, merge com o OK do Arthur); TESTADO localmente conforme 27.4 e conferido no ar depois do merge. Pedido do Arthur: "acesse o claude in chrome e faça todos os 3D do site melhorados". Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, PWA, CSP ou telemetria; as quantidades da cena continuam vindo da folha de contas.
+
+### 27.1 O que se viu no Chrome do Arthur
+
+- Placa de vídeo Intel UHD Graphics 600 (Direct3D 11), 2 núcleos, 8 GB, tela 1508 × 668 com densidade 0,9. Com 2 núcleos o aparelho fica no nível "médio" do palco (sem mapa de sombras).
+- O 3D funcionava, mas só apareceu uns 4 minutos depois de abrir a página: o palco esperava o evento `load`, e o `load` esperou o script de estatísticas da Vercel (`/_vercel/insights/script.js`), que levou 131 s para responder nessa visita. A aba aberta pela extensão ficava atrás das janelas do Arthur, e o Chrome limitava a animação a 1 quadro por segundo; por isso a fluidez real não foi medida.
+
+### 27.2 Mudanças
+
+- **Início do palco** (`js/core/movimento.js`): continua esperando o `load` para não disputar banda com o texto, mas no máximo 2,5 s; o que vier primeiro inicia a cena, uma vez só. Com o script de estatísticas preso por 30 s num teste local, o palco ficou pronto em 3,0 a 3,1 s (antes, 30,6 s).
+- **Tábua de ripas no capítulo do cardápio:** antes as carnes, o pão, as latas, o gelo e o carvão flutuavam sobre o nada. Agora pousam numa tábua de madeira de 94 × 68 cm (ripas coladas com tons diferentes, veio e poros), que recebe as sombras deles no nível alto. Os objetos foram rearrumados para caber todos na tábua e deixaram de subir e descer no ar; mantêm só um giro lento.
+- **Sombras de contato no nível médio:** sem mapa de sombras (celulares, PCs de 2 núcleos, ou depois de o motor reduzir a qualidade), cada objeto pousado na tábua ganha uma mancha suave no tampo, desenhada numa única chamada (`InstancedMesh`).
+- **Pratos de cerâmica:** o escaneamento de prato de salada (folhas verdes) deu lugar a um prato raso de louça branca, com fundo um tom abaixo e filete terracota na aba. Sem o filete, o prato sumia no fundo creme do tema claro. 1.216 triângulos por prato (o anterior tinha 1.163). No tema claro a luz de tarde estourava a louça e o prato virava um disco chapado; ali o material escurece o esmalte para 78% (`aplicarTema` em `home.js`), o que devolve a cova e a aba. No escuro o esmalte fica como modelado.
+- **Gelo:** o cubo de arestas vivas (`BoxGeometry`) virou um cubo com quinas gastas e levemente derretido, translúcido e azulado (opacidade 0,5, sem gravar profundidade), que deixa ver a madeira por trás.
+- **Créditos:** o "Salad plate" saiu de `creditos-3d.html`, porque não é mais usado; a página diz que a tábua, os pratos e o gelo foram modelados no Blender pelo ChurrasPlan.
+
+### 27.3 Como os modelos são feitos
+
+- `scripts/3d/blender/modelar.py` gera `tabua.glb`, `prato.glb` e `gelo.glb` com o Blender 5.3.1 sem janela (pacote `bpy` oficial do PyPI, Python 3.13). A madeira é calculada por texturas procedurais e assada pelo Cycles numa imagem de 1024 px; o prato é um perfil girado com UV radial; o gelo é um cubo com quinas chanfradas pelo `bmesh`. Duas execuções seguidas geram arquivos idênticos.
+- Os `.glb` gerados ficam versionados ao lado do script. A nova seção `blender` de `modelos-reais.json` guarda o SHA-256 de cada um, e `preparar-reais.mjs` os trata como os modelos baixados (escala, texturas WebP, quantização). `node preparar-reais.mjs --verificar` refaz os kits byte a byte.
+- Kits na pasta nova `FrontEnd/assets/3d/v3/`: `churrasco.glb` ganhou o gelo (272 KB de geometria e 218 KB de texturas); `mercado.glb` ganhou a tábua e o novo prato (335 KB e 136 KB). Total de 961 KB, abaixo do limite de 1.400 KB do teste.
+- **Por que `v3` e não regravar `v2`:** `/assets/3d/` sai com cache imutável de um ano (`vercel.json`) e o service worker serve as pastas `v<n>` do cache sem perguntar à rede. Um `churrasco.glb` novo no mesmo endereço não chegaria a quem já visitou o site, e o `home.js` novo pediria o gelo e a tábua a um kit antigo, sem eles: o 3D falharia para essas pessoas. `preparar-reais.mjs` agora se recusa a regravar um kit existente com outro conteúdo e diz para mudar a versão. A pasta `v2` continua publicada, sem uso pelo código atual, para páginas antigas ainda abertas; pode sair num PR futuro.
+
+### 27.4 Comprovação (18/12/2026, local)
+
+- Os 11 `scripts/test_*.mjs`, `node --check` e `npm run verificar` em `scripts/3d`: OK. `preparar-reais.mjs --verificar`: os dois kits batem byte a byte.
+- Fotos de cada capítulo em 1440 × 900 (claro e escuro), 390 × 844 (escuro) e 1440 × 900 com 2 núcleos simulados (nível médio, como o PC do Arthur): sem erro de console. A foto do celular achou um erro nas manchas de contato, que foi corrigido antes do commit.
+- Rolagem completa da home no SwiftShader, mesmo roteiro antes e depois: mesma mediana de quadro (33,4 ms, limite do software) e mesmo p95; JavaScript por quadro de 1,08 para 1,16 ms.
+
+### 27.5 Pendências
+
+- A fluidez com GPU real continua sem medida: no PC do Arthur, a aba precisa estar na frente.
+- Os diagramas de volume (`js/volume.js`, SVG da folha de contas e do resultado) não mudaram: são a assinatura de dados do design, não objetos da cena.
+
+## 28. Frontend: cartão das peças 3D, escala de 90%, marca d'água e GitHub no rodapé (18/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 18/12/2026 (PR #73, commit `e2817af`); TESTADO localmente conforme 28.6. Pedido do Arthur (18/12/2026, com três prints): cartões pequenos ao passar o mouse ou clicar nas peças de churrasco do 3D com o que está na folha de contas; o site com cara de zoom de 90% por padrão; uma marca d'água com carnes, o nome e o ícone do ChurrasPlan, facas e acessórios de churrasco no fundo do sistema todo; e botões para o GitHub dele e o repositório do projeto no fim da página. Nada muda em API, rotas, schema, cálculos, autenticação, Stripe, CSP ou telemetria.
+
+### 28.1 Cartão das peças 3D
+
+- `js/3d/cenas/home.js`: apontar (mouse) ou tocar carne, bebidas, carvão ou gelo na cena da primeira dobra abre um cartão `div.palco-cartao` com a miniatura do volume, o nome, o total e a regra da linha correspondente da folha (`.conta-linhas [data-palco-alvo]`). O texto é copiado da folha, nunca recalculado: o motor de cálculo continua sendo a única fonte, e o cartão se atualiza 240 ms depois de cada mudança da folha (`churrasplan:conta`).
+- Posição: o cartão segue a peça a cada quadro (esfera do objeto projetada pela câmera), fica centrado acima dela, vai para baixo quando encostaria no cabeçalho e nunca sai da janela. Estilos em `css/pages/home.css` (superfície elevada, contorno, sombra, seta de 10 px, entrada por opacidade e escala).
+- Acessibilidade: o cartão é `aria-hidden` e não recebe clique; a informação já está escrita na folha, que continua sendo o caminho para leitor de tela e teclado.
+- Correção encontrada no caminho: no celular, tocar numa peça não destacava nada. O navegador dispara `pointerleave` logo depois do `pointerup` no toque, e o palco apagava o ponteiro antes do quadro seguinte. Agora só o mouse limpa o ponteiro ao sair da janela; o toque some sozinho depois de 3,2 s.
+
+### 28.2 Escala de 90% no computador
+
+- `js/core/tema.js` testa, antes da primeira pintura, se o navegador segue o `zoom` padronizado do CSS (medidas de `getBoundingClientRect` já escaladas) e marca `<html data-escala="90">`; onde não segue, marca `100` e nada muda.
+- `css/ds.css`: a partir de 1024 px, com mouse (`hover: hover` e `pointer: fine`), os filhos diretos do body recebem `zoom: 0.9` e `--escala-site` vale 0,9. Ficam de fora o palco 3D (o canvas continua medindo a janela inteira) e o cartão das peças (posicionado em pixels da tela, aplica a escala no próprio texto). `scroll-padding-top` acompanha a escala.
+- Celular e tablet continuam a 100%. O zoom do navegador da pessoa continua valendo por cima: quem já usava 90% no Chrome passa a ver 81% e pode voltar o Chrome para 100%.
+
+### 28.3 Marca d'água
+
+- `scripts/marca-dagua/gerar.py` desenha `FrontEnd/assets/marca-dagua.svg` (ladrilho de 720 px, 23 KB): bife, picanha, linguiça, coxa, costela, espeto, faca, garfo trinchante, pegador, grelha, tábua, carvão, chama, o ícone do ChurrasPlan e o nome escrito em Archivo 700 convertido em contorno pelo fontTools (uma imagem SVG não usa as fontes da página). A saída é determinística, e nenhum traço encosta na borda do ladrilho.
+- `css/ds.css`: `body::before` fixo, `z-index: -2`, sem clique, com a cor do texto do tema a 5% e o SVG como máscara repetida (480 a 720 px conforme a largura). O fundo do `body` passou a ser transparente porque o `html` já pinta a mesma cor; a regra que fazia isso só na home com 3D saiu. Escondida na impressão e em cores forçadas. `sw.js` (v9.2.0) guarda o SVG para uso sem rede.
+- Contraste: sobre um traço, o texto secundário cai de 5,8:1 para 5,3:1 no claro e de 9,9:1 para 8,9:1 no escuro; o acento em texto fica em 4,8:1 e 5,2:1.
+
+### 28.4 GitHub no rodapé
+
+- Dois botões secundários pequenos abaixo da descrição do rodapé: "GitHub do Arthur" (https://github.com/ArthurHenrique-eng) e "Projeto no GitHub" (https://github.com/ArthurHenrique-eng/ChurrasPlan), com a marca do GitHub (Octicons, MIT) como máscara em `currentColor`. Abrem na mesma aba. No toque sobem para 44 px.
+- Estão nas 8 páginas com o rodapé completo (`index`, `planos`, `parceiros`, `privacidade`, `termos`, `cookies`, `creditos-3d`, `404`) e nos 9 guias, que vêm de `scripts/build_seo.py` (o gerador foi alterado e os guias, gerados de novo; a saída só muda no rodapé).
+
+### 28.5 Arquivos
+
+`FrontEnd/js/core/tema.js`, `FrontEnd/js/3d/cenas/home.js`, `FrontEnd/css/ds.css`, `FrontEnd/css/pages/home.css`, `FrontEnd/assets/marca-dagua.svg` (novo), `FrontEnd/sw.js`, os 8 HTML do rodapé completo, `FrontEnd/guias/*.html`, `scripts/build_seo.py`, `scripts/marca-dagua/gerar.py` (novo), `DESIGN.md` e esta seção.
+
+### 28.6 Comprovação (18/12/2026, local)
+
+- Os 11 `scripts/test_*.mjs`, `scripts/validate_frontend.py` (37 HTML), `node --check` nos scripts alterados, `npm run verificar` em `scripts/3d`, `ruff` (E9, F63, F7, F82) no gerador e `build_seo.py`: OK. Rodar `gerar.py` de novo gera o mesmo arquivo byte a byte.
+- E2E (Playwright, PostgreSQL 16 local com Alembic, janela de 1440 × 1000, portanto com a escala de 90%): 14 de 14.
+- axe-core (WCAG 2 A/AA, 2.1 AA e boas práticas) em `index`, `planos`, `creditos-3d`, `login`, `planejamento`, `guias/index` e `404`, claro e escuro: 0 violações.
+- Fotos de cada capítulo da home em 1366 × 641 (claro e escuro) e 390 × 844 (escuro), e de `planos`, `planejamento`, `login` e `privacidade`: sem erro de console, sem rolagem horizontal em 320, 390 e 1366 px. Cartões: varredura com mouse a 1366 achou os quatro (carvão, carne, bebidas, gelo) no lugar certo; toque a 390 também, e o cartão some depois de 3,2 s.
+- Chromium com SwiftShader; não foi medido em GPU real, Safari ou Firefox. Onde o `zoom` padronizado não existe (WebKit antigo), a escala fica em 100%.
+
+### 28.7 Pendências
+
+- Conferir a escala e a marca d'água no Chrome do Arthur com o zoom do navegador de volta em 100%.
+- Safari e Firefox: o `zoom` do CSS é recente nesses navegadores; o teste do `tema.js` só liga a escala onde ele funciona como no Chrome.
+
+## 29. Projeto gratuito e de código aberto (26/12/2026)
+
+**Estado:** EM PRODUÇÃO desde 27/12/2026 (PR #74, commit `9f1312e`); TESTADO localmente conforme 29.6 e no CI. Pedido do Arthur (26/12/2026): transformar o ChurrasPlan em um projeto open source definitivo, sem métodos de pagamento, com todas as funções liberadas de graça, inclusive nas próximas atualizações. A licença **MIT** foi escolha do Arthur no mesmo dia.
+
+### 29.1 Decisões
+
+- **Sem cobrança no código.** Saíram as rotas `/api/billing/*`, `/api/planos/*` e `PUT /api/admin/organizacoes/{id}/concessao`, os serviços e telas de assinatura, a dependência `stripe` e as variáveis `BILLING_*` e `STRIPE_*`. A cobrança só existiu em modo de teste, e o checkout já estava desligado em produção.
+- **Funções abertas para qualquer conta.** Planejamentos salvos sem limite, análise de custos, comparação avançada, PDF e CSV, modelos de evento, clientes e propostas profissionais e proposta em PDF. "Liberar tudo" vale para funções pagas: permissões de administrador, papéis da equipe, titularidade, CSRF, MFA e isolamento entre organizações continuam iguais.
+- **Banco intacto, sem migration.** As tabelas `planos_assinatura`, `assinaturas_usuario`, `assinaturas_organizacao`, `assinaturas_stripe_usuario`, `tentativas_checkout`, `tentativas_checkout_usuario`, `eventos_billing` e `concessoes_organizacao` e a coluna `usuarios.plano` ficam como histórico: nenhum código as usa para conceder ou negar recurso. A exportação LGPD continua entregando os registros antigos de assinatura do titular, e a exclusão da conta não depende mais do provedor. Remover as tabelas exige migration própria, backup e autorização.
+- **Licença.** `LICENSE` na raiz, MIT. Modelos 3D de terceiros continuam em CC BY 4.0 (`FrontEnd/creditos-3d.html`), a Archivo em SIL OFL e o Three.js em MIT.
+
+### 29.2 Limites técnicos
+
+Protegem o banco compartilhado e são iguais para todos; não são planos.
+
+| Recurso | Limite | Onde |
+|---|---:|---|
+| Lojas por organização | 200 | `services/limites_organizacao.py` |
+| SKUs comerciais por organização | 10.000 | idem |
+| Ofertas por organização (histórico incluído) | 100.000 | idem |
+| Campanhas por organização | 500 | idem |
+| Importações por mês e organização | 1.000 | idem |
+| Membros e convites pendentes por organização | 100 | `services/equipe_organizacao.py` |
+| Pedidos ao assistente por conta e dia | 50 | `routers/assistente.py` |
+
+São os números do antigo plano Business e do antigo Premium. O erro de cota passou de `LIMITE_PLANO_ATINGIDO` para `LIMITE_ORGANIZACAO_ATINGIDO`, sem o campo `plano`. `GET /api/parceiro/entitlements` manteve o endereço e devolve só `organizacao_id`, `equipe`, `limites` e `uso`.
+
+### 29.3 Site
+
+- `codigo-aberto.html` substitui `planos.html`: o que está liberado, a licença e como participar. O endereço antigo redireciona de forma permanente na Vercel (`vercel.json`) e no Nginx (`nginx.conf`). Menu e rodapé trocaram "Planos" por "Código aberto", inclusive nos guias gerados.
+- `minha-conta.html`: saíram o cartão do plano e a área de assinaturas; as ferramentas aparecem para toda conta que tenha um planejamento salvo.
+- `parceiro.html`: saiu a seção "Assinatura comercial"; o feedback do piloto não pergunta mais quanto a pessoa pagaria.
+- `operacao.html`: saíram os indicadores de receita. Registro de custos e simulação de cenários continuam.
+- `sw.js` v9.3.0 renova o cache dos arquivos estáticos.
+
+### 29.4 Repositório
+
+README, `docs/CONTRIBUTING.md`, `docs/SECURITY.md`, `docs/AGENTS.md`, `.github/copilot-instructions.md`, o modelo de pull request e `PRODUCT.md` foram ajustados para um projeto aberto a contribuições de fora, com branch a partir da `main`.
+
+### 29.5 Segredos no histórico
+
+A varredura por padrões nos 507 commits (26/12/2026) achou uma chave real da Geoapify em `.env.docker.example`, incluída no commit `c256771` e retirada no `7cc70f8` (24/09/2026). Ela não está na versão atual, mas o histórico é público: a chave deve ser trocada no painel da Geoapify e no Render. As demais ocorrências são exemplos ou valores de CI. A auditoria de 01/12/2026 não a tinha visto porque usou um clone parcial.
+
+### 29.6 Comprovação (26/12/2026, local)
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Unidade e integração (SQLite) | `pytest -q -n 4 tests` | 230 aprovados (antes da mudança, na `main`: 242; os testes de cobrança saíram) |
+| PostgreSQL 16 real e Alembic | `alembic upgrade head`, `alembic check` e `pytest tests_banco_real` | 11 aprovados, 1 ignorado (específico do MySQL); sem divergência de schema |
+| Navegador (Chromium e PostgreSQL) | `pytest -q e2e` | 15 aprovados |
+| Frontend estático | `validate_frontend.py`, 10 `scripts/test_*.mjs`, `node --check` | aprovados (37 páginas HTML) |
+| Schema e lint | `validate_schema.py`, `ruff` (E9, F63, F7, F82) | aprovados (53 tabelas) |
+
+`tests/test_recursos_gratuitos.py` prova que uma conta comum usa todas as ferramentas, que outra conta recebe 404, que sem login a resposta é 401 e que as rotas antigas de cobrança não existem mais. `tests/test_limites_organizacao.py` cobre os limites da seção 29.2.
+
+Não executado localmente: MySQL real, imagens Docker e o redirecionamento de `planos.html` no Nginx, que ficam com o CI (o job de Docker ganhou essa conferência). O redirecionamento na Vercel foi conferido em produção em 27/12/2026 (308 para `codigo-aberto.html`).
+
+### 29.7 Pendências
+
+- Trocar a chave da Geoapify (29.5) e apagar as variáveis `BILLING_*` e `STRIPE_*` do Render, que deixam de ter efeito.
+- Ativar no GitHub o relato privado de vulnerabilidades (Settings, Advanced Security), citado em `docs/SECURITY.md`.
+- Decidir se as tabelas históricas de cobrança serão removidas por migration.
+- Remover do CI a exceção do `pip-audit` para a CVE-2026-137940 assim que o Pillow publicar uma versão corrigida. A falha derruba o processo em divisões do `ImageMath` com imagens preparadas; nem o projeto nem o ReportLab usam esse módulo, e a API não recebe imagens. Exceção aprovada pelo Arthur em 26/12/2026.

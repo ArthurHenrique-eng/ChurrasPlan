@@ -233,7 +233,7 @@ def test_mobile_sem_overflow_horizontal_e_com_alvos_de_toque(
         # Apenas páginas públicas neste teste.
         paginas = [
             "index.html",
-            "planos.html",
+            "codigo-aberto.html",
             "planejamento.html",
             "privacidade.html",
             "convite.html",
@@ -308,44 +308,74 @@ def test_parceiro_seleciona_genericos_apos_ativacao(page: Page):
     assert any("Detergente" in texto for texto in page.locator("#prod-pai option").all_text_contents())
 
 
-def test_planos_publicos_visiveis_e_checkout_bloqueado_sem_sandbox(page: Page):
-    """Plano deve ser descoberto diretamente na home, sem pagamentos reais."""
+def test_pagina_de_codigo_aberto_substitui_planos(page: Page):
+    """A home leva à página aberta e nenhuma cobrança é oferecida."""
     page.goto(url("index.html"), wait_until="domcontentloaded")
-    home_link = page.get_by_role("link", name="Planos", exact=True)
+    home_link = page.get_by_role("link", name="Código aberto", exact=True)
     expect(home_link).to_be_visible()
     home_link.click()
-    page.wait_for_url("**/planos.html", timeout=10000)
+    page.wait_for_url("**/codigo-aberto.html", timeout=10000)
 
-    expect(page.get_by_role("heading", name="Escolha seu plano.")).to_be_visible()
-    expect(page.get_by_role("heading", name="Premium")).to_be_visible()
-    expect(page.get_by_role("heading", name="Pro")).to_be_visible()
-    expect(page.get_by_role("heading", name="Business")).to_be_visible()
-    expect(page.get_by_text("Ambiente de testes Stripe.", exact=False)).to_be_visible()
-    # O CI não fornece nenhuma chave Stripe; nunca oferecer Checkout fictício.
-    for slug in ("premium", "pro", "business"):
-        expect(page.locator(f'[data-plano="{slug}"]')).to_be_disabled(timeout=15000)
-        expect(page.locator("#preco-" + slug)).to_contain_text("Indisponível no teste")
-    page.locator("#planos-periodo").select_option("anual")
-    for slug in ("premium", "pro", "business"):
-        expect(page.locator(f'[data-plano="{slug}"]')).to_be_disabled()
+    expect(page.get_by_role("heading", name="Gratuito e de código aberto.")).to_be_visible()
+    expect(page.get_by_role("heading", name="O que está liberado")).to_be_visible()
+    expect(page.get_by_role("link", name="Ver o código no GitHub")).to_have_attribute(
+        "href", "https://github.com/ArthurHenrique-eng/ChurrasPlan"
+    )
+    texto = page.locator("main").inner_text()
+    for termo in ("Stripe", "Premium", "R$"):
+        assert termo not in texto
 
 
-def test_planos_logo_mantem_tamanho_do_cabecalho(page: Page):
+def test_conta_comum_usa_ferramentas_sem_assinatura(page: Page):
+    """Uma conta nova analisa custos, exporta e cria modelo do próprio planejamento."""
+    email = f"e2e-gratuito-{uuid.uuid4().hex[:10]}@example.com"
+    page.goto(url("cadastro.html"), wait_until="domcontentloaded")
+    page.locator("#auth-nome").fill("Conta Gratuita E2E")
+    page.locator("#auth-email").fill(email)
+    page.locator("#auth-senha").fill("SenhaGratuitaE2E123")
+    page.locator("#aceite-termos").check()
+    page.locator("#aceite-privacidade").check()
+    page.locator("#auth-form button[type=submit]").click()
+    page.wait_for_url("**/minha-conta.html", timeout=15000)
+    expect(page.locator("#conta-ferramentas")).to_contain_text("Salve um planejamento", timeout=15000)
+
+    criado = page.evaluate(
+        """async () => {
+            const evento = await ChurrasPlanAPI.criarChurrasco({
+                nome: "Churrasco gratuito", tipo_evento: "almoco", duracao_horas: 4,
+                adultos: 10, criancas: 2, perfil_consumo: "normal",
+                carnes: [{ nome: "Picanha", produto_slug: "picanha", percentual: 100 }],
+                chave_cliente: "e2e-gratuito-" + crypto.randomUUID(),
+            });
+            return evento.id;
+        }"""
+    )
+    assert criado
+    page.reload(wait_until="domcontentloaded")
+    ferramentas = page.locator("#conta-ferramentas-secao")
+    ferramentas.get_by_role("button", name="Análise de custos").click()
+    expect(page.locator("#conta-resultado h3")).to_have_text("Análise detalhada de custos", timeout=15000)
+    with page.expect_download(timeout=15000) as download:
+        ferramentas.get_by_role("button", name="Exportar PDF").click()
+    assert download.value.suggested_filename.endswith(".pdf")
+    page.once("dialog", lambda dialogo: dialogo.accept("Modelo E2E"))
+    ferramentas.get_by_role("button", name="Salvar como modelo").click()
+    expect(page.locator("#conta-modelos")).to_contain_text("Modelo E2E", timeout=15000)
+    assert "Stripe" not in page.locator("main").inner_text()
+
+
+def test_codigo_aberto_logo_mantem_tamanho_do_cabecalho(page: Page):
     """O cabeçalho não pode ampliar os assets originais da marca."""
     page.set_viewport_size({"width": 1366, "height": 900})
-    page.goto(url("planos.html"), wait_until="networkidle")
+    page.goto(url("codigo-aberto.html"), wait_until="networkidle")
 
-    icon = page.locator(".planos-topbar .planos-brand-icon")
-    name = page.locator(".planos-topbar .planos-brand-name")
-    brand = page.locator(".planos-topbar .planos-brand")
-    expect(icon).to_be_visible()
-    expect(name).to_have_text("ChurrasPlan")
-
-    icon_box = icon.bounding_box()
-    name_box = name.bounding_box()
-    brand_box = brand.bounding_box()
-    header_box = page.locator(".planos-topbar").bounding_box()
-    nav_box = page.locator(".planos-topbar nav").bounding_box()
+    marca = page.locator(".site-header .brand-lockup")
+    expect(marca).to_have_accessible_name("ChurrasPlan, página inicial")
+    icon_box = page.locator(".site-header .brand-lockup__icon").bounding_box()
+    name_box = page.locator(".site-header .brand-lockup__wordmark").bounding_box()
+    brand_box = marca.bounding_box()
+    header_box = page.locator(".site-header").bounding_box()
+    nav_box = page.locator(".site-header nav").bounding_box()
     assert icon_box and name_box and brand_box and header_box and nav_box
     assert icon_box["width"] <= 46 and icon_box["height"] <= 46
     assert name_box["width"] <= 215 and name_box["height"] <= 38
@@ -354,12 +384,12 @@ def test_planos_logo_mantem_tamanho_do_cabecalho(page: Page):
     assert nav_box["x"] > brand_box["x"] + brand_box["width"]
 
 
-def test_planos_logo_compacta_em_tela_pequena(page: Page):
+def test_codigo_aberto_logo_compacta_em_tela_pequena(page: Page):
     """A marca e navegação devem caber no layout mobile."""
     page.set_viewport_size({"width": 390, "height": 844})
-    page.goto(url("planos.html"), wait_until="networkidle")
-    icon_box = page.locator(".planos-brand-icon").bounding_box()
-    name_box = page.locator(".planos-brand-name").bounding_box()
+    page.goto(url("codigo-aberto.html"), wait_until="networkidle")
+    icon_box = page.locator(".site-header .brand-lockup__icon").bounding_box()
+    name_box = page.locator(".site-header .brand-lockup__wordmark").bounding_box()
     assert icon_box and name_box
     assert icon_box["width"] <= 40 and icon_box["height"] <= 40
     assert name_box["width"] <= 205

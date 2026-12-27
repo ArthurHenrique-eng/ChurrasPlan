@@ -37,7 +37,7 @@ def funis_produto(db, desde):
     return {"resultados": resultados, "limitacoes": [
         "Etapas exigem o mesmo contexto e ordem observada dentro do período; entrada direta e etapas anteriores ao período não entram no denominador.",
         "B2C conta sessões consentidas por dia, não pessoas; eventos são deduplicados por etapa/dia e não distinguem vários planejamentos na mesma sessão.",
-        "Eventos legados sem contexto não são vinculados retroativamente. Cadastros/leads e billing são contagens operacionais separadas, sem inferir vínculo com sessão anônima.",
+        "Eventos legados sem contexto não são vinculados retroativamente. Cadastros e leads são contagens operacionais separadas, sem inferir vínculo com sessão anônima.",
         "Abandono observado é a diferença entre duas etapas; não prova desistência definitiva, venda ou causa do abandono."]}
 
 

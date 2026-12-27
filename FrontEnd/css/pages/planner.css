@@ -224,10 +224,15 @@
   .flow-page .acoes-navegacao:not(.acoes-navegacao--resultado) .btn--primary {
     flex: 1 1 auto;
     padding-inline: 16px;
+    text-wrap: balance;
   }
 
+  /* "Voltar ao início" fica numa linha; se faltar espaço (320 px), quem
+     quebra é o rótulo do botão principal, em duas linhas equilibradas. */
   .flow-page .acoes-navegacao:not(.acoes-navegacao--resultado) .btn--ghost {
+    flex: none;
     padding-inline: 10px;
+    white-space: nowrap;
   }
 }
 
@@ -790,7 +795,9 @@
   margin-top: auto;
   padding-top: var(--s-3);
   color: var(--texto-principal);
-  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2.375rem);
+  /* Abaixo de 395 px o número encolhe com a tela para "R$ 125,50" caber
+     inteiro no cartão; quebrar no meio do valor fica só como último recurso. */
+  font-size: max(1.25rem, min(7.6vw - 0.25rem, clamp(1.625rem, 1.2rem + 1.2vw, 2.375rem)));
   font-weight: 600;
   line-height: 1.05;
   font-variant-numeric: tabular-nums;

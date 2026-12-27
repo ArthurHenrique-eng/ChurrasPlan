@@ -12,7 +12,11 @@
     const root = document.documentElement;
     root.classList.add("js");
 
-    const reduzirMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Efeitos reduzidos em Aparência (data-efeitos, js/core/tema.js) valem como
+    // movimento reduzido do sistema.
+    const reduzirMovimento = () =>
+        root.getAttribute("data-efeitos") === "reduzidos"
+        || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function iniciarCabecalho() {
         const header = document.querySelector(".site-header");

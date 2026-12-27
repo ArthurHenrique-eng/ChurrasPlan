@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from config import settings
 from database.connection import get_db
 from models import (LeadComercial, AtividadeLead, Usuario, Organizacao, IndicacaoUsuario, AtribuicaoCadastro,
-    EventoProduto, FeedbackParceiro, CustoOperacao, Estabelecimento, Churrasco, Preco, AssinaturaOrganizacao, AssinaturaStripeUsuario)
+    EventoProduto, FeedbackParceiro, CustoOperacao, Estabelecimento, Churrasco, Preco)
 from services.auth import usuario_atual, usuario_atual_com_csrf, exigir_papeis, normalizar_email, validar_email_simples, hash_token, agora
 from services.organizacoes import selecionar_organizacao
 from services.seguranca import registrar_auditoria, verificar_limite, registrar_evento
@@ -177,13 +177,6 @@ def dashboard(dias: int = Query(30, ge=1, le=90), admin: Usuario = Depends(exigi
     eventos = dict(db.query(EventoProduto.evento, func.count(EventoProduto.id)).filter(EventoProduto.criado_em >= desde).group_by(EventoProduto.evento).all())
     usuarios = db.query(Usuario).filter(Usuario.ativo.is_(True)).count()
     ativos = db.query(Churrasco.usuario_id).filter(Churrasco.usuario_id.is_not(None), Churrasco.criado_em >= desde).distinct().count()
-    b2b = db.query(AssinaturaOrganizacao).all()
-    b2c = db.query(AssinaturaStripeUsuario).all()
-    from services.billing import assinatura_efetiva
-    from services.billing_usuario import assinatura_usuario_efetiva
-    pro = sum(assinatura_efetiva(s) and s.plano_slug == "pro" for s in b2b)
-    business = sum(assinatura_efetiva(s) and s.plano_slug == "business" for s in b2b)
-    premium = sum(assinatura_usuario_efetiva(s) for s in b2c)
     from services.analytics_dashboard import funis_produto, retencao_planejamentos
     return {"periodo_dias": dias, "desde_utc": desde, "eventos": eventos, "usuarios_ativos": usuarios,
         "funis": funis_produto(db, desde), "retencao_planejamentos": retencao_planejamentos(db, dias),
@@ -192,12 +185,8 @@ def dashboard(dias: int = Query(30, ge=1, le=90), admin: Usuario = Depends(exigi
         "parceiros_ativos": db.query(Organizacao).filter_by(ativo=True).count(),
         "estabelecimentos_publicados": db.query(Estabelecimento).filter_by(ativo=True, parceiro_verificado=True).count(),
         "feedbacks_piloto": db.query(FeedbackParceiro).count(),
-        "assinaturas_sandbox": {"pro": pro, "business": business, "premium": premium},
-        "mrr_real": None, "arr_real": None, "cac_real": None, "ltv_real": None, "churn_financeiro": None,
         "limitacoes": ["Eventos do navegador dependem de consentimento e são deduplicados por dia.",
-            "Ativação: usuários ativos com evento no período / usuários ativos cadastrados.",
-            "Billing está em sandbox; dados de teste não representam receita real.",
-            "CAC/LTV/churn exigem coortes, clientes pagantes e custos confiáveis."]}
+            "Ativação: usuários ativos com evento no período / usuários ativos cadastrados."]}
 
 
 class CustoIn(BaseModel):

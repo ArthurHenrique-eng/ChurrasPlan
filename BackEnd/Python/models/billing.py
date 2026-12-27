@@ -1,4 +1,9 @@
-"""Fonte de verdade das assinaturas por organização. Nunca usar assinaturas_usuario para B2B."""
+"""Tabelas históricas da cobrança em modo de teste, encerrada em 26/12/2026.
+
+O ChurrasPlan é gratuito e nenhum código grava ou consulta estas tabelas para
+conceder recursos. Elas continuam no schema só para preservar os registros
+existentes; removê-las exige uma migration própria, com backup.
+"""
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint, func
 from database.connection import Base
 

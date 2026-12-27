@@ -94,31 +94,6 @@ class Settings:
     SMTP_FROM: str = os.getenv("SMTP_FROM", "ChurrasPlan <no-reply@churrasplan.local>")
     SMTP_TLS: bool = os.getenv("SMTP_TLS", "true").lower() in {"1", "true", "yes"}
 
-    # Fase 3: operação apenas no ambiente TEST do Stripe. Nenhum modo live.
-    BILLING_ENABLED: bool = os.getenv("BILLING_ENABLED", "false").lower() in {"1", "true", "yes"}
-    STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "")
-    STRIPE_API_VERSION: str = os.getenv("STRIPE_API_VERSION", "2026-08-26.dahlia")
-    BILLING_WEBHOOK_ASYNC: bool = os.getenv("BILLING_WEBHOOK_ASYNC", "true" if APP_ENV == "production" else "false").lower() in {"1", "true", "yes"}
-    STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "")
-    STRIPE_PRICE_PRO: str = os.getenv("STRIPE_PRICE_PRO", "")
-    STRIPE_PRICE_BUSINESS: str = os.getenv("STRIPE_PRICE_BUSINESS", "")
-    STRIPE_PRICE_PRO_YEARLY: str = os.getenv("STRIPE_PRICE_PRO_YEARLY", "")
-    STRIPE_PRICE_BUSINESS_YEARLY: str = os.getenv("STRIPE_PRICE_BUSINESS_YEARLY", "")
-    BILLING_GRACE_DAYS: int = int(os.getenv("BILLING_GRACE_DAYS", "3"))
-    # Valores comerciais aprovados em centavos. Se um Price ID do Sandbox
-    # apontar para outro valor, falhar fechado antes de abrir Checkout.
-    # Anuais ficam sem valor presumido (0) até aprovação comercial específica.
-    STRIPE_EXPECTED_PREMIUM_MONTHLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_PREMIUM_MONTHLY_CENTS", "990"))
-    STRIPE_EXPECTED_PRO_MONTHLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_PRO_MONTHLY_CENTS", "4990"))
-    STRIPE_EXPECTED_BUSINESS_MONTHLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_BUSINESS_MONTHLY_CENTS", "9990"))
-    STRIPE_EXPECTED_PREMIUM_YEARLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_PREMIUM_YEARLY_CENTS", "0"))
-    STRIPE_EXPECTED_PRO_YEARLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_PRO_YEARLY_CENTS", "0"))
-    STRIPE_EXPECTED_BUSINESS_YEARLY_CENTS: int = int(os.getenv("STRIPE_EXPECTED_BUSINESS_YEARLY_CENTS", "0"))
-
-    # Produtos B2C test-only: ambos opcionais; configure os Price IDs do sandbox.
-    STRIPE_PRICE_USER_PREMIUM_MONTHLY: str = os.getenv("STRIPE_PRICE_USER_PREMIUM_MONTHLY", "")
-    STRIPE_PRICE_USER_PREMIUM_YEARLY: str = os.getenv("STRIPE_PRICE_USER_PREMIUM_YEARLY", "")
-
     # Geoapify. Separe a chave de servidor (Places/Autocomplete) da chave
     # pública usada somente para tiles do mapa no navegador.
     GEOAPIFY_SERVER_API_KEY: str | None = os.getenv("GEOAPIFY_SERVER_API_KEY")

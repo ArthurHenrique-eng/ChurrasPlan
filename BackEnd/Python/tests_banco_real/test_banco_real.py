@@ -249,7 +249,7 @@ def test_cota_concorrente_mesma_organizacao(monkeypatch):
     from fastapi import HTTPException
     from database.connection import SessionLocal
     from models import Estabelecimento, Organizacao, Usuario
-    from services.entitlements import LIMITES_PLANOS, exigir_cota_criacao
+    from services.limites_organizacao import LIMITES_ORGANIZACAO, exigir_cota_criacao
 
     db = SessionLocal()
     try:
@@ -259,7 +259,7 @@ def test_cota_concorrente_mesma_organizacao(monkeypatch):
         existentes = db.query(Estabelecimento).filter_by(organizacao_id=org_id).count()
     finally:
         db.close()
-    monkeypatch.setitem(LIMITES_PLANOS["free"], "estabelecimentos", existentes + 1)
+    monkeypatch.setitem(LIMITES_ORGANIZACAO, "estabelecimentos", existentes + 1)
     inicio = Barrier(2)
 
     def criar(i):
@@ -303,7 +303,7 @@ def test_convites_concorrentes_respeitam_lotacao(monkeypatch):
     from database.connection import SessionLocal
     from models import ConviteOrganizacao, Organizacao, OrganizacaoMembro, Usuario
     from services.auth import agora
-    from services.equipe_organizacao import LIMITES_MEMBROS, bloquear_organizacao, garantir_vaga
+    from services.equipe_organizacao import bloquear_organizacao, garantir_vaga
 
     db = SessionLocal()
     try:
@@ -314,7 +314,7 @@ def test_convites_concorrentes_respeitam_lotacao(monkeypatch):
     finally:
         db.close()
 
-    monkeypatch.setitem(LIMITES_MEMBROS, "free", ativos + 1)
+    monkeypatch.setattr("services.equipe_organizacao.LIMITE_MEMBROS", ativos + 1)
     inicio = Barrier(2)
 
     def criar(i):
@@ -434,159 +434,5 @@ def test_catalogo_idempotente_com_duas_importacoes_concorrentes():
     try:
         assert db.query(Produto).filter_by(organizacao_id=org_id, sku=codigo).count() == 1
         assert db.query(ImportacaoCatalogo).filter_by(organizacao_id=org_id, chave_idempotencia=chave).count() == 1
-    finally:
-        db.close()
-
-
-def test_checkout_idempotente_com_duas_transacoes_concorrentes(monkeypatch):
-    """Lock da organização + chave única impedem dois checkouts para a mesma ação."""
-    from concurrent.futures import ThreadPoolExecutor
-    from threading import Barrier
-    from database.connection import SessionLocal
-    from models import OrganizacaoMembro, TentativaCheckout, Usuario
-    from routers.billing import CheckoutBody, criar_checkout
-    from config import settings
-
-    db = SessionLocal()
-    try:
-        usuario = db.query(Usuario).filter_by(email="saas-legado-migracao@example.invalid").one()
-        membro = db.query(OrganizacaoMembro).filter_by(usuario_id=usuario.id, ativo=True).first()
-        assert membro is not None and membro.papel == "proprietario"
-        uid, oid = usuario.id, membro.organizacao_id
-    finally:
-        db.close()
-    monkeypatch.setattr(settings, "BILLING_ENABLED", True)
-    monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "sk_test_banco_real_mock")
-    monkeypatch.setattr(settings, "STRIPE_WEBHOOK_SECRET", "whsec_banco_real_mock")
-    monkeypatch.setattr(settings, "STRIPE_PRICE_PRO", "price_banco_real_pro")
-    monkeypatch.setattr(settings, "STRIPE_PRICE_BUSINESS", "price_banco_real_business")
-    requests = []
-    def provider(method, path, campos=None, *, idempotency=None):
-        requests.append((method, path, idempotency))
-        if path.startswith("/v1/prices/"):
-            price = path.rsplit("/", 1)[-1]
-            return {"id": price, "currency": "brl", "active": True,
-                    "unit_amount": 1000, "recurring": {"interval": "month", "interval_count": 1}}
-        if method == "POST" and path == "/v1/checkout/sessions":
-            return {"id": "cs_test_banco_real_unique", "status": "open",
-                    "url": "https://checkout.stripe.com/c/pay/banco-real"}
-        if method == "GET" and path.startswith("/v1/checkout/sessions/"):
-            return {"id": "cs_test_banco_real_unique", "status": "open",
-                    "url": "https://checkout.stripe.com/c/pay/banco-real"}
-        raise AssertionError(path)
-    monkeypatch.setattr("routers.billing.stripe_request", provider)
-    monkeypatch.setattr("routers.billing.preco_mensal_validado",
-                        lambda plano, periodicidade="mensal": {"plano": plano, "centavos": 1000, "periodicidade": periodicidade})
-    barrier = Barrier(2)
-    chave = "checkout-banco-real-2026-unique"
-
-    def executar():
-        db = SessionLocal()
-        try:
-            usuario = db.get(Usuario, uid)
-            barrier.wait(timeout=20)
-            return criar_checkout(CheckoutBody(plano="pro", chave_idempotencia=chave),
-                                 usuario, db, oid)
-        finally:
-            db.close()
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        resultados = list(pool.map(lambda _: executar(), [0, 1]))
-    assert sorted(r["repetida"] for r in resultados) == [False, True]
-    assert len([x for x in requests if x[0] == "POST" and x[1] == "/v1/checkout/sessions"]) == 1
-    db = SessionLocal()
-    try:
-        assert db.query(TentativaCheckout).filter_by(organizacao_id=oid,
-            chave_idempotencia=chave).count() == 1
-    finally:
-        db.close()
-
-
-def test_free_quota_concorrente_nao_passa_de_cinco():
-    """Simula duas novas criações concorrentes após quatro eventos Free."""
-    _setup_url()
-    from concurrent.futures import ThreadPoolExecutor
-    from threading import Barrier
-    from fastapi import HTTPException
-    from database.connection import SessionLocal
-    from models import Churrasco, Usuario
-    from services.auth import hash_senha
-    from services.entitlements_usuario import exigir_vaga_planejamento
-
-    email = f"quota-b2c-{uuid.uuid4().hex}@example.com"
-    db = SessionLocal()
-    try:
-        user = Usuario(nome="Cota Concorrente", email=email,
-                       senha_hash=hash_senha("SenhaForteTeste123"), papel="usuario", ativo=True)
-        db.add(user)
-        db.flush()
-        user_id = user.id
-        for n in range(4):
-            db.add(Churrasco(usuario_id=user_id, tipo_evento="almoco", duracao_horas=4,
-                             perfil_consumo="normal", chave_cliente=f"b2c-base-{uuid.uuid4().hex}-{n}"))
-        db.commit()
-    finally:
-        db.close()
-    barreira = Barrier(2)
-
-    def tentar_salvar():
-        sessao = SessionLocal()
-        try:
-            user = sessao.get(Usuario, user_id)
-            barreira.wait(timeout=20)
-            try:
-                exigir_vaga_planejamento(sessao, user)
-                sessao.add(Churrasco(usuario_id=user_id, tipo_evento="almoco", duracao_horas=4,
-                                     perfil_consumo="normal", chave_cliente=f"b2c-conc-{uuid.uuid4().hex}"))
-                sessao.commit()
-                return "criado"
-            except HTTPException as exc:
-                sessao.rollback()
-                assert exc.status_code == 409
-                assert exc.detail["codigo"] == "LIMITE_PLANEJAMENTOS_FREE"
-                return "negado"
-        finally:
-            sessao.close()
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        resultados = list(pool.map(lambda _: tentar_salvar(), range(2)))
-    assert sorted(resultados) == ["criado", "negado"]
-    db = SessionLocal()
-    try:
-        assert db.query(Churrasco).filter_by(usuario_id=user_id).count() == 5
-        db.query(Churrasco).filter_by(usuario_id=user_id).delete()
-        db.query(Usuario).filter_by(id=user_id).delete()
-        db.commit()
-    finally:
-        db.close()
-
-
-def test_cota_profissional_free_conta_com_lock_do_usuario():
-    """A cota de clientes do plano Free conta com o usuário bloqueado, sem erro de dialeto."""
-    _setup_url()
-    from fastapi import HTTPException
-    from database.connection import SessionLocal
-    from models import ClienteProfissional, Usuario
-    from routers.profissional import cota
-    from services.auth import hash_senha
-
-    db = SessionLocal()
-    try:
-        u = Usuario(nome="Profissional Free", email=f"prof-{uuid.uuid4().hex}@example.com",
-                    senha_hash=hash_senha("SenhaProfissional123"), papel="usuario")
-        db.add(u); db.commit()
-        uid = u.id
-        for n in range(3):
-            cota(db, u, ClienteProfissional, 3)
-            db.add(ClienteProfissional(usuario_id=uid, nome=f"Cliente {n}"))
-            db.commit()
-        with pytest.raises(HTTPException) as exc:
-            cota(db, u, ClienteProfissional, 3)
-        assert exc.value.status_code == 409
-        assert exc.value.detail["codigo"] == "LIMITE_PROFISSIONAL_FREE"
-        db.rollback()
-        db.query(ClienteProfissional).filter_by(usuario_id=uid).delete()
-        db.query(Usuario).filter_by(id=uid).delete()
-        db.commit()
     finally:
         db.close()

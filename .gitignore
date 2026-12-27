@@ -336,3 +336,6 @@ activemq-data/
 
 # Cache local do detector; as capturas e mocks já têm .gitignore próprio
 .impeccable/hook.cache.json
+
+# Modelos 3D originais baixados por scripts/3d/preparar-reais.mjs (não vão para o Git)
+scripts/3d/.fontes/

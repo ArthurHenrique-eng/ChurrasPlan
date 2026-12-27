@@ -12,7 +12,7 @@ from schemas.estabelecimento import EstabelecimentoOut, EstabelecimentoParceiroC
 from schemas.produto import ProdutoComercialCreate, ProdutoOut
 from services.auth import exigir_papeis, usuario_atual_com_csrf
 from services.catalogo_produtos import slugificar
-from services.entitlements import exigir_cota_criacao, resumo_entitlements
+from services.limites_organizacao import exigir_cota_criacao, resumo_limites
 from services.organizacoes import garantir_organizacao_inicial, selecionar_organizacao
 from routers.produtos import produto_out
 
@@ -67,18 +67,15 @@ def minhas_organizacoes(
 
 
 @router.get("/entitlements")
-def meus_entitlements(
+def limites_e_uso(
     usuario: Usuario = Depends(exigir_papeis("parceiro", "admin")),
     db: Session = Depends(get_db),
     organizacao_id: int | None = Header(default=None, alias="X-Organizacao-ID"),
 ):
     org = selecionar_organizacao(db, usuario, organizacao_id)
     if org is None:
-        return {"organizacao_id": None, "plano": "admin_global",
-                "fonte": "operacao_administrativa", "expira_em": None,
-                "pagamentos_habilitados": False, "checkout_habilitado": False,
-                "limites": None, "uso": None, "recursos": {}}
-    return resumo_entitlements(db, org)
+        return {"organizacao_id": None, "equipe": None, "limites": None, "uso": None}
+    return resumo_limites(db, org)
 
 
 @router.get("/estabelecimentos", response_model=list[EstabelecimentoOut])

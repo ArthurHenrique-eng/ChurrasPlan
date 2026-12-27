@@ -289,20 +289,13 @@ class EncerrarOrganizacaoIn(BaseModel):
 def encerrar_organizacao(payload: EncerrarOrganizacaoIn,
         usuario: Usuario = Depends(exigir_papeis('parceiro','admin',mutacao=True)),
         db: Session = Depends(get_db), organizacao_id: int | None = Header(None,alias='X-Organizacao-ID')):
-    from models import AssinaturaOrganizacao, Estabelecimento, Produto
-    from services.billing import stripe_request
-    from urllib.parse import quote
+    from models import Estabelecimento, Produto
     org=selecionar_organizacao(db,usuario,organizacao_id)
     if org is None:raise HTTPException(409,detail='Selecione uma organização.')
     org,ator=exigir_gestao(db,usuario,org.id)
     if ator.papel!='proprietario':
         raise HTTPException(403,detail='Proprietário e senha confirmada são necessários.')
     confirmar_senha_atual(db,usuario,payload.senha,status_erro=403,mensagem='Proprietário e senha confirmada são necessários.')
-    assinatura=db.query(AssinaturaOrganizacao).filter_by(organizacao_id=org.id).first()
-    if assinatura and assinatura.stripe_subscription_id:
-        remoto=stripe_request('GET','/v1/subscriptions/'+quote(assinatura.stripe_subscription_id,safe=''))
-        if remoto.get('id')!=assinatura.stripe_subscription_id or remoto.get('status') not in {'canceled','incomplete_expired'}:
-            raise HTTPException(409,detail='Encerre a assinatura e aguarde confirmação do término antes de encerrar a organização.')
     db.query(Estabelecimento).filter_by(organizacao_id=org.id).update({'ativo':False})
     db.query(Produto).filter_by(organizacao_id=org.id).update({'ativo':False})
     db.query(OrganizacaoMembro).filter_by(organizacao_id=org.id).update({'ativo':False})

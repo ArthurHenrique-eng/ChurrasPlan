@@ -10,6 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script src="js/core/tema.js"></script>
 <link rel="stylesheet" href="css/ds.css">
 <link rel="stylesheet" href="css/pages/account.css">
 </head>
@@ -26,7 +27,7 @@
       <a href="onde-comprar.html">Onde comprar</a>
       <a href="profissional.html">Profissional</a>
       <a href="seguranca.html">Segurança</a>
-      <a href="planos.html">Planos</a>
+      <a href="codigo-aberto.html">Código aberto</a>
     </nav>
     <div class="app-bar__end">
       <a class="btn btn--primary btn--sm" href="planejamento.html">Novo churrasco</a>
@@ -39,7 +40,7 @@
   <header class="page-header">
     <div>
       <h1 id="conta-saudacao">Seus churrascos.</h1>
-      <p>Histórico, recursos avançados e configurações da sua conta.</p>
+      <p>Histórico, ferramentas e configurações da sua conta.</p>
     </div>
     <div class="page-header__actions">
       <button class="btn btn--secondary" id="logout" type="button">Sair</button>
@@ -62,21 +63,15 @@
         </div>
       </section>
 
-      <section class="account-section" id="conta-beneficios-secao" aria-labelledby="titulo-beneficios">
-        <div class="cartao__titulo"><span class="section-icon" data-icon="star"></span><h2 id="titulo-beneficios">Meu plano e ferramentas Premium</h2></div>
-        <p class="plan-summary" id="conta-beneficios">Carregando benefícios da sua conta...</p>
-        <div id="conta-resultado-premium" class="premium-result texto-suave" aria-live="polite"></div>
+      <section class="account-section" id="conta-ferramentas-secao" aria-labelledby="titulo-ferramentas">
+        <div class="cartao__titulo"><span class="section-icon" data-icon="sliders"></span><h2 id="titulo-ferramentas">Ferramentas do planejamento</h2></div>
+        <p class="tools-summary" id="conta-ferramentas">Carregando seus planejamentos...</p>
+        <div id="conta-resultado" class="tools-result texto-suave" aria-live="polite"></div>
         <h3 class="account-subtitle">Meus modelos de eventos</h3>
-        <p class="texto-suave">Crie modelos a partir de churrascos salvos e reutilize suas preferências no Premium.</p>
+        <p class="texto-suave">Crie modelos a partir de churrascos salvos e reutilize as mesmas escolhas no próximo.</p>
         <div class="history-list" id="conta-modelos">Carregando modelos...</div>
       </section>
 
-      <section class="account-section" id="conta-billing-fase2" aria-labelledby="conta-billing-titulo">
-        <div class="cartao__titulo"><span class="section-icon" data-icon="credit-card"></span><h2 id="conta-billing-titulo">Assinaturas e pagamentos de teste</h2></div>
-        <p class="texto-suave">Acesse faturas, acompanhe renovações, agende cancelamentos e gerencie o período da assinatura pelo Stripe Sandbox.</p>
-        <div class="billing-block" id="conta-billing-pessoal" aria-live="polite">Carregando assinatura pessoal...</div>
-        <div class="billing-block" id="conta-billing-mercado" aria-live="polite"></div>
-      </section>
     </div>
 
     <aside class="account-section account-aside" aria-labelledby="titulo-conta">
@@ -85,12 +80,7 @@
         <span class="skeleton skeleton--title" aria-hidden="true"></span>
         <span class="skeleton skeleton--line" aria-hidden="true"></span>
       </div>
-      <div class="plan-card" id="conta-plano">
-        <span class="skeleton skeleton--line" aria-hidden="true"></span>
-        <span class="skeleton skeleton--line" aria-hidden="true"></span>
-      </div>
       <nav class="account-menu" aria-label="Atalhos da conta">
-        <a href="planos.html">Conhecer e assinar planos</a>
         <a href="planejamento.html">Criar novo planejamento</a>
         <a href="parceiro.html" id="link-parceiro">Área para mercados e açougues</a>
         <a href="admin.html" id="link-admin" hidden>Administração do ChurrasPlan</a>
@@ -120,16 +110,16 @@
 
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>
-<script src="js/api.js?v=20261009-billing2"></script>
+<script src="js/api.js?v=20261226"></script>
 <script src="js/script.js"></script>
 <script src="js/auth-ui.js"></script>
 <script src="js/icons.js"></script>
-<script src="js/minha-conta.js?v=20261009-billing2"></script>
-<script src="js/b2c-fase1.js?v=20261009-fase1"></script>
-<script src="js/billing-conta-fase2.js?v=20261009-billing2"></script>
+<script src="js/minha-conta.js?v=20261226"></script>
+<script src="js/b2c-fase1.js?v=20261226"></script>
 <script src="js/ui.js"></script>
 <script src="js/pwa.js"></script>
 <script src="js/analytics.js"></script>
 <script src="js/conta-retencao.js"></script>
+<script src="js/core/movimento.js" defer></script>
 </body>
 </html>

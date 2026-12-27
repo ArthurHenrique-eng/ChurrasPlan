@@ -12,11 +12,11 @@ from sqlalchemy.orm import Session
 from database.connection import contagem_com_bloqueio
 from models import AuditoriaOrganizacao, ConviteOrganizacao, Organizacao, OrganizacaoMembro, Usuario
 from services.auth import agora, normalizar_email, validar_email_simples
-from services.entitlements import resolver_plano
 
 PAPEIS_ORG = {"proprietario", "gestor", "editor", "leitor"}
 PAPEIS_GESTAO = {"proprietario", "gestor"}
-LIMITES_MEMBROS = {"free": 3, "pro": 15, "business": 100}
+# Limite técnico por organização, igual para todas (membros + convites pendentes).
+LIMITE_MEMBROS = 100
 VALIDADE_CONVITE_DIAS = 7
 
 
@@ -55,8 +55,6 @@ def exigir_papel_gerenciavel(ator: OrganizacaoMembro, novo_papel: str, papel_atu
 
 
 def garantir_vaga(db: Session, org: Organizacao, *, convite_consumido_id: int | None = None) -> dict:
-    plano, _, _ = resolver_plano(db, org.id, bloqueio=True)
-    limite = LIMITES_MEMBROS[plano]
     membros = int(db.execute(contagem_com_bloqueio(db, select(func.count(OrganizacaoMembro.id)).where(
         OrganizacaoMembro.organizacao_id == org.id, OrganizacaoMembro.ativo.is_(True)
     ))).scalar_one())
@@ -71,16 +69,15 @@ def garantir_vaga(db: Session, org: Organizacao, *, convite_consumido_id: int | 
     pendentes = int(db.execute(contagem_com_bloqueio(db, select(func.count(ConviteOrganizacao.id)).where(
         *filtro
     ))).scalar_one())
-    if membros + pendentes >= limite:
+    if membros + pendentes >= LIMITE_MEMBROS:
         raise HTTPException(status_code=409, detail={
-            "codigo": "LIMITE_MEMBROS_ATINGIDO", "plano": plano, "limite": limite,
+            "codigo": "LIMITE_MEMBROS_ATINGIDO", "limite": LIMITE_MEMBROS,
             "ativos": membros, "convites_pendentes": pendentes,
         })
-    return {"plano": plano, "limite": limite, "ativos": membros, "convites_pendentes": pendentes}
+    return {"limite": LIMITE_MEMBROS, "ativos": membros, "convites_pendentes": pendentes}
 
 
 def resumo_equipe(db: Session, org: Organizacao) -> dict:
-    plano, _, _ = resolver_plano(db, org.id)
     membros = db.query(OrganizacaoMembro).filter_by(organizacao_id=org.id, ativo=True).count()
     pendentes = db.query(ConviteOrganizacao).filter(
         ConviteOrganizacao.organizacao_id == org.id,
@@ -88,7 +85,7 @@ def resumo_equipe(db: Session, org: Organizacao) -> dict:
         ConviteOrganizacao.revogado_em.is_(None),
         ConviteOrganizacao.expira_em > agora(),
     ).count()
-    return {"ativos": membros, "convites_pendentes": pendentes, "limite": LIMITES_MEMBROS[plano]}
+    return {"ativos": membros, "convites_pendentes": pendentes, "limite": LIMITE_MEMBROS}
 
 
 def registrar_acao(db: Session, org_id: int, usuario_id: int, acao: str,
